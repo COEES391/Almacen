@@ -64,12 +64,6 @@ export function LoginForm() {
         </CardContent>
         <CardFooter className="flex flex-col gap-4">
           <SubmitButton />
-          <div className="text-center text-sm">
-            ¿No tienes una cuenta?{' '}
-            <Link href="/signup" className="underline text-primary hover:text-primary/80">
-              Regístrate
-            </Link>
-          </div>
         </CardFooter>
       </form>
     </Card>

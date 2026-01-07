@@ -13,12 +13,6 @@ const loginSchema = z.object({
   password: z.string().min(1, { message: "Se requiere contraseña." }),
 });
 
-const signupSchema = z.object({
-  name: z.string().min(1, { message: "El nombre es obligatorio." }),
-  username: z.string().min(1, { message: "El nombre de usuario es obligatorio." }),
-  password: z.string().min(6, { message: "La contraseña debe tener al menos 6 caracteres." }),
-});
-
 const stockLogSchema = z.object({
   productName: z.string().min(1, 'Se requiere el nombre del producto'),
   quantity: z.coerce.number().min(1, 'La cantidad debe ser de al menos 1'),
@@ -85,24 +79,6 @@ export async function login(prevState: FormState, formData: FormData): Promise<F
   console.log('Usuario inició sesión (simulado):', validatedFields.data.username);
 
   // Redirect to dashboard on successful login
-  redirect('/dashboard');
-}
-
-export async function signup(prevState: FormState, formData: FormData): Promise<FormState> {
-  const validatedFields = signupSchema.safeParse(
-    Object.fromEntries(formData.entries())
-  );
-
-  if (!validatedFields.success) {
-    return {
-      errors: validatedFields.error.flatten().fieldErrors,
-      message: 'Campos inválidos',
-    };
-  }
-
-  // Mock user creation
-  console.log('Usuario registrado (simulado):', validatedFields.data.username);
-
   redirect('/dashboard');
 }
 
