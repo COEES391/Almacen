@@ -30,6 +30,7 @@ export function StockTable({ products }: StockTableProps) {
                         <TableHead>SKU</TableHead>
                         <TableHead className="text-right">Cantidad</TableHead>
                         <TableHead>Proveedor</TableHead>
+                        <TableHead>Almacén</TableHead>
                         <TableHead>Estado</TableHead>
                     </TableRow>
                 </TableHeader>
@@ -48,6 +49,7 @@ export function StockTable({ products }: StockTableProps) {
                                 <TableCell>{product.sku}</TableCell>
                                 <TableCell className="text-right">{product.quantity}</TableCell>
                                 <TableCell>{product.supplier}</TableCell>
+                                <TableCell>{product.warehouse}</TableCell>
                                 <TableCell>
                                     <Badge variant={status.variant} className={status.variant === 'secondary' ? 'bg-amber-500 text-white' : ''}>
                                         {status.text}

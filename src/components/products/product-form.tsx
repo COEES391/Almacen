@@ -19,6 +19,7 @@ const productSchema = z.object({
   sku: z.string().min(1, { message: 'El SKU es obligatorio.' }),
   quantity: z.coerce.number().min(0, 'La cantidad no puede ser negativa.'),
   supplier: z.string().min(1, { message: 'El proveedor es obligatorio.' }),
+  warehouse: z.string().min(1, { message: 'El almacén es obligatorio.' }),
   imageUrl: z.string().url({ message: 'Por favor, ingrese una URL de imagen válida.' }).optional().or(z.literal('')),
 });
 
@@ -51,6 +52,7 @@ export function ProductForm({ product, onSuccess }: ProductFormProps) {
       sku: product?.sku || '',
       quantity: product?.quantity || 0,
       supplier: product?.supplier || '',
+      warehouse: product?.warehouse || '',
       imageUrl: product?.imageUrl || '',
     },
   });
@@ -79,6 +81,7 @@ export function ProductForm({ product, onSuccess }: ProductFormProps) {
       sku: product?.sku || '',
       quantity: product?.quantity || 0,
       supplier: product?.supplier || '',
+      warehouse: product?.warehouse || '',
       imageUrl: product?.imageUrl || '',
     });
   }, [product, form]);
@@ -135,6 +138,19 @@ export function ProductForm({ product, onSuccess }: ProductFormProps) {
               <FormLabel>Proveedor</FormLabel>
               <FormControl>
                 <Input placeholder="p. ej., Lubri-World" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="warehouse"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Almacén</FormLabel>
+              <FormControl>
+                <Input placeholder="p. ej., Almacén Principal" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>

@@ -5,6 +5,7 @@ export type Product = {
   sku: string;
   quantity: number;
   supplier: string;
+  warehouse: string;
   lastUpdated: string;
   imageUrl?: string;
   imageHint?: string;

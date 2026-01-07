@@ -37,6 +37,7 @@ const productSchema = z.object({
   sku: z.string().min(1, { message: 'El SKU es obligatorio.' }),
   quantity: z.coerce.number().min(0, 'La cantidad no puede ser negativa.'),
   supplier: z.string().min(1, { message: 'El proveedor es obligatorio.' }),
+  warehouse: z.string().min(1, { message: 'El almacén es obligatorio.' }),
   imageUrl: z.string().url({ message: 'Por favor, ingrese una URL de imagen válida.' }).optional().or(z.literal('')),
 });
 
@@ -180,6 +181,7 @@ export async function saveProduct(prevState: FormState, formData: FormData): Pro
   }
   
   revalidatePath('/products');
+  revalidatePath('/dashboard');
   return { 
     message: `Producto "${productData.name}" guardado con éxito.`,
     success: true,
@@ -196,5 +198,6 @@ export async function deleteProduct(formData: FormData): Promise<FormState> {
   console.log('Deleting product (mock):', id);
   
   revalidatePath('/products');
+  revalidatePath('/dashboard');
   return { message: 'Producto eliminado con éxito.', success: true };
 }

@@ -44,6 +44,7 @@ export function ProductsTable({ products, onEdit }: ProductsTableProps) {
                         <TableHead>SKU</TableHead>
                         <TableHead className="text-right">Cantidad</TableHead>
                         <TableHead>Proveedor</TableHead>
+                        <TableHead>Almacén</TableHead>
                         <TableHead className="w-[100px] text-right">Acciones</TableHead>
                     </TableRow>
                 </TableHeader>
@@ -60,6 +61,7 @@ export function ProductsTable({ products, onEdit }: ProductsTableProps) {
                             <TableCell>{product.sku}</TableCell>
                             <TableCell className="text-right">{product.quantity}</TableCell>
                             <TableCell>{product.supplier}</TableCell>
+                            <TableCell>{product.warehouse}</TableCell>
                             <TableCell className="text-right">
                                 <DropdownMenu>
                                     <DropdownMenuTrigger asChild>
