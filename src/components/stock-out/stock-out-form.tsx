@@ -2,7 +2,8 @@
 'use client';
 
 import { useEffect } from 'react';
-import { useFormState, useFormStatus } from 'react-dom';
+import { useActionState } from 'react';
+import { useFormStatus } from 'react-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -35,7 +36,7 @@ function SubmitButton() {
 export function StockOutForm({ products }: StockOutFormProps) {
   const { toast } = useToast();
   const initialState = { message: '', errors: {}, success: false };
-  const [state, dispatch] = useFormState(addStockOut, initialState);
+  const [state, dispatch] = useActionState(addStockOut, initialState);
   
   const form = useForm({
     resolver: zodResolver(stockLogSchema),

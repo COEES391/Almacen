@@ -1,7 +1,8 @@
 
 'use client';
 
-import { useFormState, useFormStatus } from 'react-dom';
+import { useActionState } from 'react';
+import { useFormStatus } from 'react-dom';
 import Link from 'next/link';
 import { signup } from '@/lib/actions';
 import { Button } from '@/components/ui/button';
@@ -21,7 +22,7 @@ function SubmitButton() {
 
 export function SignupForm() {
   const initialState = { message: '', errors: {} };
-  const [state, dispatch] = useFormState(signup, initialState);
+  const [state, dispatch] = useActionState(signup, initialState);
 
   return (
     <Card className="w-full max-w-sm">
