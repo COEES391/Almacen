@@ -16,7 +16,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           priority
         />
       )}
-      <div className="absolute inset-0 bg-primary/70" />
+      <div className="absolute inset-0 bg-primary/80" />
       <div className="relative z-10 flex w-full items-center justify-center p-4">
         {children}
       </div>
