@@ -23,4 +23,5 @@ export type StockLog = {
   quantity: number;
   date: string;
   actor: string; // Supplier for 'in', Destination for 'out'
+  observations?: string;
 };

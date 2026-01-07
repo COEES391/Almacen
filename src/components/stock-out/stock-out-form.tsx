@@ -11,6 +11,7 @@ import { addStockOut } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 
@@ -18,6 +19,7 @@ const stockLogSchema = z.object({
   productName: z.string({ required_error: 'Se requiere el nombre del producto.' }),
   quantity: z.coerce.number().min(1, 'La cantidad debe ser al menos 1.'),
   actor: z.string().min(1, 'Se requiere destino.'),
+  observations: z.string().optional(),
 });
 
 type StockOutFormProps = {
@@ -44,6 +46,7 @@ export function StockOutForm({ products }: StockOutFormProps) {
       productName: '',
       quantity: 1,
       actor: '',
+      observations: '',
     },
   });
 
@@ -107,6 +110,19 @@ export function StockOutForm({ products }: StockOutFormProps) {
               <FormLabel>Destino</FormLabel>
               <FormControl>
                 <Input placeholder="p. ej., Línea de montaje 3" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="observations"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Observaciones</FormLabel>
+              <FormControl>
+                <Textarea placeholder="p. ej., Uso para reparación de vehículo cliente." {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>

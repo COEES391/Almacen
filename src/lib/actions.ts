@@ -23,6 +23,7 @@ const stockLogSchema = z.object({
   productName: z.string().min(1, 'Se requiere el nombre del producto'),
   quantity: z.coerce.number().min(1, 'La cantidad debe ser de al menos 1'),
   actor: z.string().min(1, 'El campo es obligatorio'), // Supplier or Destination
+  observations: z.string().optional(),
 });
 
 const alertConfigSchema = z.object({
