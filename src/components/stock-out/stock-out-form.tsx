@@ -1,0 +1,118 @@
+
+'use client';
+
+import { useEffect } from 'react';
+import { useFormState, useFormStatus } from 'react-dom';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { addStockOut } from '@/lib/actions';
+import { useToast } from '@/hooks/use-toast';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+
+const stockLogSchema = z.object({
+  productName: z.string({ required_error: 'Product name is required.' }),
+  quantity: z.coerce.number().min(1, 'Quantity must be at least 1.'),
+  actor: z.string().min(1, 'Destination is required.'),
+});
+
+type StockOutFormProps = {
+    products: string[];
+}
+
+function SubmitButton() {
+  const { pending } = useFormStatus();
+  return (
+    <Button type="submit" className="w-full bg-accent text-accent-foreground hover:bg-accent/90" disabled={pending}>
+      {pending ? 'Logging Stock...' : 'Log Stock Out'}
+    </Button>
+  );
+}
+
+export function StockOutForm({ products }: StockOutFormProps) {
+  const { toast } = useToast();
+  const initialState = { message: '', errors: {}, success: false };
+  const [state, dispatch] = useFormState(addStockOut, initialState);
+  
+  const form = useForm({
+    resolver: zodResolver(stockLogSchema),
+    defaultValues: {
+      productName: '',
+      quantity: 1,
+      actor: '',
+    },
+  });
+
+  useEffect(() => {
+    if (state.success) {
+      toast({
+        title: "Success",
+        description: state.message,
+      });
+      form.reset();
+    } else if (state.message && !state.success) {
+        toast({
+            variant: "destructive",
+            title: "Error",
+            description: state.message,
+        });
+    }
+  }, [state, toast, form]);
+
+  return (
+    <Form {...form}>
+      <form action={dispatch} className="space-y-6">
+        <FormField
+          control={form.control}
+          name="productName"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Product Name</FormLabel>
+              <Select onValueChange={field.onChange} defaultValue={field.value}>
+                <FormControl>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select a product" />
+                  </SelectTrigger>
+                </FormControl>
+                <SelectContent>
+                  {products.map(product => <SelectItem key={product} value={product}>{product}</SelectItem>)}
+                </SelectContent>
+              </Select>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="quantity"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Quantity</FormLabel>
+              <FormControl>
+                <Input type="number" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="actor"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Destination</FormLabel>
+              <FormControl>
+                <Input placeholder="e.g., Assembly Line 3" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <SubmitButton />
+      </form>
+    </Form>
+  );
+}

@@ -1,0 +1,37 @@
+
+'use client'
+
+import { usePathname } from 'next/navigation'
+import Link from 'next/link'
+import { SidebarMenu, SidebarMenuItem, SidebarMenuButton } from '@/components/ui/sidebar'
+import { Home, ArrowDownLeft, ArrowUpRight, Bell } from 'lucide-react'
+
+const navItems = [
+  { href: '/dashboard', icon: Home, label: 'Dashboard' },
+  { href: '/stock-in', icon: ArrowDownLeft, label: 'Stock In' },
+  { href: '/stock-out', icon: ArrowUpRight, label: 'Stock Out' },
+  { href: '/alerts', icon: Bell, label: 'Alerts' },
+];
+
+export function SideNav() {
+  const pathname = usePathname();
+
+  return (
+    <SidebarMenu>
+      {navItems.map((item) => (
+        <SidebarMenuItem key={item.href}>
+          <Link href={item.href} className="block">
+            <SidebarMenuButton 
+              isActive={pathname.startsWith(item.href)} 
+              tooltip={item.label}
+              className="justify-start"
+            >
+              <item.icon className="shrink-0" />
+              <span>{item.label}</span>
+            </SidebarMenuButton>
+          </Link>
+        </SidebarMenuItem>
+      ))}
+    </SidebarMenu>
+  );
+}
