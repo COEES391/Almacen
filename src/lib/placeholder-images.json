@@ -2,9 +2,9 @@
   "placeholderImages": [
     {
       "id": "login-background",
-      "description": "A well-organized warehouse with shelves and boxes",
-      "imageUrl": "https://images.unsplash.com/photo-1714627798569-b3e36d409c4b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHx3YXJlaG91c2UlMjBsb2dpc3RpY3N8ZW58MHx8fHwxNzY3ODA1MjAzfDA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "warehouse logistics"
+      "description": "Botellas de aceite de motor en un estante",
+      "imageUrl": "https://images.unsplash.com/photo-1627494452449-5a5c683b53c1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxhdXRvbW90aXZlJTIwbHVicmljYW50fGVufDB8fHx8MTcyMDY1NTQ0NHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "motor oil"
     }
   ]
 }
