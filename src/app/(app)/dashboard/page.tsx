@@ -1,15 +1,43 @@
 
+'use client';
+
+import { useState } from 'react';
 import { StatsCard } from '@/components/dashboard/stats-card';
 import { StockTable } from '@/components/dashboard/stock-table';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { products, stockLogs } from '@/lib/data';
 import { Package, PackageMinus, PackagePlus } from 'lucide-react';
+import type { Product } from '@/lib/definitions';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
+import { ProductForm } from "@/components/products/product-form";
+
 
 export default function DashboardPage() {
     const totalProducts = products.length;
     const lowStockItems = products.filter(p => p.quantity < 20).length;
     const stockInCount = stockLogs.filter(l => l.type === 'in').length;
     const stockOutCount = stockLogs.filter(l => l.type === 'out').length;
+
+    const [isDialogOpen, setIsDialogOpen] = useState(false);
+    const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+
+    const handleEditProduct = (product: Product) => {
+        setSelectedProduct(product);
+        setIsDialogOpen(true);
+    };
+
+    const handleDialogClose = (open: boolean) => {
+        if (!open) {
+            setSelectedProduct(null);
+        }
+        setIsDialogOpen(open);
+    }
 
     return (
         <div className="flex flex-col gap-6">
@@ -25,9 +53,24 @@ export default function DashboardPage() {
                     <CardDescription>Una lista de todos los productos actualmente en stock.</CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <StockTable products={products} />
+                    <StockTable products={products} onEdit={handleEditProduct} />
                 </CardContent>
             </Card>
+
+             <Dialog open={isDialogOpen} onOpenChange={handleDialogClose}>
+                <DialogContent className="sm:max-w-[425px]">
+                    <DialogHeader>
+                        <DialogTitle>Editar Producto</DialogTitle>
+                        <DialogDescription>
+                           Modifique los detalles de su producto.
+                        </DialogDescription>
+                    </DialogHeader>
+                    <ProductForm 
+                        product={selectedProduct} 
+                        onSuccess={() => setIsDialogOpen(false)} 
+                    />
+                </DialogContent>
+            </Dialog>
         </div>
     );
 }
