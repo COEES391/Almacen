@@ -55,6 +55,8 @@ export function AlertConfigForm({ products }: AlertConfigFormProps) {
     });
   }
 
+  const totalStock = selectedProduct?.locations.reduce((sum, loc) => sum + loc.quantity, 0) ?? 0;
+
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
@@ -81,7 +83,7 @@ export function AlertConfigForm({ products }: AlertConfigFormProps) {
 
         {selectedProduct && (
             <div className='text-sm text-muted-foreground'>
-                Stock actual: {selectedProduct.quantity} unidades
+                Stock actual: {totalStock} unidades en {selectedProduct.locations.length} almacenes.
             </div>
         )}
 

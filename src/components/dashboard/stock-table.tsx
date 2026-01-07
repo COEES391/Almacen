@@ -2,7 +2,7 @@
 'use client';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import type { Product } from "@/lib/definitions";
+import type { Product, ProductLocation } from "@/lib/definitions";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { MoreHorizontal, Pencil, Trash2 } from "lucide-react";
@@ -20,6 +20,12 @@ type StockTableProps = {
     products: Product[];
     onEdit: (product: Product) => void;
 };
+
+type DisplayRow = Product & {
+    location: ProductLocation;
+    isFirst: boolean;
+    rowSpan: number;
+}
 
 function getStatus(quantity: number): { text: string; variant: "default" | "secondary" | "destructive" } {
     if (quantity === 0) {
@@ -46,6 +52,15 @@ export function StockTable({ products, onEdit }: StockTableProps) {
         }
     };
     
+    const displayRows: DisplayRow[] = products.flatMap(product => 
+        product.locations.map((location, index) => ({
+            ...product,
+            location,
+            isFirst: index === 0,
+            rowSpan: product.locations.length,
+        }))
+    );
+
     return (
         <div className="rounded-md border">
             <Table>
@@ -54,54 +69,60 @@ export function StockTable({ products, onEdit }: StockTableProps) {
                         <TableHead className="w-[80px]">Imagen</TableHead>
                         <TableHead>Producto</TableHead>
                         <TableHead>SKU</TableHead>
-                        <TableHead className="text-right">Cantidad</TableHead>
                         <TableHead>Proveedor</TableHead>
                         <TableHead>Almacén</TableHead>
+                        <TableHead className="text-right">Cantidad</TableHead>
                         <TableHead>Estado</TableHead>
                         <TableHead className="w-[100px] text-right">Acciones</TableHead>
                     </TableRow>
                 </TableHeader>
                 <TableBody>
-                    {products.map((product) => {
-                        const status = getStatus(product.quantity);
+                    {displayRows.map((row) => {
+                        const status = getStatus(row.location.quantity);
                         return (
-                            <TableRow key={product.id}>
-                                <TableCell>
-                                  <Avatar className="h-10 w-10 rounded-md">
-                                    {product.imageUrl && <AvatarImage src={product.imageUrl} alt={product.name} className="object-cover" data-ai-hint={product.imageHint || 'product image'} />}
-                                    <AvatarFallback className="rounded-md">{product.name.charAt(0)}</AvatarFallback>
-                                  </Avatar>
-                                </TableCell>
-                                <TableCell className="font-medium">{product.name}</TableCell>
-                                <TableCell>{product.sku}</TableCell>
-                                <TableCell className="text-right">{product.quantity}</TableCell>
-                                <TableCell>{product.supplier}</TableCell>
-                                <TableCell>{product.warehouse}</TableCell>
+                            <TableRow key={`${row.id}-${row.location.warehouse}`}>
+                                {row.isFirst && (
+                                    <>
+                                        <TableCell rowSpan={row.rowSpan}>
+                                          <Avatar className="h-10 w-10 rounded-md">
+                                            {row.imageUrl && <AvatarImage src={row.imageUrl} alt={row.name} className="object-cover" data-ai-hint={row.imageHint || 'product image'} />}
+                                            <AvatarFallback className="rounded-md">{row.name.charAt(0)}</AvatarFallback>
+                                          </Avatar>
+                                        </TableCell>
+                                        <TableCell className="font-medium" rowSpan={row.rowSpan}>{row.name}</TableCell>
+                                        <TableCell rowSpan={row.rowSpan}>{row.sku}</TableCell>
+                                        <TableCell rowSpan={row.rowSpan}>{row.supplier}</TableCell>
+                                    </>
+                                )}
+                                <TableCell>{row.location.warehouse}</TableCell>
+                                <TableCell className="text-right">{row.location.quantity}</TableCell>
                                 <TableCell>
                                     <Badge variant={status.variant} className={status.variant === 'secondary' ? 'bg-amber-500 text-white' : ''}>
                                         {status.text}
                                     </Badge>
                                 </TableCell>
-                                <TableCell className="text-right">
-                                    <DropdownMenu>
-                                        <DropdownMenuTrigger asChild>
-                                            <Button variant="ghost" size="icon">
-                                                <MoreHorizontal className="h-4 w-4" />
-                                                <span className="sr-only">Más acciones</span>
-                                            </Button>
-                                        </DropdownMenuTrigger>
-                                        <DropdownMenuContent align="end">
-                                            <DropdownMenuItem onClick={() => onEdit(product)}>
-                                                <Pencil className="mr-2 h-4 w-4" />
-                                                Editar
-                                            </DropdownMenuItem>
-                                            <DropdownMenuItem onClick={() => handleDelete(product.id)} className="text-destructive">
-                                                <Trash2 className="mr-2 h-4 w-4" />
-                                                Eliminar
-                                            </DropdownMenuItem>
-                                        </DropdownMenuContent>
-                                    </DropdownMenu>
-                                </TableCell>
+                                 {row.isFirst && (
+                                    <TableCell className="text-right align-top" rowSpan={row.rowSpan}>
+                                        <DropdownMenu>
+                                            <DropdownMenuTrigger asChild>
+                                                <Button variant="ghost" size="icon">
+                                                    <MoreHorizontal className="h-4 w-4" />
+                                                    <span className="sr-only">Más acciones</span>
+                                                </Button>
+                                            </DropdownMenuTrigger>
+                                            <DropdownMenuContent align="end">
+                                                <DropdownMenuItem onClick={() => onEdit(row)}>
+                                                    <Pencil className="mr-2 h-4 w-4" />
+                                                    Editar
+                                                </DropdownMenuItem>
+                                                <DropdownMenuItem onClick={() => handleDelete(row.id)} className="text-destructive">
+                                                    <Trash2 className="mr-2 h-4 w-4" />
+                                                    Eliminar
+                                                </DropdownMenuItem>
+                                            </DropdownMenuContent>
+                                        </DropdownMenu>
+                                    </TableCell>
+                                )}
                             </TableRow>
                         );
                     })}

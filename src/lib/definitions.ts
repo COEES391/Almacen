@@ -1,12 +1,16 @@
 
+export type ProductLocation = {
+  warehouse: string;
+  quantity: number;
+};
+
 export type Product = {
   id: string;
   name: string;
   sku: string;
-  quantity: number;
   supplier: string;
-  warehouse: string;
   lastUpdated: string;
+  locations: ProductLocation[];
   imageUrl?: string;
   imageHint?: string;
 };

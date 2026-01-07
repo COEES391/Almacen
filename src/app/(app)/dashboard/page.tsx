@@ -20,7 +20,7 @@ import { ProductForm } from "@/components/products/product-form";
 
 export default function DashboardPage() {
     const totalProducts = products.length;
-    const lowStockItems = products.filter(p => p.quantity < 20).length;
+    const lowStockItems = products.filter(p => p.locations.some(l => l.quantity < 20)).length;
     const stockInCount = stockLogs.filter(l => l.type === 'in').length;
     const stockOutCount = stockLogs.filter(l => l.type === 'out').length;
 
@@ -58,7 +58,7 @@ export default function DashboardPage() {
             </Card>
 
              <Dialog open={isDialogOpen} onOpenChange={handleDialogClose}>
-                <DialogContent className="sm:max-w-[425px]">
+                <DialogContent className="sm:max-w-md">
                     <DialogHeader>
                         <DialogTitle>Editar Producto</DialogTitle>
                         <DialogDescription>

@@ -6,6 +6,7 @@ import { redirect } from 'next/navigation';
 import { configureLowStockAlert } from '@/ai/flows/low-stock-alert-configuration';
 import type { ConfigureLowStockAlertOutput } from '@/ai/flows/low-stock-alert-configuration';
 import { revalidatePath } from 'next/cache';
+import type { ProductLocation } from './definitions';
 
 const loginSchema = z.object({
   username: z.string().min(1, { message: "Por favor, ingrese un nombre de usuario." }),
@@ -35,10 +36,21 @@ const productSchema = z.object({
   id: z.string().optional(),
   name: z.string().min(1, { message: 'El nombre es obligatorio.' }),
   sku: z.string().min(1, { message: 'El SKU es obligatorio.' }),
-  quantity: z.coerce.number().min(0, 'La cantidad no puede ser negativa.'),
   supplier: z.string().min(1, { message: 'El proveedor es obligatorio.' }),
-  warehouse: z.string().min(1, { message: 'El almacén es obligatorio.' }),
   imageUrl: z.string().url({ message: 'Por favor, ingrese una URL de imagen válida.' }).optional().or(z.literal('')),
+  locations: z.string().transform((str, ctx) => {
+    try {
+      const parsed = JSON.parse(str);
+      const locationSchema = z.array(z.object({
+        warehouse: z.string().min(1, { message: "El nombre del almacén es obligatorio."}),
+        quantity: z.coerce.number().min(0, { message: "La cantidad no puede ser negativa."})
+      })).min(1, { message: "Debe especificar al menos una ubicación."});
+      return locationSchema.parse(parsed);
+    } catch (e) {
+      ctx.addIssue({ code: 'custom', message: 'Ubicaciones no válidas.' });
+      return z.NEVER;
+    }
+  }),
 });
 
 
@@ -157,7 +169,7 @@ export async function getAlertSuggestion(
   }
 }
 
-export async function saveProduct(prevState: FormState, formData: FormData): Promise<FormState> {
+export async function saveProduct(formData: FormData): Promise<FormState> {
   const validatedFields = productSchema.safeParse(
     Object.fromEntries(formData.entries())
   );
