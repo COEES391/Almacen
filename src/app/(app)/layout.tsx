@@ -7,8 +7,14 @@ import { LogOut } from "lucide-react"
 import { Logo } from "@/components/icons"
 import Link from 'next/link'
 import { CardTitle } from "@/components/ui/card"
+import type { User } from "@/lib/definitions"
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
+  // TODO: Replace with real user authentication
+  const user: User = { id: '1', name: 'Admin', username: 'admin', role: 'Admin' };
+  // Para probar el rol de empleado, cambia la línea anterior por:
+  // const user: User = { id: '2', name: 'Juan Pérez', username: 'jperez', role: 'Empleado' };
+
   return (
     <SidebarProvider>
       <Sidebar>
@@ -21,17 +27,17 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           </div>
         </SidebarHeader>
         <SidebarContent>
-          <SideNav />
+          <SideNav role={user.role} />
         </SidebarContent>
         <SidebarFooter>
            <div className="flex items-center gap-3 p-2">
              <Avatar className="h-9 w-9">
                <AvatarImage src="https://picsum.photos/seed/user/40/40" data-ai-hint="person face" />
-               <AvatarFallback>JD</AvatarFallback>
+               <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
              </Avatar>
              <div className="flex flex-col text-sm">
-               <span className="font-semibold text-sidebar-foreground">Admin</span>
-               <span className="text-xs text-muted-foreground">Admin</span>
+               <span className="font-semibold text-sidebar-foreground">{user.name}</span>
+               <span className="text-xs text-muted-foreground">{user.role}</span>
              </div>
              <Button variant="ghost" size="icon" className="ml-auto text-sidebar-foreground hover:text-sidebar-accent-foreground" asChild>
                 <Link href="/login"><LogOut /></Link>
