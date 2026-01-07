@@ -6,6 +6,8 @@ export type Product = {
   quantity: number;
   supplier: string;
   lastUpdated: string;
+  imageUrl?: string;
+  imageHint?: string;
 };
 
 export type StockLog = {

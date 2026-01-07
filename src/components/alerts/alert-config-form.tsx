@@ -1,156 +1,124 @@
 
 'use client';
 
-import { useEffect, useState } from 'react';
-import { useFormState, useFormStatus } from 'react-dom';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { getAlertSuggestion } from '@/lib/actions';
-import type { AlertSuggestionState, Product } from '@/lib/definitions';
+import type { Product } from '@/lib/definitions';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Lightbulb, Terminal } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { Save } from 'lucide-react';
 
 const alertConfigSchema = z.object({
   productName: z.string({ required_error: 'Se requiere el nombre del producto.' }),
-  currentStockLevel: z.coerce.number().min(0, 'El nivel de stock debe ser 0 o más'),
-  averageDailyUsage: z.coerce.number().min(0, 'El uso diario debe ser 0 o más'),
-  leadTimeDays: z.coerce.number().min(0, 'El tiempo de entrega debe ser de 0 o más'),
+  minStock: z.coerce.number().min(0, 'El stock mínimo debe ser 0 o más.'),
+  maxStock: z.coerce.number().min(0, 'El stock máximo debe ser 0 o más.'),
 });
 
 type AlertConfigFormProps = {
     products: Product[];
 }
 
-function SubmitButton() {
-  const { pending } = useFormStatus();
-  return (
-    <Button type="submit" className="w-full bg-accent text-accent-foreground hover:bg-accent/90" disabled={pending}>
-      <Lightbulb className="mr-2 h-4 w-4" />
-      {pending ? 'Analizando...' : 'Obtener sugerencia'}
-    </Button>
-  );
-}
-
 export function AlertConfigForm({ products }: AlertConfigFormProps) {
   const { toast } = useToast();
-  const initialState: AlertSuggestionState = { message: '', errors: {}, data: null };
-  const [state, dispatch] = useFormState(getAlertSuggestion, initialState);
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
 
   const form = useForm({
     resolver: zodResolver(alertConfigSchema),
     defaultValues: {
       productName: '',
-      currentStockLevel: 0,
-      averageDailyUsage: 0,
-      leadTimeDays: 0,
+      minStock: 0,
+      maxStock: 0,
     },
   });
 
   const onProductChange = (productName: string) => {
     const product = products.find(p => p.name === productName);
     if(product) {
-      form.setValue('currentStockLevel', product.quantity);
+      setSelectedProduct(product);
+      form.setValue('productName', productName);
+      // You might want to load existing min/max values here if they are saved somewhere
+      form.setValue('minStock', 10); // Example default
+      form.setValue('maxStock', 100); // Example default
     }
-    form.setValue('productName', productName);
   };
 
-  useEffect(() => {
-    if (state.message && !state.data) {
-        toast({
-            variant: "destructive",
-            title: "Error",
-            description: state.message,
-        });
-    }
-  }, [state, toast]);
+  const onSubmit = (values: z.infer<typeof alertConfigSchema>) => {
+    console.log("Saving alert configuration (mock):", values);
+    toast({
+        title: "Guardado",
+        description: `La configuración de alerta para ${values.productName} ha sido guardada.`,
+    });
+  }
 
   return (
-    <div className='space-y-8'>
-      <Form {...form}>
-        <form action={dispatch} className="space-y-6">
-          <FormField
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+        <FormField
+          control={form.control}
+          name="productName"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Nombre del producto</FormLabel>
+              <Select onValueChange={onProductChange} defaultValue={field.value}>
+                <FormControl>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Seleccione un producto" />
+                  </SelectTrigger>
+                </FormControl>
+                <SelectContent>
+                  {products.map(product => <SelectItem key={product.id} value={product.name}>{product.name}</SelectItem>)}
+                </SelectContent>
+              </Select>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        {selectedProduct && (
+            <div className='text-sm text-muted-foreground'>
+                Stock actual: {selectedProduct.quantity} unidades
+            </div>
+        )}
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <FormField
             control={form.control}
-            name="productName"
+            name="minStock"
             render={({ field }) => (
-              <FormItem>
-                <FormLabel>Nombre del producto</FormLabel>
-                <Select onValueChange={onProductChange} defaultValue={field.value}>
-                  <FormControl>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Seleccione un producto" />
-                    </SelectTrigger>
-                  </FormControl>
-                  <SelectContent>
-                    {products.map(product => <SelectItem key={product.id} value={product.name}>{product.name}</SelectItem>)}
-                  </SelectContent>
-                </Select>
+                <FormItem>
+                <FormLabel>Stock Mínimo</FormLabel>
+                <FormControl>
+                    <Input type="number" {...field} />
+                </FormControl>
                 <FormMessage />
-              </FormItem>
+                </FormItem>
             )}
-          />
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-             <FormField
-              control={form.control}
-              name="currentStockLevel"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Stock actual</FormLabel>
-                  <FormControl>
-                    <Input type="number" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
             />
             <FormField
-              control={form.control}
-              name="averageDailyUsage"
-              render={({ field }) => (
+            control={form.control}
+            name="maxStock"
+            render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Uso diario prom.</FormLabel>
-                  <FormControl>
+                <FormLabel>Stock Máximo</FormLabel>
+                <FormControl>
                     <Input type="number" {...field} />
-                  </FormControl>
-                  <FormMessage />
+                </FormControl>
+                <FormMessage />
                 </FormItem>
-              )}
+            )}
             />
-            <FormField
-              control={form.control}
-              name="leadTimeDays"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Tiempo de entrega (días)</FormLabel>
-                  <FormControl>
-                    <Input type="number" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          </div>
-          
-          <SubmitButton />
-        </form>
-      </Form>
-
-      {state.data && (
-        <Alert>
-            <Terminal className="h-4 w-4" />
-            <AlertTitle className="font-headline">Recomendación de IA</AlertTitle>
-            <AlertDescription className="mt-2 space-y-2">
-                <p><strong>Umbral de alerta recomendado:</strong> {state.data.alertThreshold} unidades</p>
-                <p className='leading-relaxed'>{state.data.alertMessage}</p>
-            </AlertDescription>
-        </Alert>
-      )}
-    </div>
+        </div>
+        
+        <Button type="submit" className="w-full bg-primary text-primary-foreground hover:bg-primary/90">
+            <Save className="mr-2 h-4 w-4" />
+            Guardar Configuración
+        </Button>
+      </form>
+    </Form>
   );
 }
