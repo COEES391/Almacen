@@ -1,3 +1,4 @@
+
 // src/ai/flows/low-stock-alert-configuration.ts
 'use server';
 /**
@@ -12,10 +13,10 @@ import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
 const ConfigureLowStockAlertInputSchema = z.object({
-  productName: z.string().describe('The name of the product.'),
-  currentStockLevel: z.number().describe('The current stock level of the product.'),
-  averageDailyUsage: z.number().describe('The average daily usage of the product.'),
-  leadTimeDays: z.number().describe('The lead time in days to replenish the product.'),
+  productName: z.string().describe('El nombre del producto.'),
+  currentStockLevel: z.number().describe('El nivel de stock actual del producto.'),
+  averageDailyUsage: z.number().describe('El uso diario promedio del producto.'),
+  leadTimeDays: z.number().describe('El tiempo de entrega en días para reponer el producto.'),
 });
 export type ConfigureLowStockAlertInput = z.infer<typeof ConfigureLowStockAlertInputSchema>;
 
@@ -23,12 +24,12 @@ const ConfigureLowStockAlertOutputSchema = z.object({
   alertThreshold: z
     .number()
     .describe(
-      'The recommended stock level at which an alert should be triggered to prevent stockouts.'
+      'El nivel de stock recomendado en el que se debe activar una alerta para evitar desabastecimientos.'
     ),
   alertMessage: z
     .string()
     .describe(
-      'A message describing the alert and suggesting a reorder quantity based on lead time and average usage.'
+      'Un mensaje que describe la alerta y sugiere una cantidad de pedido basada en el tiempo de entrega y el uso promedio.'
     ),
 });
 export type ConfigureLowStockAlertOutput = z.infer<typeof ConfigureLowStockAlertOutputSchema>;
@@ -43,18 +44,18 @@ const prompt = ai.definePrompt({
   name: 'configureLowStockAlertPrompt',
   input: {schema: ConfigureLowStockAlertInputSchema},
   output: {schema: ConfigureLowStockAlertOutputSchema},
-  prompt: `You are an AI assistant that helps warehouse managers configure low stock alerts.
+  prompt: `Eres un asistente de IA que ayuda a los gerentes de almacén a configurar alertas de bajo stock.
 
-  Given the following information about a product, determine the appropriate stock level at which an alert should be triggered to prevent stockouts.  Also, formulate a message to the warehouse manager describing the alert and suggesting a reorder quantity.
+  Dada la siguiente información sobre un producto, determine el nivel de stock apropiado en el que se debe activar una alerta para evitar desabastecimientos. Además, formule un mensaje para el gerente del almacén que describa la alerta y sugiera una cantidad para volver a pedir.
 
-  Product Name: {{{productName}}}
-  Current Stock Level: {{{currentStockLevel}}}
-  Average Daily Usage: {{{averageDailyUsage}}}
-  Lead Time (Days): {{{leadTimeDays}}}
+  Nombre del producto: {{{productName}}}
+  Nivel de stock actual: {{{currentStockLevel}}}
+  Uso diario promedio: {{{averageDailyUsage}}}
+  Tiempo de entrega (días): {{{leadTimeDays}}}
 
-  Consider factors such as lead time, average daily usage, and current stock levels to provide the best recommendation.  The alertThreshold should be a number representing the stock level. The alertMessage should be a string providing context and guidance to the user.
+  Considere factores como el tiempo de entrega, el uso diario promedio y los niveles de stock actuales para proporcionar la mejor recomendación. El alertThreshold debe ser un número que represente el nivel de stock. El alertMessage debe ser una cadena que proporcione contexto y orientación al usuario.
 
-  Your response MUST be formatted as a JSON object conforming to this schema:
+  Su respuesta DEBE estar formateada como un objeto JSON que se ajuste a este esquema:
   {
     "alertThreshold": number,
     "alertMessage": string

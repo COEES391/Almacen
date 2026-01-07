@@ -9,12 +9,12 @@ type StockTableProps = {
 
 function getStatus(quantity: number): { text: string; variant: "default" | "secondary" | "destructive" } {
     if (quantity === 0) {
-        return { text: "Out of Stock", variant: "destructive" };
+        return { text: "Agotado", variant: "destructive" };
     }
     if (quantity < 20) {
-        return { text: "Low Stock", variant: "secondary" };
+        return { text: "Stock bajo", variant: "secondary" };
     }
-    return { text: "In Stock", variant: "default" };
+    return { text: "En stock", variant: "default" };
 }
 
 export function StockTable({ products }: StockTableProps) {
@@ -23,11 +23,11 @@ export function StockTable({ products }: StockTableProps) {
             <Table>
                 <TableHeader>
                     <TableRow>
-                        <TableHead>Product</TableHead>
+                        <TableHead>Producto</TableHead>
                         <TableHead>SKU</TableHead>
-                        <TableHead className="text-right">Quantity</TableHead>
-                        <TableHead>Supplier</TableHead>
-                        <TableHead>Status</TableHead>
+                        <TableHead className="text-right">Cantidad</TableHead>
+                        <TableHead>Proveedor</TableHead>
+                        <TableHead>Estado</TableHead>
                     </TableRow>
                 </TableHeader>
                 <TableBody>

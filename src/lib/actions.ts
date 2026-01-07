@@ -7,27 +7,27 @@ import { configureLowStockAlert } from '@/ai/flows/low-stock-alert-configuration
 import type { ConfigureLowStockAlertOutput } from '@/ai/flows/low-stock-alert-configuration';
 
 const loginSchema = z.object({
-  email: z.string().email({ message: "Please enter a valid email." }),
-  password: z.string().min(1, { message: "Password is required." }),
+  username: z.string().min(1, { message: "Por favor, ingrese un nombre de usuario." }),
+  password: z.string().min(1, { message: "Se requiere contraseña." }),
 });
 
 const signupSchema = z.object({
-  name: z.string().min(1, { message: "Name is required." }),
-  email: z.string().email({ message: "Please enter a valid email." }),
-  password: z.string().min(6, { message: "Password must be at least 6 characters." }),
+  name: z.string().min(1, { message: "El nombre es obligatorio." }),
+  username: z.string().min(1, { message: "El nombre de usuario es obligatorio." }),
+  password: z.string().min(6, { message: "La contraseña debe tener al menos 6 caracteres." }),
 });
 
 const stockLogSchema = z.object({
-  productName: z.string().min(1, 'Product name is required'),
-  quantity: z.coerce.number().min(1, 'Quantity must be at least 1'),
-  actor: z.string().min(1, 'Field is required'), // Supplier or Destination
+  productName: z.string().min(1, 'Se requiere el nombre del producto'),
+  quantity: z.coerce.number().min(1, 'La cantidad debe ser de al menos 1'),
+  actor: z.string().min(1, 'El campo es obligatorio'), // Supplier or Destination
 });
 
 const alertConfigSchema = z.object({
-  productName: z.string().min(1, 'Product name is required'),
-  currentStockLevel: z.coerce.number().min(0, 'Stock level must be 0 or more'),
-  averageDailyUsage: z.coerce.number().min(0, 'Daily usage must be 0 or more'),
-  leadTimeDays: z.coerce.number().min(0, 'Lead time must be 0 or more'),
+  productName: z.string().min(1, 'Se requiere el nombre del producto'),
+  currentStockLevel: z.coerce.number().min(0, 'El nivel de stock debe ser 0 o más'),
+  averageDailyUsage: z.coerce.number().min(0, 'El uso diario debe ser 0 o más.'),
+  leadTimeDays: z.coerce.number().min(0, 'El tiempo de entrega debe ser de 0 o más'),
 });
 
 type FormState = {
@@ -44,13 +44,20 @@ export async function login(prevState: FormState, formData: FormData): Promise<F
   if (!validatedFields.success) {
     return {
       errors: validatedFields.error.flatten().fieldErrors,
-      message: 'Invalid fields',
+      message: 'Campos inválidos',
     };
   }
 
-  // Mock authentication logic
-  // In a real app, you would check credentials against a database
-  console.log('User logged in (mock):', validatedFields.data.email);
+  const { username, password } = validatedFields.data;
+
+  if (username !== 'admin' || password !== '12345') {
+    return {
+      message: 'Usuario o contraseña invalido.',
+      errors: {}
+    };
+  }
+  
+  console.log('Usuario inició sesión (simulado):', validatedFields.data.username);
 
   // Redirect to dashboard on successful login
   redirect('/dashboard');
@@ -64,12 +71,12 @@ export async function signup(prevState: FormState, formData: FormData): Promise<
   if (!validatedFields.success) {
     return {
       errors: validatedFields.error.flatten().fieldErrors,
-      message: 'Invalid fields',
+      message: 'Campos inválidos',
     };
   }
 
   // Mock user creation
-  console.log('User signed up (mock):', validatedFields.data.email);
+  console.log('Usuario registrado (simulado):', validatedFields.data.username);
 
   redirect('/dashboard');
 }
@@ -80,11 +87,11 @@ export async function addStockIn(prevState: FormState, formData: FormData): Prom
     if (!validatedFields.success) {
         return {
             errors: validatedFields.error.flatten().fieldErrors,
-            message: "Invalid input."
+            message: "Entrada inválida."
         }
     }
     console.log("Stock In (mock): ", validatedFields.data);
-    return { success: true, message: `Successfully logged ${validatedFields.data.quantity} units of ${validatedFields.data.productName}.`};
+    return { success: true, message: `Se registraron exitosamente ${validatedFields.data.quantity} unidades de ${validatedFields.data.productName}.`};
 }
 
 export async function addStockOut(prevState: FormState, formData: FormData): Promise<FormState> {
@@ -93,11 +100,11 @@ export async function addStockOut(prevState: FormState, formData: FormData): Pro
     if (!validatedFields.success) {
         return {
             errors: validatedFields.error.flatten().fieldErrors,
-            message: "Invalid input."
+            message: "Entrada inválida."
         }
     }
     console.log("Stock Out (mock): ", validatedFields.data);
-    return { success: true, message: `Successfully logged ${validatedFields.data.quantity} units of ${validatedFields.data.productName} removal.`};
+    return { success: true, message: `Se registraron exitosamente ${validatedFields.data.quantity} unidades de ${validatedFields.data.productName} eliminadas.`};
 }
 
 export type AlertSuggestionState = {
@@ -119,7 +126,7 @@ export async function getAlertSuggestion(
     return {
       data: null,
       errors: validatedFields.error.flatten().fieldErrors,
-      message: 'Invalid input fields.',
+      message: 'Campos de entrada inválidos.',
     };
   }
 
@@ -127,13 +134,13 @@ export async function getAlertSuggestion(
     const result = await configureLowStockAlert(validatedFields.data);
     return {
       data: result,
-      message: 'Suggestion generated successfully.',
+      message: 'Sugerencia generada con éxito.',
     };
   } catch (error) {
     console.error('AI Error:', error);
     return {
       data: null,
-      message: 'Failed to generate suggestion. Please try again.',
+      message: 'No se pudo generar la sugerencia. Inténtalo de nuevo.',
     };
   }
 }

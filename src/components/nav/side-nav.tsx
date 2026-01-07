@@ -7,10 +7,10 @@ import { SidebarMenu, SidebarMenuItem, SidebarMenuButton } from '@/components/ui
 import { Home, ArrowDownLeft, ArrowUpRight, Bell } from 'lucide-react'
 
 const navItems = [
-  { href: '/dashboard', icon: Home, label: 'Dashboard' },
-  { href: '/stock-in', icon: ArrowDownLeft, label: 'Stock In' },
-  { href: '/stock-out', icon: ArrowUpRight, label: 'Stock Out' },
-  { href: '/alerts', icon: Bell, label: 'Alerts' },
+  { href: '/dashboard', icon: Home, label: 'Tablero' },
+  { href: '/stock-in', icon: ArrowDownLeft, label: 'Entrada de stock' },
+  { href: '/stock-out', icon: ArrowUpRight, label: 'Salida de stock' },
+  { href: '/alerts', icon: Bell, label: 'Alertas' },
 ];
 
 export function SideNav() {

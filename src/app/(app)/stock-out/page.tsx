@@ -8,8 +8,8 @@ export default function StockOutPage() {
         <div className="flex justify-center">
             <Card className="w-full max-w-2xl">
                 <CardHeader>
-                    <CardTitle className="text-2xl font-headline">Log Outgoing Stock</CardTitle>
-                    <CardDescription>Record items that are being removed from the inventory.</CardDescription>
+                    <CardTitle className="text-2xl font-headline">Registrar salida de stock</CardTitle>
+                    <CardDescription>Registre los artículos que se retiran del inventario.</CardDescription>
                 </CardHeader>
                 <CardContent>
                     <StockOutForm products={products.map(p => p.name)}/>

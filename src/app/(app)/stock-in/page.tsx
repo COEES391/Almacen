@@ -8,8 +8,8 @@ export default function StockInPage() {
         <div className="flex justify-center">
             <Card className="w-full max-w-2xl">
                 <CardHeader>
-                    <CardTitle className="text-2xl font-headline">Log Incoming Stock</CardTitle>
-                    <CardDescription>Add new inventory arrivals to the system.</CardDescription>
+                    <CardTitle className="text-2xl font-headline">Registrar stock entrante</CardTitle>
+                    <CardDescription>Añada las nuevas llegadas de inventario al sistema.</CardDescription>
                 </CardHeader>
                 <CardContent>
                     <StockInForm products={products.map(p => p.name)}/>

@@ -30,7 +30,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                <AvatarFallback>JD</AvatarFallback>
              </Avatar>
              <div className="flex flex-col text-sm">
-               <span className="font-semibold text-sidebar-foreground">John Doe</span>
+               <span className="font-semibold text-sidebar-foreground">Admin</span>
                <span className="text-xs text-muted-foreground">Admin</span>
              </div>
              <Button variant="ghost" size="icon" className="ml-auto text-sidebar-foreground hover:text-sidebar-accent-foreground" asChild>

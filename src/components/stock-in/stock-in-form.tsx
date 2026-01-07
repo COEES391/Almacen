@@ -15,9 +15,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 
 const stockLogSchema = z.object({
-  productName: z.string({ required_error: 'Product name is required.' }),
-  quantity: z.coerce.number().min(1, 'Quantity must be at least 1.'),
-  actor: z.string().min(1, 'Supplier name is required.'),
+  productName: z.string({ required_error: 'Se requiere el nombre del producto.' }),
+  quantity: z.coerce.number().min(1, 'La cantidad debe ser al menos 1.'),
+  actor: z.string().min(1, 'Se requiere el nombre del proveedor.'),
 });
 
 type StockInFormProps = {
@@ -28,7 +28,7 @@ function SubmitButton() {
   const { pending } = useFormStatus();
   return (
     <Button type="submit" className="w-full bg-accent text-accent-foreground hover:bg-accent/90" disabled={pending}>
-      {pending ? 'Logging Stock...' : 'Log Stock In'}
+      {pending ? 'Registrando stock...' : 'Registrar entrada de stock'}
     </Button>
   );
 }
@@ -50,7 +50,7 @@ export function StockInForm({ products }: StockInFormProps) {
   useEffect(() => {
     if (state.success) {
       toast({
-        title: "Success",
+        title: "Éxito",
         description: state.message,
       });
       form.reset();
@@ -71,11 +71,11 @@ export function StockInForm({ products }: StockInFormProps) {
           name="productName"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Product Name</FormLabel>
+              <FormLabel>Nombre del producto</FormLabel>
               <Select onValueChange={field.onChange} defaultValue={field.value}>
                 <FormControl>
                   <SelectTrigger>
-                    <SelectValue placeholder="Select a product" />
+                    <SelectValue placeholder="Seleccione un producto" />
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
@@ -91,7 +91,7 @@ export function StockInForm({ products }: StockInFormProps) {
           name="quantity"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Quantity</FormLabel>
+              <FormLabel>Cantidad</FormLabel>
               <FormControl>
                 <Input type="number" {...field} />
               </FormControl>
@@ -104,9 +104,9 @@ export function StockInForm({ products }: StockInFormProps) {
           name="actor"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Supplier</FormLabel>
+              <FormLabel>Proveedor</FormLabel>
               <FormControl>
-                <Input placeholder="e.g., Global Fasteners Inc." {...field} />
+                <Input placeholder="p. ej., Global Fasteners Inc." {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>

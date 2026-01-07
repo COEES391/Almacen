@@ -17,10 +17,10 @@ import { Lightbulb, Terminal } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 const alertConfigSchema = z.object({
-  productName: z.string({ required_error: 'Product name is required.' }),
-  currentStockLevel: z.coerce.number().min(0, 'Stock level must be 0 or more'),
-  averageDailyUsage: z.coerce.number().min(0, 'Daily usage must be 0 or more'),
-  leadTimeDays: z.coerce.number().min(0, 'Lead time must be 0 or more'),
+  productName: z.string({ required_error: 'Se requiere el nombre del producto.' }),
+  currentStockLevel: z.coerce.number().min(0, 'El nivel de stock debe ser 0 o más'),
+  averageDailyUsage: z.coerce.number().min(0, 'El uso diario debe ser 0 o más'),
+  leadTimeDays: z.coerce.number().min(0, 'El tiempo de entrega debe ser de 0 o más'),
 });
 
 type AlertConfigFormProps = {
@@ -32,7 +32,7 @@ function SubmitButton() {
   return (
     <Button type="submit" className="w-full bg-accent text-accent-foreground hover:bg-accent/90" disabled={pending}>
       <Lightbulb className="mr-2 h-4 w-4" />
-      {pending ? 'Analyzing...' : 'Get Suggestion'}
+      {pending ? 'Analizando...' : 'Obtener sugerencia'}
     </Button>
   );
 }
@@ -79,11 +79,11 @@ export function AlertConfigForm({ products }: AlertConfigFormProps) {
             name="productName"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Product Name</FormLabel>
+                <FormLabel>Nombre del producto</FormLabel>
                 <Select onValueChange={onProductChange} defaultValue={field.value}>
                   <FormControl>
                     <SelectTrigger>
-                      <SelectValue placeholder="Select a product" />
+                      <SelectValue placeholder="Seleccione un producto" />
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
@@ -101,7 +101,7 @@ export function AlertConfigForm({ products }: AlertConfigFormProps) {
               name="currentStockLevel"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Current Stock</FormLabel>
+                  <FormLabel>Stock actual</FormLabel>
                   <FormControl>
                     <Input type="number" {...field} />
                   </FormControl>
@@ -114,7 +114,7 @@ export function AlertConfigForm({ products }: AlertConfigFormProps) {
               name="averageDailyUsage"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Avg. Daily Usage</FormLabel>
+                  <FormLabel>Uso diario prom.</FormLabel>
                   <FormControl>
                     <Input type="number" {...field} />
                   </FormControl>
@@ -127,7 +127,7 @@ export function AlertConfigForm({ products }: AlertConfigFormProps) {
               name="leadTimeDays"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Lead Time (Days)</FormLabel>
+                  <FormLabel>Tiempo de entrega (días)</FormLabel>
                   <FormControl>
                     <Input type="number" {...field} />
                   </FormControl>
@@ -144,9 +144,9 @@ export function AlertConfigForm({ products }: AlertConfigFormProps) {
       {state.data && (
         <Alert>
             <Terminal className="h-4 w-4" />
-            <AlertTitle className="font-headline">AI Recommendation</AlertTitle>
+            <AlertTitle className="font-headline">Recomendación de IA</AlertTitle>
             <AlertDescription className="mt-2 space-y-2">
-                <p><strong>Recommended Alert Threshold:</strong> {state.data.alertThreshold} units</p>
+                <p><strong>Umbral de alerta recomendado:</strong> {state.data.alertThreshold} unidades</p>
                 <p className='leading-relaxed'>{state.data.alertMessage}</p>
             </AlertDescription>
         </Alert>

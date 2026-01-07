@@ -8,10 +8,10 @@ export default function AlertsPage() {
         <div className="flex justify-center">
             <Card className="w-full max-w-2xl">
                 <CardHeader>
-                    <CardTitle className="text-2xl font-headline">AI-Powered Low Stock Alerts</CardTitle>
+                    <CardTitle className="text-2xl font-headline">Alertas de stock bajo con IA</CardTitle>
                     <CardDescription>
-                        Configure intelligent alerts to prevent stock shortages. 
-                        Our AI will recommend an optimal alert threshold based on your product data.
+                        Configure alertas inteligentes para evitar la escasez de existencias.
+                        Nuestra IA recomendará un umbral de alerta óptimo basado en los datos de su producto.
                     </CardDescription>
                 </CardHeader>
                 <CardContent>

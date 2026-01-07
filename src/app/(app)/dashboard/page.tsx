@@ -14,15 +14,15 @@ export default function DashboardPage() {
     return (
         <div className="flex flex-col gap-6">
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-                <StatsCard title="Total Products" value={totalProducts.toString()} icon={Package} />
-                <StatsCard title="Low Stock Items" value={lowStockItems.toString()} icon={PackageMinus} description="Items with less than 20 units" />
-                <StatsCard title="Stock In Logs" value={stockInCount.toString()} icon={PackagePlus} />
-                <StatsCard title="Stock Out Logs" value={stockOutCount.toString()} icon={PackageMinus} />
+                <StatsCard title="Productos totales" value={totalProducts.toString()} icon={Package} />
+                <StatsCard title="Artículos con poco stock" value={lowStockItems.toString()} icon={PackageMinus} description="Artículos con menos de 20 unidades" />
+                <StatsCard title="Registros de entrada" value={stockInCount.toString()} icon={PackagePlus} />
+                <StatsCard title="Registros de salida" value={stockOutCount.toString()} icon={PackageMinus} />
             </div>
             <Card>
                 <CardHeader>
-                    <CardTitle>Current Inventory</CardTitle>
-                    <CardDescription>A list of all products currently in stock.</CardDescription>
+                    <CardTitle>Inventario actual</CardTitle>
+                    <CardDescription>Una lista de todos los productos actualmente en stock.</CardDescription>
                 </CardHeader>
                 <CardContent>
                     <StockTable products={products} />
