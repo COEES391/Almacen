@@ -25,3 +25,10 @@ export type StockLog = {
   actor: string; // Supplier for 'in', Destination for 'out'
   observations?: string;
 };
+
+export type User = {
+  id: string;
+  name: string;
+  username: string;
+  role: 'Admin' | 'Empleado';
+};

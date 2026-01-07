@@ -1,5 +1,5 @@
 
-import type { Product, StockLog } from '@/lib/definitions';
+import type { Product, StockLog, User } from '@/lib/definitions';
 
 export const products: Product[] = [
   { 
@@ -109,4 +109,10 @@ export const stockLogs: StockLog[] = [
   { id: 'sl4', productId: '7', productName: 'Limpiaparabrisas (22 pulgadas)', type: 'in', quantity: 20, date: '2023-10-25', actor: 'ClearView' },
   { id: 'sl5', productId: '4', productName: 'Pastillas de Freno Cerámicas (Juego)', type: 'out', quantity: 5, date: '2023-10-24', actor: 'Taller de Mantenimiento' },
   { id: 'sl6', productId: '6', productName: 'Bujías de Iridio (Paquete de 4)', type: 'out', quantity: 3, date: '2023-10-23', actor: 'Equipo de Inspección' },
+];
+
+export const users: User[] = [
+    { id: '1', name: 'Admin', username: 'admin', role: 'Admin' },
+    { id: '2', name: 'Juan Pérez', username: 'jperez', role: 'Empleado' },
+    { id: '3', name: 'María García', username: 'mgarcia', role: 'Empleado' },
 ];
