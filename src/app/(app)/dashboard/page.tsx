@@ -3,7 +3,7 @@ import { StatsCard } from '@/components/dashboard/stats-card';
 import { StockTable } from '@/components/dashboard/stock-table';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { products, stockLogs } from '@/lib/data';
-import { DollarSign, Package, PackageMinus, PackagePlus } from 'lucide-react';
+import { Package, PackageMinus, PackagePlus } from 'lucide-react';
 
 export default function DashboardPage() {
     const totalProducts = products.length;
