@@ -4,7 +4,7 @@ import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 
 export const metadata: Metadata = {
-  title: 'Almacén LUBATOL',
+  title: 'StokTrack Pro',
   description: 'Sistema de gestión de inventario',
 };
 

@@ -23,7 +23,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             <Button variant="ghost" size="icon" className="h-10 w-10 shrink-0 text-sidebar-primary" asChild>
               <Link href="/dashboard"><Logo/></Link>
             </Button>
-            <CardTitle className="text-lg font-headline text-sidebar-foreground">Almacén LUBATOL</CardTitle>
+            <CardTitle className="text-lg font-headline text-sidebar-foreground">StokTrack Pro</CardTitle>
           </div>
         </SidebarHeader>
         <SidebarContent>
