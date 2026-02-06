@@ -1,4 +1,3 @@
-
 'use server';
 
 import { z } from 'zod';
@@ -18,6 +17,8 @@ const stockLogSchema = z.object({
   quantity: z.coerce.number().min(1, 'La cantidad debe ser de al menos 1'),
   actor: z.string().min(1, 'El campo es obligatorio'), // Supplier or Destination
   observations: z.string().optional(),
+  vehicle: z.string().optional(),
+  orderNumber: z.string().optional(),
 });
 
 const alertConfigSchema = z.object({

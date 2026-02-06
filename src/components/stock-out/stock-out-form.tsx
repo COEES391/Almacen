@@ -14,7 +14,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from '@/components/ui/form';
 import type { Product } from '@/lib/definitions';
-import { Barcode, PackageSearch, Printer, FileText } from 'lucide-react';
+import { Barcode, PackageSearch, Printer, Car, Hash } from 'lucide-react';
 
 const stockLogSchema = z.object({
   skuSearch: z.string().optional(),
@@ -22,6 +22,8 @@ const stockLogSchema = z.object({
   quantity: z.coerce.number().min(1, 'La cantidad debe ser al menos 1.'),
   actor: z.string().min(1, 'Se requiere destino.'),
   observations: z.string().optional(),
+  vehicle: z.string().optional(),
+  orderNumber: z.string().optional(),
 });
 
 type StockOutFormProps = {
@@ -51,6 +53,8 @@ export function StockOutForm({ products }: StockOutFormProps) {
       quantity: 1,
       actor: '',
       observations: '',
+      vehicle: '',
+      orderNumber: '',
     },
   });
 
@@ -117,6 +121,7 @@ export function StockOutForm({ products }: StockOutFormProps) {
               .details-table th { bg-color: #f9f9f9; font-weight: bold; text-transform: uppercase; font-size: 12px; }
               .label { font-weight: bold; text-transform: uppercase; font-size: 11px; color: #555; display: block; margin-bottom: 2px; }
               .info-box { border: 1px solid #ddd; padding: 15px; margin-bottom: 20px; border-radius: 4px; }
+              .grid-info { display: grid; grid-template-cols: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
               .signatures { display: flex; justify-content: space-around; margin-top: 80px; gap: 40px; }
               .signature-box { flex: 1; border-top: 1px solid #000; text-align: center; font-size: 11px; padding-top: 8px; text-transform: uppercase; font-weight: bold; }
               .footer { margin-top: 50px; text-align: center; font-size: 10px; color: #999; border-top: 1px solid #eee; padding-top: 20px; }
@@ -139,13 +144,24 @@ export function StockOutForm({ products }: StockOutFormProps) {
               </div>
               <div>
                 <span class="label">Estado:</span>
-                PENDIENTE DE DESPACHO
+                AUTORIZADO
+              </div>
+            </div>
+
+            <div class="grid-info">
+              <div class="info-box">
+                <span class="label">Destino / Solicitante:</span>
+                <div style="font-size: 14px; font-weight: bold;">${values.actor}</div>
+              </div>
+              <div class="info-box">
+                <span class="label">Número de Orden:</span>
+                <div style="font-size: 14px; font-weight: bold;">${values.orderNumber || 'N/A'}</div>
               </div>
             </div>
 
             <div class="info-box">
-              <span class="label">Destino / Solicitante:</span>
-              <div style="font-size: 16px; font-weight: bold;">${values.actor}</div>
+              <span class="label">Vehículo / Unidad:</span>
+              <div style="font-size: 14px; font-weight: bold;">${values.vehicle || 'N/A'}</div>
             </div>
 
             <div class="details">
@@ -185,7 +201,7 @@ export function StockOutForm({ products }: StockOutFormProps) {
             </div>
 
             <div class="footer">
-              <p>Este documento es un comprobante interno de control de inventarios.</p>
+              <p>Este documento es un comprobante interno de control de inventarios para Lubricantes Automotrices de Toluca.</p>
               <p>StokTrack Pro - Gestión Inteligente de Lubricantes</p>
             </div>
             <script>
@@ -267,6 +283,41 @@ export function StockOutForm({ products }: StockOutFormProps) {
         <div className="grid gap-6 md:grid-cols-2">
             <FormField
               control={form.control}
+              name="orderNumber"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel className="flex items-center gap-2">
+                    <Hash className="h-4 w-4" />
+                    Nº de Orden
+                  </FormLabel>
+                  <FormControl>
+                    <Input placeholder="p. ej., ORD-12345" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="vehicle"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel className="flex items-center gap-2">
+                    <Car className="h-4 w-4" />
+                    Vehículo / Unidad
+                  </FormLabel>
+                  <FormControl>
+                    <Input placeholder="p. ej., Camión #01 - Placas ABC-123" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+        </div>
+
+        <div className="grid gap-6 md:grid-cols-2">
+            <FormField
+              control={form.control}
               name="quantity"
               render={({ field }) => (
                 <FormItem>
@@ -283,7 +334,7 @@ export function StockOutForm({ products }: StockOutFormProps) {
               name="actor"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Destino</FormLabel>
+                  <FormLabel>Destino / Solicitante</FormLabel>
                   <FormControl>
                     <Input placeholder="p. ej., Taller Central" {...field} />
                   </FormControl>
@@ -298,9 +349,9 @@ export function StockOutForm({ products }: StockOutFormProps) {
           name="observations"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Observaciones</FormLabel>
+              <FormLabel>Observaciones de Despacho</FormLabel>
               <FormControl>
-                <Textarea placeholder="Detalles adicionales..." {...field} />
+                <Textarea placeholder="Detalles adicionales sobre la entrega..." {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>

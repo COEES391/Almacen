@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Logo } from "@/components/icons";
 import { Separator } from "@/components/ui/separator";
-import { Printer, FileText } from "lucide-react";
+import { Printer, FileText, Car, Hash } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export default function TicketViewPage() {
@@ -45,11 +45,28 @@ export default function TicketViewPage() {
                     <div className="flex justify-between items-start text-sm">
                         <div className="flex flex-col">
                             <span className="font-bold text-[10px] text-muted-foreground uppercase mb-1">Fecha y Hora</span>
-                            <span className="font-medium">{new Date(ticketData.date).toLocaleString()}</span>
+                            <span className="font-medium">{new Date(ticketData.date || Date.now()).toLocaleString()}</span>
                         </div>
                         <div className="flex flex-col text-right">
                             <span className="font-bold text-[10px] text-muted-foreground uppercase mb-1">Estado del Documento</span>
-                            <span className="font-bold text-green-600">VALIDADO</span>
+                            <span className="font-bold text-green-600">VALIDADO / AUTORIZADO</span>
+                        </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                         <div className="flex flex-col bg-muted/20 p-3 rounded">
+                            <span className="font-bold text-[10px] text-muted-foreground uppercase mb-1 flex items-center gap-1">
+                                <Hash className="h-3 w-3" />
+                                Nº de Orden
+                            </span>
+                            <span className="text-md font-bold">{ticketData.orderNumber || 'N/A'}</span>
+                        </div>
+                        <div className="flex flex-col bg-muted/20 p-3 rounded">
+                            <span className="font-bold text-[10px] text-muted-foreground uppercase mb-1 flex items-center gap-1">
+                                <Car className="h-3 w-3" />
+                                Vehículo / Unidad
+                            </span>
+                            <span className="text-md font-bold">{ticketData.vehicle || 'N/A'}</span>
                         </div>
                     </div>
                     
@@ -64,11 +81,11 @@ export default function TicketViewPage() {
                         </div>
                         <div className="flex flex-col">
                             <span className="font-bold text-[10px] text-muted-foreground uppercase mb-1">SKU de Control</span>
-                            <span className="font-mono text-sm">{ticketData.sku}</span>
+                            <span className="font-mono text-sm">{ticketData.sku || 'N/A'}</span>
                         </div>
                         <div className="flex flex-col md:text-right">
                             <span className="font-bold text-[10px] text-muted-foreground uppercase mb-1">Destino / Área</span>
-                            <span className="font-bold uppercase">{ticketData.destination}</span>
+                            <span className="font-bold uppercase">{ticketData.destination || ticketData.actor}</span>
                         </div>
                     </div>
 
