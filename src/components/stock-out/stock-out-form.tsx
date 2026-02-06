@@ -15,7 +15,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from '@/components/ui/form';
 import type { Product } from '@/lib/definitions';
-import { Barcode, PackageSearch } from 'lucide-react';
+import { Barcode, PackageSearch, Printer } from 'lucide-react';
 
 const stockLogSchema = z.object({
   skuSearch: z.string().optional(),
@@ -32,7 +32,7 @@ type StockOutFormProps = {
 function SubmitButton() {
   const { pending } = useFormStatus();
   return (
-    <Button type="submit" className="w-full bg-accent text-accent-foreground hover:bg-accent/90" disabled={pending}>
+    <Button type="submit" className="flex-1 bg-accent text-accent-foreground hover:bg-accent/90" disabled={pending}>
       {pending ? 'Registrando stock...' : 'Registrar salida de stock'}
     </Button>
   );
@@ -55,7 +55,6 @@ export function StockOutForm({ products }: StockOutFormProps) {
     },
   });
 
-  // Efecto para manejar el escaneo de SKU
   const skuValue = form.watch('skuSearch');
   useEffect(() => {
     if (skuValue) {
@@ -77,7 +76,6 @@ export function StockOutForm({ products }: StockOutFormProps) {
         description: state.message,
       });
       form.reset();
-      // Enfocar de nuevo el buscador de SKU para la siguiente salida
       skuInputRef.current?.focus();
     } else if (state.message && !state.success) {
         toast({
@@ -88,11 +86,77 @@ export function StockOutForm({ products }: StockOutFormProps) {
     }
   }, [state, toast, form]);
 
+  const handlePrintTicket = () => {
+    const values = form.getValues();
+    if (!values.productName) {
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: "Por favor, seleccione un producto antes de imprimir.",
+      });
+      return;
+    }
+
+    const product = products.find(p => p.name === values.productName);
+    const printWindow = window.open('', '_blank', 'width=600,height=600');
+    
+    if (printWindow) {
+      printWindow.document.write(`
+        <html>
+          <head>
+            <title>Ticket de Salida - StokTrack Pro</title>
+            <style>
+              body { font-family: Arial, sans-serif; padding: 20px; color: #333; line-height: 1.6; }
+              .header { text-align: center; border-bottom: 2px solid #000; padding-bottom: 10px; margin-bottom: 20px; }
+              .header h1 { margin: 0; font-size: 20px; }
+              .header p { margin: 5px 0 0; font-size: 14px; }
+              .details { margin-bottom: 20px; }
+              .details-row { margin-bottom: 10px; border-bottom: 1px solid #eee; padding-bottom: 5px; }
+              .label { font-weight: bold; width: 120px; display: inline-block; }
+              .footer { margin-top: 40px; text-align: center; font-size: 12px; color: #666; border-top: 1px dashed #ccc; padding-top: 20px; }
+              .signature { margin-top: 50px; border-top: 1px solid #000; width: 200px; margin-left: auto; margin-right: auto; text-align: center; }
+              @media print {
+                body { padding: 0; }
+                .no-print { display: none; }
+              }
+            </style>
+          </head>
+          <body>
+            <div class="header">
+              <h1>Lubricantes Automotrices de Toluca</h1>
+              <p>Ticket de Salida de Inventario</p>
+              <p>Fecha: ${new Date().toLocaleString()}</p>
+            </div>
+            <div class="details">
+              <div class="details-row"><span class="label">Producto:</span> ${values.productName}</div>
+              <div class="details-row"><span class="label">SKU:</span> ${product?.sku || 'N/A'}</div>
+              <div class="details-row"><span class="label">Cantidad:</span> ${values.quantity}</div>
+              <div class="details-row"><span class="label">Destino:</span> ${values.actor}</div>
+              <div class="details-row"><span class="label">Observaciones:</span> ${values.observations || 'Sin observaciones'}</div>
+            </div>
+            <div class="signature">
+              Firma de Recibido
+            </div>
+            <div class="footer">
+              <p>StokTrack Pro - Sistema de Gestión de Inventario</p>
+            </div>
+            <script>
+              window.onload = function() {
+                window.print();
+                setTimeout(function() { window.close(); }, 500);
+              };
+            </script>
+          </body>
+        </html>
+      `);
+      printWindow.document.close();
+    }
+  };
+
   return (
     <Form {...form}>
       <form action={dispatch} className="space-y-6">
         <div className="grid gap-6 md:grid-cols-2">
-            {/* Campo de Escaneo de Código de Barras */}
             <FormField
               control={form.control}
               name="skuSearch"
@@ -194,7 +258,19 @@ export function StockOutForm({ products }: StockOutFormProps) {
             </FormItem>
           )}
         />
-        <SubmitButton />
+        
+        <div className="flex gap-4">
+          <SubmitButton />
+          <Button 
+            type="button" 
+            variant="outline" 
+            onClick={handlePrintTicket}
+            className="flex gap-2"
+          >
+            <Printer className="h-4 w-4" />
+            Imprimir Ticket
+          </Button>
+        </div>
       </form>
     </Form>
   );
