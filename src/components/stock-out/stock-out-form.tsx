@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useEffect, useRef } from 'react';
@@ -13,7 +14,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from '@/components/ui/form';
-import type { Product } from '@/lib/definitions';
+import type { Product, StockLog } from '@/lib/definitions';
 import { Barcode, PackageSearch, Printer, Car, Hash } from 'lucide-react';
 
 const stockLogSchema = z.object({
@@ -28,6 +29,7 @@ const stockLogSchema = z.object({
 
 type StockOutFormProps = {
     products: Product[];
+    logs: StockLog[];
 }
 
 function SubmitButton() {
@@ -39,16 +41,27 @@ function SubmitButton() {
   );
 }
 
-export function StockOutForm({ products }: StockOutFormProps) {
+export function StockOutForm({ products, logs }: StockOutFormProps) {
   const { toast } = useToast();
   const skuInputRef = useRef<HTMLInputElement>(null);
   const initialState = { message: '', errors: {}, success: false };
   const [state, dispatch] = useActionState(addStockOut, initialState);
   
-  const generateOrderNumber = () => {
+  const getNextOrderNumber = () => {
     const year = new Date().getFullYear();
-    const randomSuffix = Math.floor(1000 + Math.random() * 9000);
-    return `${year}-${randomSuffix}`;
+    const yearPrefix = `${year}-`;
+    
+    // Filtrar logs de salida que tienen número de orden y pertenecen al año actual
+    const currentYearOrders = logs
+        .filter(log => log.type === 'out' && log.orderNumber?.startsWith(yearPrefix))
+        .map(log => {
+            const sequenceStr = log.orderNumber?.replace(yearPrefix, '');
+            return parseInt(sequenceStr || '0', 10);
+        })
+        .filter(num => !isNaN(num));
+
+    const lastSequence = currentYearOrders.length > 0 ? Math.max(...currentYearOrders) : 0;
+    return `${year}-${lastSequence + 1}`;
   };
 
   const form = useForm<z.infer<typeof stockLogSchema>>({
@@ -64,10 +77,10 @@ export function StockOutForm({ products }: StockOutFormProps) {
     },
   });
 
-  // Asignar número de orden inicial
+  // Asignar número de orden inicial basado en el historial
   useEffect(() => {
-    form.setValue('orderNumber', generateOrderNumber());
-  }, [form]);
+    form.setValue('orderNumber', getNextOrderNumber());
+  }, [form, logs]);
 
   const skuValue = form.watch('skuSearch');
   useEffect(() => {
@@ -96,7 +109,7 @@ export function StockOutForm({ products }: StockOutFormProps) {
         actor: '',
         observations: '',
         vehicle: '',
-        orderNumber: generateOrderNumber(), // Generar uno nuevo tras éxito
+        orderNumber: getNextOrderNumber(),
       });
       skuInputRef.current?.focus();
     } else if (state.message && !state.success) {
@@ -307,11 +320,12 @@ export function StockOutForm({ products }: StockOutFormProps) {
                 <FormItem>
                   <FormLabel className="flex items-center gap-2">
                     <Hash className="h-4 w-4" />
-                    Nº de Orden (Auto-generado)
+                    Nº de Orden (Correlativo Anual)
                   </FormLabel>
                   <FormControl>
-                    <Input placeholder="p. ej., 2024-1234" {...field} readOnly className="bg-muted" />
+                    <Input placeholder="p. ej., 2024-1" {...field} readOnly className="bg-muted font-bold" />
                   </FormControl>
+                  <FormDescription>Asignado automáticamente.</FormDescription>
                   <FormMessage />
                 </FormItem>
               )}

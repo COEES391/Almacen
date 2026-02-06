@@ -105,10 +105,10 @@ export const products: Product[] = [
 export const stockLogs: StockLog[] = [
   { id: 'sl1', productId: '1', productName: 'Aceite de Motor Sintético 5W-30 (5L)', type: 'in', quantity: 50, date: '2023-10-26', actor: 'Lubri-World' },
   { id: 'sl2', productId: '5', productName: 'Refrigerante/Anticongelante (Galón)', type: 'in', quantity: 100, date: '2023-10-26', actor: 'Cool-Stream' },
-  { id: 'sl3', productId: '2', productName: 'Filtro de Aceite', type: 'out', quantity: 10, date: '2023-10-25', actor: 'Taller 3' },
+  { id: 'sl3', productId: '2', productName: 'Filtro de Aceite', type: 'out', quantity: 10, date: '2023-10-25', actor: 'Taller 3', orderNumber: '2023-1', vehicle: 'Camioneta #4' },
   { id: 'sl4', productId: '7', productName: 'Limpiaparabrisas (22 pulgadas)', type: 'in', quantity: 20, date: '2023-10-25', actor: 'ClearView' },
-  { id: 'sl5', productId: '4', productName: 'Pastillas de Freno Cerámicas (Juego)', type: 'out', quantity: 5, date: '2023-10-24', actor: 'Taller de Mantenimiento' },
-  { id: 'sl6', productId: '6', productName: 'Bujías de Iridio (Paquete de 4)', type: 'out', quantity: 3, date: '2023-10-23', actor: 'Equipo de Inspección' },
+  { id: 'sl5', productId: '4', productName: 'Pastillas de Freno Cerámicas (Juego)', type: 'out', quantity: 5, date: '2024-10-24', actor: 'Taller de Mantenimiento', orderNumber: '2024-1', vehicle: 'Torton-10' },
+  { id: 'sl6', productId: '6', productName: 'Bujías de Iridio (Paquete de 4)', type: 'out', quantity: 3, date: '2024-10-23', actor: 'Equipo de Inspección', orderNumber: '2024-2', vehicle: 'Servicio #1' },
 ];
 
 export const users: User[] = [

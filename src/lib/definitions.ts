@@ -24,6 +24,8 @@ export type StockLog = {
   date: string;
   actor: string; // Supplier for 'in', Destination for 'out'
   observations?: string;
+  vehicle?: string;
+  orderNumber?: string;
 };
 
 export type User = {
