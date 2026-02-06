@@ -16,6 +16,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from '@/components/ui/form';
 import type { Product } from '@/lib/definitions';
 import { Barcode, PackageSearch, Printer } from 'lucide-react';
+import QRCode from 'qrcode';
 
 const stockLogSchema = z.object({
   skuSearch: z.string().optional(),
@@ -86,7 +87,7 @@ export function StockOutForm({ products }: StockOutFormProps) {
     }
   }, [state, toast, form]);
 
-  const handlePrintTicket = () => {
+  const handlePrintTicket = async () => {
     const values = form.getValues();
     if (!values.productName) {
       toast({
@@ -98,58 +99,96 @@ export function StockOutForm({ products }: StockOutFormProps) {
     }
 
     const product = products.find(p => p.name === values.productName);
-    const printWindow = window.open('', '_blank', 'width=600,height=600');
     
-    if (printWindow) {
-      printWindow.document.write(`
-        <html>
-          <head>
-            <title>Ticket de Salida - StokTrack Pro</title>
-            <style>
-              body { font-family: Arial, sans-serif; padding: 20px; color: #333; line-height: 1.6; }
-              .header { text-align: center; border-bottom: 2px solid #000; padding-bottom: 10px; margin-bottom: 20px; }
-              .header h1 { margin: 0; font-size: 20px; }
-              .header p { margin: 5px 0 0; font-size: 14px; }
-              .details { margin-bottom: 20px; }
-              .details-row { margin-bottom: 10px; border-bottom: 1px solid #eee; padding-bottom: 5px; }
-              .label { font-weight: bold; width: 120px; display: inline-block; }
-              .footer { margin-top: 40px; text-align: center; font-size: 12px; color: #666; border-top: 1px dashed #ccc; padding-top: 20px; }
-              .signature { margin-top: 50px; border-top: 1px solid #000; width: 200px; margin-left: auto; margin-right: auto; text-align: center; }
-              @media print {
-                body { padding: 0; }
-                .no-print { display: none; }
-              }
-            </style>
-          </head>
-          <body>
-            <div class="header">
-              <h1>Lubricantes Automotrices de Toluca</h1>
-              <p>Ticket de Salida de Inventario</p>
-              <p>Fecha: ${new Date().toLocaleString()}</p>
-            </div>
-            <div class="details">
-              <div class="details-row"><span class="label">Producto:</span> ${values.productName}</div>
-              <div class="details-row"><span class="label">SKU:</span> ${product?.sku || 'N/A'}</div>
-              <div class="details-row"><span class="label">Cantidad:</span> ${values.quantity}</div>
-              <div class="details-row"><span class="label">Destino:</span> ${values.actor}</div>
-              <div class="details-row"><span class="label">Observaciones:</span> ${values.observations || 'Sin observaciones'}</div>
-            </div>
-            <div class="signature">
-              Firma de Recibido
-            </div>
-            <div class="footer">
-              <p>StokTrack Pro - Sistema de Gestión de Inventario</p>
-            </div>
-            <script>
-              window.onload = function() {
-                window.print();
-                setTimeout(function() { window.close(); }, 500);
-              };
-            </script>
-          </body>
-        </html>
-      `);
-      printWindow.document.close();
+    // Crear el texto para el código QR
+    const qrText = `
+Empresa: Lubricantes Automotrices de Toluca
+Producto: ${values.productName}
+SKU: ${product?.sku || 'N/A'}
+Cantidad: ${values.quantity}
+Destino: ${values.actor}
+Obs: ${values.observations || 'N/A'}
+Fecha: ${new Date().toLocaleString()}
+    `.trim();
+
+    try {
+      const qrDataUrl = await QRCode.toDataURL(qrText, {
+        width: 150,
+        margin: 1,
+        color: {
+          dark: '#000000',
+          light: '#ffffff',
+        },
+      });
+
+      const printWindow = window.open('', '_blank', 'width=600,height=700');
+      
+      if (printWindow) {
+        printWindow.document.write(`
+          <html>
+            <head>
+              <title>Ticket de Salida - StokTrack Pro</title>
+              <style>
+                body { font-family: Arial, sans-serif; padding: 20px; color: #333; line-height: 1.6; }
+                .header { text-align: center; border-bottom: 2px solid #000; padding-bottom: 10px; margin-bottom: 20px; }
+                .header h1 { margin: 0; font-size: 20px; }
+                .header p { margin: 5px 0 0; font-size: 14px; }
+                .details { margin-bottom: 20px; }
+                .details-row { margin-bottom: 10px; border-bottom: 1px solid #eee; padding-bottom: 5px; }
+                .label { font-weight: bold; width: 120px; display: inline-block; }
+                .qr-section { text-align: center; margin-top: 20px; }
+                .qr-section img { border: 1px solid #eee; }
+                .footer { margin-top: 40px; text-align: center; font-size: 12px; color: #666; border-top: 1px dashed #ccc; padding-top: 20px; }
+                .signature { margin-top: 50px; border-top: 1px solid #000; width: 200px; margin-left: auto; margin-right: auto; text-align: center; }
+                @media print {
+                  body { padding: 0; }
+                  .no-print { display: none; }
+                }
+              </style>
+            </head>
+            <body>
+              <div class="header">
+                <h1>Lubricantes Automotrices de Toluca</h1>
+                <p>Ticket de Salida de Inventario</p>
+                <p>Fecha: ${new Date().toLocaleString()}</p>
+              </div>
+              <div class="details">
+                <div class="details-row"><span class="label">Producto:</span> ${values.productName}</div>
+                <div class="details-row"><span class="label">SKU:</span> ${product?.sku || 'N/A'}</div>
+                <div class="details-row"><span class="label">Cantidad:</span> ${values.quantity}</div>
+                <div class="details-row"><span class="label">Destino:</span> ${values.actor}</div>
+                <div class="details-row"><span class="label">Observaciones:</span> ${values.observations || 'Sin observaciones'}</div>
+              </div>
+              
+              <div class="qr-section">
+                <p style="font-size: 10px; margin-bottom: 5px;">Escanee para validar información</p>
+                <img src="${qrDataUrl}" alt="Código QR del Ticket" />
+              </div>
+
+              <div class="signature">
+                Firma de Recibido
+              </div>
+              <div class="footer">
+                <p>StokTrack Pro - Sistema de Gestión de Inventario</p>
+              </div>
+              <script>
+                window.onload = function() {
+                  window.print();
+                  setTimeout(function() { window.close(); }, 500);
+                };
+              </script>
+            </body>
+          </html>
+        `);
+        printWindow.document.close();
+      }
+    } catch (err) {
+      console.error('Error generating QR Code', err);
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: "No se pudo generar el código QR para el ticket.",
+      });
     }
   };
 
@@ -268,7 +307,7 @@ export function StockOutForm({ products }: StockOutFormProps) {
             className="flex gap-2"
           >
             <Printer className="h-4 w-4" />
-            Imprimir Ticket
+            Imprimir Ticket con QR
           </Button>
         </div>
       </form>
