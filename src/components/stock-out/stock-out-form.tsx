@@ -100,26 +100,25 @@ export function StockOutForm({ products }: StockOutFormProps) {
 
     const product = products.find(p => p.name === values.productName);
     
-    // Crear el texto para el código QR con un formato más legible para escáneres
-    const qrText = `TICKET DE SALIDA - STOKTRACK PRO
----------------------------
-Empresa: Lubricantes Automotrices de Toluca
-Fecha: ${new Date().toLocaleString()}
-Producto: ${values.productName}
-SKU: ${product?.sku || 'N/A'}
-Cantidad: ${values.quantity}
-Destino: ${values.actor}
-Observaciones: ${values.observations || 'Sin observaciones'}`.trim();
+    // Preparar datos para el QR (codificados para la URL)
+    const ticketData = {
+      product: values.productName,
+      sku: product?.sku || 'N/A',
+      quantity: values.quantity,
+      destination: values.actor,
+      obs: values.observations || '',
+      date: new Date().toISOString()
+    };
+    
+    // Codificar en Base64 para pasar por la URL
+    const encodedData = btoa(encodeURIComponent(JSON.stringify(ticketData)));
+    const qrUrl = `${window.location.origin}/ticket/${encodedData}`;
 
     try {
-      const qrDataUrl = await QRCode.toDataURL(qrText, {
+      const qrDataUrl = await QRCode.toDataURL(qrUrl, {
         width: 200,
         margin: 2,
         errorCorrectionLevel: 'M',
-        color: {
-          dark: '#000000',
-          light: '#ffffff',
-        },
       });
 
       const printWindow = window.open('', '_blank', 'width=600,height=750');
@@ -128,19 +127,19 @@ Observaciones: ${values.observations || 'Sin observaciones'}`.trim();
         printWindow.document.write(`
           <html>
             <head>
-              <title>Ticket de Salida - StokTrack Pro</title>
+              <title>Ticket de Salida - Lubricantes Automotrices de Toluca</title>
               <style>
                 body { font-family: 'Courier New', Courier, monospace; padding: 20px; color: #000; line-height: 1.4; max-width: 300px; margin: 0 auto; }
                 .header { text-align: center; border-bottom: 1px dashed #000; padding-bottom: 10px; margin-bottom: 15px; }
-                .header h1 { margin: 0; font-size: 16px; text-transform: uppercase; }
-                .header p { margin: 3px 0 0; font-size: 12px; }
-                .details { margin-bottom: 15px; font-size: 12px; }
+                .header h1 { margin: 0; font-size: 14px; text-transform: uppercase; }
+                .header p { margin: 3px 0 0; font-size: 11px; }
+                .details { margin-bottom: 15px; font-size: 11px; }
                 .details-row { margin-bottom: 5px; }
                 .label { font-weight: bold; }
                 .qr-section { text-align: center; margin-top: 15px; border-top: 1px dashed #000; padding-top: 15px; }
-                .qr-section img { width: 150px; height: 150px; }
-                .signature { margin-top: 30px; border-top: 1px solid #000; width: 100%; text-align: center; font-size: 12px; padding-top: 5px; }
-                .footer { margin-top: 20px; text-align: center; font-size: 10px; }
+                .qr-section img { width: 140px; height: 140px; }
+                .signature { margin-top: 40px; border-top: 1px solid #000; width: 80%; margin-left: auto; margin-right: auto; text-align: center; font-size: 10px; padding-top: 5px; }
+                .footer { margin-top: 20px; text-align: center; font-size: 9px; color: #666; }
                 @media print {
                   body { padding: 0; width: 100%; }
                 }
@@ -149,7 +148,7 @@ Observaciones: ${values.observations || 'Sin observaciones'}`.trim();
             <body>
               <div class="header">
                 <h1>Lubricantes Automotrices de Toluca</h1>
-                <p>SALIDA DE INVENTARIO</p>
+                <p>COMPROBANTE DE SALIDA</p>
                 <p>${new Date().toLocaleString()}</p>
               </div>
               <div class="details">
@@ -161,15 +160,15 @@ Observaciones: ${values.observations || 'Sin observaciones'}`.trim();
               </div>
               
               <div class="qr-section">
-                <img src="${qrDataUrl}" alt="Código QR del Ticket" />
-                <p style="font-size: 10px; margin-top: 5px;">Escanee para validar ticket</p>
+                <img src="${qrDataUrl}" alt="QR" />
+                <p style="font-size: 9px; margin-top: 5px;">Escanee para ver ticket digital</p>
               </div>
 
               <div class="signature">
                 FIRMA DE RECIBIDO
               </div>
               <div class="footer">
-                <p>STOKTRACK PRO v1.0</p>
+                <p>Generado por StokTrack Pro</p>
               </div>
               <script>
                 window.onload = function() {
@@ -187,7 +186,7 @@ Observaciones: ${values.observations || 'Sin observaciones'}`.trim();
       toast({
         variant: "destructive",
         title: "Error",
-        description: "No se pudo generar el código QR para el ticket.",
+        description: "No se pudo generar el código QR.",
       });
     }
   };
@@ -203,13 +202,13 @@ Observaciones: ${values.observations || 'Sin observaciones'}`.trim();
                 <FormItem className="bg-muted/30 p-4 rounded-lg border-2 border-dashed border-primary/20">
                   <FormLabel className="flex items-center gap-2">
                     <Barcode className="h-4 w-4" />
-                    Escanear Código de Barras (SKU)
+                    Escanear SKU
                   </FormLabel>
                   <FormControl>
                     <Input 
                         {...field} 
                         ref={skuInputRef}
-                        placeholder="Escanee o escriba el SKU..." 
+                        placeholder="Escanee o escriba SKU..." 
                         className="bg-background"
                         onKeyDown={(e) => {
                             if (e.key === 'Enter') {
@@ -219,7 +218,7 @@ Observaciones: ${values.observations || 'Sin observaciones'}`.trim();
                     />
                   </FormControl>
                   <FormDescription>
-                    Use su escáner para seleccionar el producto automáticamente.
+                    Selección automática por escáner.
                   </FormDescription>
                   <FormMessage />
                 </FormItem>
@@ -233,12 +232,12 @@ Observaciones: ${values.observations || 'Sin observaciones'}`.trim();
                 <FormItem className="flex flex-col justify-end">
                   <FormLabel className="flex items-center gap-2">
                     <PackageSearch className="h-4 w-4" />
-                    Producto Seleccionado
+                    Producto
                   </FormLabel>
                   <Select onValueChange={field.onChange} value={field.value}>
                     <FormControl>
                       <SelectTrigger>
-                        <SelectValue placeholder="O seleccione manualmente" />
+                        <SelectValue placeholder="Seleccione producto" />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
@@ -276,7 +275,7 @@ Observaciones: ${values.observations || 'Sin observaciones'}`.trim();
                 <FormItem>
                   <FormLabel>Destino</FormLabel>
                   <FormControl>
-                    <Input placeholder="p. ej., Línea de montaje 3" {...field} />
+                    <Input placeholder="p. ej., Taller Central" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -291,7 +290,7 @@ Observaciones: ${values.observations || 'Sin observaciones'}`.trim();
             <FormItem>
               <FormLabel>Observaciones</FormLabel>
               <FormControl>
-                <Textarea placeholder="p. ej., Uso para reparación de vehículo cliente." {...field} />
+                <Textarea placeholder="Detalles adicionales..." {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
