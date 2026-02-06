@@ -16,7 +16,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from '@/components/ui/form';
 import type { Product } from '@/lib/definitions';
 import { Barcode, PackageSearch, Printer } from 'lucide-react';
-import QRCode from 'qrcode';
 
 const stockLogSchema = z.object({
   skuSearch: z.string().optional(),
@@ -87,7 +86,7 @@ export function StockOutForm({ products }: StockOutFormProps) {
     }
   }, [state, toast, form]);
 
-  const handlePrintTicket = async () => {
+  const handlePrintTicket = () => {
     const values = form.getValues();
     if (!values.productName) {
       toast({
@@ -100,94 +99,59 @@ export function StockOutForm({ products }: StockOutFormProps) {
 
     const product = products.find(p => p.name === values.productName);
     
-    // Preparar datos para el QR (codificados para la URL)
-    const ticketData = {
-      product: values.productName,
-      sku: product?.sku || 'N/A',
-      quantity: values.quantity,
-      destination: values.actor,
-      obs: values.observations || '',
-      date: new Date().toISOString()
-    };
+    const printWindow = window.open('', '_blank', 'width=600,height=600');
     
-    // Codificar en Base64 para pasar por la URL
-    const encodedData = btoa(encodeURIComponent(JSON.stringify(ticketData)));
-    const qrUrl = `${window.location.origin}/ticket/${encodedData}`;
+    if (printWindow) {
+      printWindow.document.write(`
+        <html>
+          <head>
+            <title>Ticket de Salida - Lubricantes Automotrices de Toluca</title>
+            <style>
+              body { font-family: 'Courier New', Courier, monospace; padding: 20px; color: #000; line-height: 1.4; max-width: 300px; margin: 0 auto; }
+              .header { text-align: center; border-bottom: 1px dashed #000; padding-bottom: 10px; margin-bottom: 15px; }
+              .header h1 { margin: 0; font-size: 14px; text-transform: uppercase; }
+              .header p { margin: 3px 0 0; font-size: 11px; }
+              .details { margin-bottom: 25px; font-size: 11px; }
+              .details-row { margin-bottom: 8px; }
+              .label { font-weight: bold; }
+              .signature { margin-top: 60px; border-top: 1px solid #000; width: 80%; margin-left: auto; margin-right: auto; text-align: center; font-size: 10px; padding-top: 5px; }
+              .footer { margin-top: 30px; text-align: center; font-size: 9px; color: #666; border-top: 1px dashed #ccc; padding-top: 10px; }
+              @media print {
+                body { padding: 0; width: 100%; }
+              }
+            </style>
+          </head>
+          <body>
+            <div class="header">
+              <h1>Lubricantes Automotrices de Toluca</h1>
+              <p>COMPROBANTE DE SALIDA</p>
+              <p>${new Date().toLocaleString()}</p>
+            </div>
+            <div class="details">
+              <div class="details-row"><span class="label">PRODUCTO:</span><br/>${values.productName}</div>
+              <div class="details-row"><span class="label">SKU:</span> ${product?.sku || 'N/A'}</div>
+              <div class="details-row"><span class="label">CANTIDAD:</span> ${values.quantity}</div>
+              <div class="details-row"><span class="label">DESTINO:</span> ${values.actor}</div>
+              <div class="details-row"><span class="label">OBSERVACIONES:</span><br/>${values.observations || '-'}</div>
+            </div>
+            
+            <div class="signature">
+              FIRMA DE RECIBIDO
+            </div>
 
-    try {
-      const qrDataUrl = await QRCode.toDataURL(qrUrl, {
-        width: 200,
-        margin: 2,
-        errorCorrectionLevel: 'M',
-      });
-
-      const printWindow = window.open('', '_blank', 'width=600,height=750');
-      
-      if (printWindow) {
-        printWindow.document.write(`
-          <html>
-            <head>
-              <title>Ticket de Salida - Lubricantes Automotrices de Toluca</title>
-              <style>
-                body { font-family: 'Courier New', Courier, monospace; padding: 20px; color: #000; line-height: 1.4; max-width: 300px; margin: 0 auto; }
-                .header { text-align: center; border-bottom: 1px dashed #000; padding-bottom: 10px; margin-bottom: 15px; }
-                .header h1 { margin: 0; font-size: 14px; text-transform: uppercase; }
-                .header p { margin: 3px 0 0; font-size: 11px; }
-                .details { margin-bottom: 15px; font-size: 11px; }
-                .details-row { margin-bottom: 5px; }
-                .label { font-weight: bold; }
-                .qr-section { text-align: center; margin-top: 15px; border-top: 1px dashed #000; padding-top: 15px; }
-                .qr-section img { width: 140px; height: 140px; }
-                .signature { margin-top: 40px; border-top: 1px solid #000; width: 80%; margin-left: auto; margin-right: auto; text-align: center; font-size: 10px; padding-top: 5px; }
-                .footer { margin-top: 20px; text-align: center; font-size: 9px; color: #666; }
-                @media print {
-                  body { padding: 0; width: 100%; }
-                }
-              </style>
-            </head>
-            <body>
-              <div class="header">
-                <h1>Lubricantes Automotrices de Toluca</h1>
-                <p>COMPROBANTE DE SALIDA</p>
-                <p>${new Date().toLocaleString()}</p>
-              </div>
-              <div class="details">
-                <div class="details-row"><span class="label">PRODUCTO:</span><br/>${values.productName}</div>
-                <div class="details-row"><span class="label">SKU:</span> ${product?.sku || 'N/A'}</div>
-                <div class="details-row"><span class="label">CANTIDAD:</span> ${values.quantity}</div>
-                <div class="details-row"><span class="label">DESTINO:</span> ${values.actor}</div>
-                <div class="details-row"><span class="label">OBS:</span> ${values.observations || '-'}</div>
-              </div>
-              
-              <div class="qr-section">
-                <img src="${qrDataUrl}" alt="QR" />
-                <p style="font-size: 9px; margin-top: 5px;">Escanee para ver ticket digital</p>
-              </div>
-
-              <div class="signature">
-                FIRMA DE RECIBIDO
-              </div>
-              <div class="footer">
-                <p>Generado por StokTrack Pro</p>
-              </div>
-              <script>
-                window.onload = function() {
-                  window.print();
-                  setTimeout(function() { window.close(); }, 500);
-                };
-              </script>
-            </body>
-          </html>
-        `);
-        printWindow.document.close();
-      }
-    } catch (err) {
-      console.error('Error generating QR Code', err);
-      toast({
-        variant: "destructive",
-        title: "Error",
-        description: "No se pudo generar el código QR.",
-      });
+            <div class="footer">
+              <p>StokTrack Pro - Gestión de Inventarios</p>
+            </div>
+            <script>
+              window.onload = function() {
+                window.print();
+                setTimeout(function() { window.close(); }, 500);
+              };
+            </script>
+          </body>
+        </html>
+      `);
+      printWindow.document.close();
     }
   };
 
@@ -306,7 +270,7 @@ export function StockOutForm({ products }: StockOutFormProps) {
             className="flex gap-2"
           >
             <Printer className="h-4 w-4" />
-            Imprimir Ticket con QR
+            Imprimir Ticket
           </Button>
         </div>
       </form>
