@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useEffect, useRef } from 'react';
@@ -15,7 +14,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from '@/components/ui/form';
 import type { Product } from '@/lib/definitions';
-import { Barcode, PackageSearch, Printer } from 'lucide-react';
+import { Barcode, PackageSearch, Printer, FileText } from 'lucide-react';
 
 const stockLogSchema = z.object({
   skuSearch: z.string().optional(),
@@ -86,7 +85,7 @@ export function StockOutForm({ products }: StockOutFormProps) {
     }
   }, [state, toast, form]);
 
-  const handlePrintTicket = () => {
+  const handlePrintOrder = () => {
     const values = form.getValues();
     if (!values.productName) {
       toast({
@@ -99,48 +98,95 @@ export function StockOutForm({ products }: StockOutFormProps) {
 
     const product = products.find(p => p.name === values.productName);
     
-    const printWindow = window.open('', '_blank', 'width=600,height=600');
+    const printWindow = window.open('', '_blank', 'width=800,height=600');
     
     if (printWindow) {
       printWindow.document.write(`
         <html>
           <head>
-            <title>Ticket de Salida - Lubricantes Automotrices de Toluca</title>
+            <title>Orden de Salida - Lubricantes Automotrices de Toluca</title>
             <style>
-              body { font-family: 'Courier New', Courier, monospace; padding: 20px; color: #000; line-height: 1.4; max-width: 300px; margin: 0 auto; }
-              .header { text-align: center; border-bottom: 1px dashed #000; padding-bottom: 10px; margin-bottom: 15px; }
-              .header h1 { margin: 0; font-size: 14px; text-transform: uppercase; }
-              .header p { margin: 3px 0 0; font-size: 11px; }
-              .details { margin-bottom: 25px; font-size: 11px; }
-              .details-row { margin-bottom: 8px; }
-              .label { font-weight: bold; }
-              .signature { margin-top: 60px; border-top: 1px solid #000; width: 80%; margin-left: auto; margin-right: auto; text-align: center; font-size: 10px; padding-top: 5px; }
-              .footer { margin-top: 30px; text-align: center; font-size: 9px; color: #666; border-top: 1px dashed #ccc; padding-top: 10px; }
+              body { font-family: 'Arial', sans-serif; padding: 40px; color: #333; line-height: 1.6; max-width: 800px; margin: 0 auto; border: 1px solid #eee; }
+              .header { text-align: center; border-bottom: 2px solid #000; padding-bottom: 20px; margin-bottom: 30px; }
+              .header h1 { margin: 0; font-size: 24px; text-transform: uppercase; color: #000; }
+              .header p { margin: 5px 0 0; font-size: 14px; font-weight: bold; color: #666; }
+              .order-meta { display: flex; justify-content: space-between; margin-bottom: 30px; font-size: 13px; }
+              .details { margin-bottom: 40px; }
+              .details-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+              .details-table th, .details-table td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+              .details-table th { bg-color: #f9f9f9; font-weight: bold; text-transform: uppercase; font-size: 12px; }
+              .label { font-weight: bold; text-transform: uppercase; font-size: 11px; color: #555; display: block; margin-bottom: 2px; }
+              .info-box { border: 1px solid #ddd; padding: 15px; margin-bottom: 20px; border-radius: 4px; }
+              .signatures { display: flex; justify-content: space-around; margin-top: 80px; gap: 40px; }
+              .signature-box { flex: 1; border-top: 1px solid #000; text-align: center; font-size: 11px; padding-top: 8px; text-transform: uppercase; font-weight: bold; }
+              .footer { margin-top: 50px; text-align: center; font-size: 10px; color: #999; border-top: 1px solid #eee; padding-top: 20px; }
               @media print {
-                body { padding: 0; width: 100%; }
+                body { border: none; padding: 0; }
+                .no-print { display: none; }
               }
             </style>
           </head>
           <body>
             <div class="header">
               <h1>Lubricantes Automotrices de Toluca</h1>
-              <p>COMPROBANTE DE SALIDA</p>
-              <p>${new Date().toLocaleString()}</p>
-            </div>
-            <div class="details">
-              <div class="details-row"><span class="label">PRODUCTO:</span><br/>${values.productName}</div>
-              <div class="details-row"><span class="label">SKU:</span> ${product?.sku || 'N/A'}</div>
-              <div class="details-row"><span class="label">CANTIDAD:</span> ${values.quantity}</div>
-              <div class="details-row"><span class="label">DESTINO:</span> ${values.actor}</div>
-              <div class="details-row"><span class="label">OBSERVACIONES:</span><br/>${values.observations || '-'}</div>
+              <p>ORDEN DE SALIDA DE ALMACÉN</p>
             </div>
             
-            <div class="signature">
-              FIRMA DE RECIBIDO
+            <div class="order-meta">
+              <div>
+                <span class="label">Fecha y Hora de Emisión:</span>
+                ${new Date().toLocaleString()}
+              </div>
+              <div>
+                <span class="label">Estado:</span>
+                PENDIENTE DE DESPACHO
+              </div>
+            </div>
+
+            <div class="info-box">
+              <span class="label">Destino / Solicitante:</span>
+              <div style="font-size: 16px; font-weight: bold;">${values.actor}</div>
+            </div>
+
+            <div class="details">
+              <table class="details-table">
+                <thead>
+                  <tr>
+                    <th>Descripción del Producto</th>
+                    <th>SKU</th>
+                    <th style="text-align: center;">Cantidad</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td style="font-weight: bold;">${values.productName}</td>
+                    <td>${product?.sku || 'N/A'}</td>
+                    <td style="text-align: center; font-size: 18px; font-weight: bold;">${values.quantity}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="info-box">
+              <span class="label">Observaciones Adicionales:</span>
+              <div>${values.observations || 'Sin observaciones adicionales registradas.'}</div>
+            </div>
+            
+            <div class="signatures">
+              <div class="signature-box">
+                Entregado por (Almacén)
+              </div>
+              <div class="signature-box">
+                Autorizado por
+              </div>
+              <div class="signature-box">
+                Recibido por (Firma)
+              </div>
             </div>
 
             <div class="footer">
-              <p>StokTrack Pro - Gestión de Inventarios</p>
+              <p>Este documento es un comprobante interno de control de inventarios.</p>
+              <p>StokTrack Pro - Gestión Inteligente de Lubricantes</p>
             </div>
             <script>
               window.onload = function() {
@@ -261,16 +307,16 @@ export function StockOutForm({ products }: StockOutFormProps) {
           )}
         />
         
-        <div className="flex gap-4">
+        <div className="flex flex-col sm:flex-row gap-4">
           <SubmitButton />
           <Button 
             type="button" 
             variant="outline" 
-            onClick={handlePrintTicket}
+            onClick={handlePrintOrder}
             className="flex gap-2"
           >
             <Printer className="h-4 w-4" />
-            Imprimir Ticket
+            Imprimir Orden de Salida
           </Button>
         </div>
       </form>
