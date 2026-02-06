@@ -15,7 +15,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from '@/components/ui/form';
 import type { Product, StockLog } from '@/lib/definitions';
-import { Barcode, PackageSearch, Printer, Car, Hash } from 'lucide-react';
+import { Barcode, PackageSearch, Printer, Car, Hash, CircleDollarSign } from 'lucide-react';
 
 const stockLogSchema = z.object({
   skuSearch: z.string().optional(),
@@ -25,6 +25,8 @@ const stockLogSchema = z.object({
   observations: z.string().optional(),
   vehicle: z.string().optional(),
   orderNumber: z.string().optional(),
+  unitPrice: z.coerce.number().optional(),
+  totalPrice: z.coerce.number().optional(),
 });
 
 type StockOutFormProps = {
@@ -51,7 +53,6 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
     const year = new Date().getFullYear();
     const yearPrefix = `${year}-`;
     
-    // Filtrar logs de salida que tienen número de orden y pertenecen al año actual
     const currentYearOrders = logs
         .filter(log => log.type === 'out' && log.orderNumber?.startsWith(yearPrefix))
         .map(log => {
@@ -74,13 +75,23 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
       observations: '',
       vehicle: '',
       orderNumber: '',
+      unitPrice: 0,
+      totalPrice: 0,
     },
   });
 
-  // Asignar número de orden inicial basado en el historial
   useEffect(() => {
     form.setValue('orderNumber', getNextOrderNumber());
   }, [form, logs]);
+
+  const quantity = form.watch('quantity');
+  const unitPrice = form.watch('unitPrice');
+
+  useEffect(() => {
+    if (quantity && unitPrice) {
+      form.setValue('totalPrice', quantity * unitPrice);
+    }
+  }, [quantity, unitPrice, form]);
 
   const skuValue = form.watch('skuSearch');
   useEffect(() => {
@@ -110,6 +121,8 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
         observations: '',
         vehicle: '',
         orderNumber: getNextOrderNumber(),
+        unitPrice: 0,
+        totalPrice: 0,
       });
       skuInputRef.current?.focus();
     } else if (state.message && !state.success) {
@@ -157,6 +170,7 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
               .signatures { display: flex; justify-content: space-around; margin-top: 80px; gap: 40px; }
               .signature-box { flex: 1; border-top: 1px solid #000; text-align: center; font-size: 11px; padding-top: 8px; text-transform: uppercase; font-weight: bold; }
               .footer { margin-top: 50px; text-align: center; font-size: 10px; color: #999; border-top: 1px solid #eee; padding-top: 20px; }
+              .price-text { text-align: right; font-family: monospace; }
               @media print {
                 body { border: none; padding: 0; }
                 .no-print { display: none; }
@@ -202,14 +216,18 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
                   <tr>
                     <th>Descripción del Producto</th>
                     <th>SKU</th>
-                    <th style="text-align: center;">Cantidad</th>
+                    <th style="text-align: center;">Cant.</th>
+                    ${values.unitPrice ? '<th>P. Unitario</th>' : ''}
+                    ${values.totalPrice ? '<th>Total</th>' : ''}
                   </tr>
                 </thead>
                 <tbody>
                   <tr>
                     <td style="font-weight: bold;">${values.productName}</td>
                     <td>${product?.sku || 'N/A'}</td>
-                    <td style="text-align: center; font-size: 18px; font-weight: bold;">${values.quantity}</td>
+                    <td style="text-align: center; font-weight: bold;">${values.quantity}</td>
+                    ${values.unitPrice ? `<td class="price-text">$${Number(values.unitPrice).toFixed(2)}</td>` : ''}
+                    ${values.totalPrice ? `<td class="price-text">$${Number(values.totalPrice).toFixed(2)}</td>` : ''}
                   </tr>
                 </tbody>
               </table>
@@ -263,11 +281,11 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
                     Escanear SKU
                   </FormLabel>
                   <FormControl>
-                    <Input 
+                    <input 
                         {...field} 
                         ref={skuInputRef}
                         placeholder="Escanee o escriba SKU..." 
-                        className="bg-background"
+                        className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-base ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
                         onKeyDown={(e) => {
                             if (e.key === 'Enter') {
                                 e.preventDefault();
@@ -348,7 +366,7 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
             />
         </div>
 
-        <div className="grid gap-6 md:grid-cols-2">
+        <div className="grid gap-6 md:grid-cols-3">
             <FormField
               control={form.control}
               name="quantity"
@@ -364,18 +382,48 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
             />
             <FormField
               control={form.control}
-              name="actor"
+              name="unitPrice"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Destino / Solicitante</FormLabel>
+                  <FormLabel className="flex items-center gap-2">
+                    <CircleDollarSign className="h-4 w-4" />
+                    Precio Unitario (Opcional)
+                  </FormLabel>
                   <FormControl>
-                    <Input placeholder="p. ej., Taller Central" {...field} />
+                    <Input type="number" step="0.01" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="totalPrice"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Total $</FormLabel>
+                  <FormControl>
+                    <Input type="number" step="0.01" {...field} readOnly className="bg-muted" />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
         </div>
+
+        <FormField
+          control={form.control}
+          name="actor"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Destino / Solicitante</FormLabel>
+              <FormControl>
+                <Input placeholder="p. ej., Taller Central" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
 
         <FormField
           control={form.control}

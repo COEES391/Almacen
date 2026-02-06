@@ -1,3 +1,4 @@
+
 'use server';
 
 import { z } from 'zod';
@@ -5,7 +6,6 @@ import { redirect } from 'next/navigation';
 import { configureLowStockAlert } from '@/ai/flows/low-stock-alert-configuration';
 import type { ConfigureLowStockAlertOutput } from '@/ai/flows/low-stock-alert-configuration';
 import { revalidatePath } from 'next/cache';
-import type { ProductLocation } from './definitions';
 
 const loginSchema = z.object({
   username: z.string().min(1, { message: "Por favor, ingrese un nombre de usuario." }),
@@ -19,6 +19,8 @@ const stockLogSchema = z.object({
   observations: z.string().optional(),
   vehicle: z.string().optional(),
   orderNumber: z.string().optional(),
+  unitPrice: z.coerce.number().optional(),
+  totalPrice: z.coerce.number().optional(),
 });
 
 const alertConfigSchema = z.object({

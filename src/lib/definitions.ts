@@ -26,6 +26,8 @@ export type StockLog = {
   observations?: string;
   vehicle?: string;
   orderNumber?: string;
+  unitPrice?: number;
+  totalPrice?: number;
 };
 
 export type User = {
