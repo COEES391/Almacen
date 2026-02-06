@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState } from 'react';
@@ -11,7 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
-import { Save } from 'lucide-react';
+import { Save, Info } from 'lucide-react';
 
 const alertConfigSchema = z.object({
   productName: z.string({ required_error: 'Se requiere el nombre del producto.' }),
@@ -41,17 +40,17 @@ export function AlertConfigForm({ products }: AlertConfigFormProps) {
     if(product) {
       setSelectedProduct(product);
       form.setValue('productName', productName);
-      // You might want to load existing min/max values here if they are saved somewhere
-      form.setValue('minStock', 10); // Example default
-      form.setValue('maxStock', 100); // Example default
+      // Valores por defecto sugeridos o cargados de BD en el futuro
+      form.setValue('minStock', 10);
+      form.setValue('maxStock', 100);
     }
   };
 
   const onSubmit = (values: z.infer<typeof alertConfigSchema>) => {
     console.log("Saving alert configuration (mock):", values);
     toast({
-        title: "Guardado",
-        description: `La configuración de alerta para ${values.productName} ha sido guardada.`,
+        title: "Configuración Guardada",
+        description: `Alertas actualizadas para ${values.productName}.`,
     });
   }
 
@@ -65,7 +64,7 @@ export function AlertConfigForm({ products }: AlertConfigFormProps) {
           name="productName"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Nombre del producto</FormLabel>
+              <FormLabel>Producto para monitorear</FormLabel>
               <Select onValueChange={onProductChange} defaultValue={field.value}>
                 <FormControl>
                   <SelectTrigger>
@@ -82,8 +81,26 @@ export function AlertConfigForm({ products }: AlertConfigFormProps) {
         />
 
         {selectedProduct && (
-            <div className='text-sm text-muted-foreground'>
-                Stock actual: {totalStock} unidades en {selectedProduct.locations.length} almacenes.
+            <div className='bg-muted/40 p-4 rounded-lg border border-primary/10'>
+                <div className='flex items-center gap-2 text-sm font-bold text-primary mb-2'>
+                  <Info className='h-4 w-4' />
+                  Resumen de Inventario Actual
+                </div>
+                <div className='text-sm space-y-1'>
+                    <p>
+                      Stock actual total: <span className='font-black text-foreground'>{totalStock} unidades</span>
+                    </p>
+                    <p className='text-muted-foreground'>
+                      Ubicado en <span className='font-semibold'>{selectedProduct.locations.length}</span> {selectedProduct.locations.length === 1 ? 'almacén' : 'almacenes'}:
+                    </p>
+                    <ul className='list-disc list-inside pl-2 text-xs text-muted-foreground'>
+                        {selectedProduct.locations.map((loc, idx) => (
+                            <li key={idx}>
+                              <span className='font-medium text-foreground'>{loc.warehouse}</span>: {loc.quantity} unidades
+                            </li>
+                        ))}
+                    </ul>
+                </div>
             </div>
         )}
 
@@ -93,7 +110,7 @@ export function AlertConfigForm({ products }: AlertConfigFormProps) {
             name="minStock"
             render={({ field }) => (
                 <FormItem>
-                <FormLabel>Stock Mínimo</FormLabel>
+                <FormLabel>Umbral Mínimo (Alerta Crítica)</FormLabel>
                 <FormControl>
                     <Input type="number" {...field} />
                 </FormControl>
@@ -106,7 +123,7 @@ export function AlertConfigForm({ products }: AlertConfigFormProps) {
             name="maxStock"
             render={({ field }) => (
                 <FormItem>
-                <FormLabel>Stock Máximo</FormLabel>
+                <FormLabel>Capacidad Máxima (Sobrestock)</FormLabel>
                 <FormControl>
                     <Input type="number" {...field} />
                 </FormControl>
@@ -118,7 +135,7 @@ export function AlertConfigForm({ products }: AlertConfigFormProps) {
         
         <Button type="submit" className="w-full bg-primary text-primary-foreground hover:bg-primary/90">
             <Save className="mr-2 h-4 w-4" />
-            Guardar Configuración
+            Guardar Configuración de Alertas
         </Button>
       </form>
     </Form>
