@@ -9,10 +9,10 @@ export default function StockInPage() {
             <Card className="w-full max-w-2xl">
                 <CardHeader>
                     <CardTitle className="text-2xl font-headline">Registrar stock entrante</CardTitle>
-                    <CardDescription>Añada las nuevas llegadas de inventario al sistema.</CardDescription>
+                    <CardDescription>Añada las nuevas llegadas de inventario al sistema usando el buscador o un escáner de códigos de barras.</CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <StockInForm products={products.map(p => p.name)}/>
+                    <StockInForm products={products}/>
                 </CardContent>
             </Card>
         </div>
