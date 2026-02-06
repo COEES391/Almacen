@@ -45,6 +45,12 @@ export function StockOutForm({ products }: StockOutFormProps) {
   const initialState = { message: '', errors: {}, success: false };
   const [state, dispatch] = useActionState(addStockOut, initialState);
   
+  const generateOrderNumber = () => {
+    const year = new Date().getFullYear();
+    const randomSuffix = Math.floor(1000 + Math.random() * 9000);
+    return `${year}-${randomSuffix}`;
+  };
+
   const form = useForm<z.infer<typeof stockLogSchema>>({
     resolver: zodResolver(stockLogSchema),
     defaultValues: {
@@ -57,6 +63,11 @@ export function StockOutForm({ products }: StockOutFormProps) {
       orderNumber: '',
     },
   });
+
+  // Asignar número de orden inicial
+  useEffect(() => {
+    form.setValue('orderNumber', generateOrderNumber());
+  }, [form]);
 
   const skuValue = form.watch('skuSearch');
   useEffect(() => {
@@ -78,7 +89,15 @@ export function StockOutForm({ products }: StockOutFormProps) {
         title: "Éxito",
         description: state.message,
       });
-      form.reset();
+      form.reset({
+        skuSearch: '',
+        productName: '',
+        quantity: 1,
+        actor: '',
+        observations: '',
+        vehicle: '',
+        orderNumber: generateOrderNumber(), // Generar uno nuevo tras éxito
+      });
       skuInputRef.current?.focus();
     } else if (state.message && !state.success) {
         toast({
@@ -118,7 +137,7 @@ export function StockOutForm({ products }: StockOutFormProps) {
               .details { margin-bottom: 40px; }
               .details-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
               .details-table th, .details-table td { border: 1px solid #ddd; padding: 12px; text-align: left; }
-              .details-table th { bg-color: #f9f9f9; font-weight: bold; text-transform: uppercase; font-size: 12px; }
+              .details-table th { background-color: #f9f9f9; font-weight: bold; text-transform: uppercase; font-size: 12px; }
               .label { font-weight: bold; text-transform: uppercase; font-size: 11px; color: #555; display: block; margin-bottom: 2px; }
               .info-box { border: 1px solid #ddd; padding: 15px; margin-bottom: 20px; border-radius: 4px; }
               .grid-info { display: grid; grid-template-cols: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
@@ -288,10 +307,10 @@ export function StockOutForm({ products }: StockOutFormProps) {
                 <FormItem>
                   <FormLabel className="flex items-center gap-2">
                     <Hash className="h-4 w-4" />
-                    Nº de Orden
+                    Nº de Orden (Auto-generado)
                   </FormLabel>
                   <FormControl>
-                    <Input placeholder="p. ej., ORD-12345" {...field} />
+                    <Input placeholder="p. ej., 2024-1234" {...field} readOnly className="bg-muted" />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
