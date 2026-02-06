@@ -9,10 +9,10 @@ export default function StockOutPage() {
             <Card className="w-full max-w-2xl">
                 <CardHeader>
                     <CardTitle className="text-2xl font-headline">Registrar salida de stock</CardTitle>
-                    <CardDescription>Registre los artículos que se retiran del inventario.</CardDescription>
+                    <CardDescription>Registre los artículos que se retiran del inventario usando el buscador o un escáner de códigos de barras.</CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <StockOutForm products={products.map(p => p.name)}/>
+                    <StockOutForm products={products}/>
                 </CardContent>
             </Card>
         </div>
