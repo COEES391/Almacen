@@ -7,13 +7,10 @@ import { LogOut } from "lucide-react"
 import { Logo } from "@/components/icons"
 import Link from 'next/link'
 import { CardTitle } from "@/components/ui/card"
-import type { User } from "@/lib/definitions"
+import { MOCK_USER } from "@/lib/auth-mock"
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
-  // TODO: Replace with real user authentication
-  const user: User = { id: '1', name: 'Admin', username: 'admin', role: 'Admin' };
-  // Para probar el rol de empleado, cambia la línea anterior por:
-  // const user: User = { id: '2', name: 'Juan Pérez', username: 'jperez', role: 'Empleado' };
+  const user = MOCK_USER;
 
   return (
     <SidebarProvider>

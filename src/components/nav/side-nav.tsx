@@ -8,11 +8,11 @@ import { Home, ArrowDownLeft, ArrowUpRight, Bell, Package, Users } from 'lucide-
 import type { User } from '@/lib/definitions'
 
 const allNavItems = [
-  { href: '/dashboard', icon: Home, label: 'Tablero', roles: ['Admin'] },
+  { href: '/dashboard', icon: Home, label: 'Tablero', roles: ['Admin', 'Empleado'] },
   { href: '/products', icon: Package, label: 'Productos', roles: ['Admin', 'Empleado'] },
-  { href: '/stock-in', icon: ArrowDownLeft, label: 'Entrada de stock', roles: ['Admin', 'Empleado'] },
-  { href: '/stock-out', icon: ArrowUpRight, label: 'Salida de stock', roles: ['Admin', 'Empleado'] },
-  { href: '/alerts', icon: Bell, label: 'Alertas', roles: ['Admin', 'Empleado'] },
+  { href: '/stock-in', icon: ArrowDownLeft, label: 'Entrada de stock', roles: ['Admin'] },
+  { href: '/stock-out', icon: ArrowUpRight, label: 'Salida de stock', roles: ['Admin'] },
+  { href: '/alerts', icon: Bell, label: 'Alertas', roles: ['Admin'] },
   { href: '/users', icon: Users, label: 'Usuarios', roles: ['Admin'] },
 ];
 

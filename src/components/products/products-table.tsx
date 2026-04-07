@@ -1,7 +1,7 @@
 
 'use client';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import type { Product, ProductLocation } from "@/lib/definitions";
+import type { Product, ProductLocation, User } from "@/lib/definitions";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { MoreHorizontal, Pencil, Trash2 } from "lucide-react";
@@ -17,6 +17,7 @@ import { useToast } from "@/hooks/use-toast";
 type ProductsTableProps = {
     products: Product[];
     onEdit: (product: Product) => void;
+    role?: User['role'];
 };
 
 type DisplayRow = Product & {
@@ -26,7 +27,7 @@ type DisplayRow = Product & {
 }
 
 
-export function ProductsTable({ products, onEdit }: ProductsTableProps) {
+export function ProductsTable({ products, onEdit, role = 'Admin' }: ProductsTableProps) {
     const { toast } = useToast();
 
     const handleDelete = async (productId: string) => {
@@ -61,7 +62,7 @@ export function ProductsTable({ products, onEdit }: ProductsTableProps) {
                         <TableHead>Proveedor</TableHead>
                         <TableHead>Almacén</TableHead>
                         <TableHead className="text-right">Cantidad</TableHead>
-                        <TableHead className="w-[100px] text-right">Acciones</TableHead>
+                        {role === 'Admin' && <TableHead className="w-[100px] text-right">Acciones</TableHead>}
                     </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -82,7 +83,7 @@ export function ProductsTable({ products, onEdit }: ProductsTableProps) {
                             )}
                             <TableCell>{row.location.warehouse}</TableCell>
                             <TableCell className="text-right">{row.location.quantity}</TableCell>
-                            {row.isFirst && (
+                            {row.isFirst && role === 'Admin' && (
                                 <TableCell className="text-right align-top" rowSpan={row.rowSpan}>
                                     <DropdownMenu>
                                         <DropdownMenuTrigger asChild>

@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { products, stockLogs } from '@/lib/data';
 import { Package, PackageMinus, PackagePlus } from 'lucide-react';
 import type { Product } from '@/lib/definitions';
+import { MOCK_USER } from "@/lib/auth-mock";
 import {
   Dialog,
   DialogContent,
@@ -23,11 +24,13 @@ export default function DashboardPage() {
     const lowStockItems = products.filter(p => p.locations.some(l => l.quantity < 20)).length;
     const stockInCount = stockLogs.filter(l => l.type === 'in').length;
     const stockOutCount = stockLogs.filter(l => l.type === 'out').length;
+    const userRole = MOCK_USER.role;
 
     const [isDialogOpen, setIsDialogOpen] = useState(false);
     const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
 
     const handleEditProduct = (product: Product) => {
+        if (userRole === 'Empleado') return;
         setSelectedProduct(product);
         setIsDialogOpen(true);
     };
@@ -53,7 +56,7 @@ export default function DashboardPage() {
                     <CardDescription>Una lista de todos los productos actualmente en stock.</CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <StockTable products={products} onEdit={handleEditProduct} />
+                    <StockTable products={products} onEdit={handleEditProduct} role={userRole} />
                 </CardContent>
             </Card>
 
