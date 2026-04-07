@@ -7,7 +7,7 @@ import { StockTable } from '@/components/dashboard/stock-table';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { collection } from 'firebase/firestore';
-import { Package, PackageMinus, AlertTriangle, Loader2 } from 'lucide-react';
+import { Package, PackageMinus, AlertTriangle, Loader2, AlertCircle } from 'lucide-react';
 import type { Product } from '@/lib/definitions';
 import { useRole } from "@/lib/role-context";
 import {
@@ -18,6 +18,8 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { ProductForm } from "@/components/products/product-form";
+import { Badge } from '@/components/ui/badge';
+import { ScrollArea } from '@/components/ui/scroll-area';
 
 export default function DashboardPage() {
     const { role } = useRole();
@@ -30,20 +32,14 @@ export default function DashboardPage() {
 
     const { data: productsData, isLoading } = useCollection<Product>(productsQuery);
 
-    const [isDialogOpen, setIsDialogOpen] = useState(false);
+    const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+    const [isAlertsDialogOpen, setIsAlertsDialogOpen] = useState(false);
     const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
 
     const handleEditProduct = (product: Product) => {
         if (role === 'Empleado') return;
         setSelectedProduct(product);
-        setIsDialogOpen(true);
-    };
-
-    const handleDialogClose = (open: boolean) => {
-        if (!open) {
-            setSelectedProduct(null);
-        }
-        setIsDialogOpen(open);
+        setIsEditDialogOpen(true);
     };
 
     if (isLoading) {
@@ -55,7 +51,6 @@ export default function DashboardPage() {
     }
 
     const products = productsData || [];
-    const totalProducts = products.length;
     
     // Artículos con poco stock (umbral de advertencia general)
     const lowStockItems = products.filter(p => {
@@ -65,18 +60,18 @@ export default function DashboardPage() {
     }).length;
 
     // Alertas Activas (umbral crítico configurado)
-    const activeAlertsCount = products.filter(p => {
+    const activeAlerts = products.filter(p => {
         const totalStock = p.locations.reduce((sum, l) => sum + l.quantity, 0);
         const threshold = p.minStockThreshold !== undefined ? p.minStockThreshold : 10;
         return totalStock <= threshold;
-    }).length;
+    });
     
     return (
         <div className="flex flex-col gap-6">
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                 <StatsCard 
                     title="Productos totales" 
-                    value={totalProducts.toString()} 
+                    value={products.length.toString()} 
                     icon={Package} 
                 />
                 <StatsCard 
@@ -87,9 +82,11 @@ export default function DashboardPage() {
                 />
                 <StatsCard 
                     title="Alertas Activas" 
-                    value={activeAlertsCount.toString()} 
+                    value={activeAlerts.length.toString()} 
                     icon={AlertTriangle} 
                     description="Requieren atención inmediata"
+                    urgent={activeAlerts.length > 0}
+                    onClick={() => activeAlerts.length > 0 && setIsAlertsDialogOpen(true)}
                 />
             </div>
 
@@ -105,7 +102,8 @@ export default function DashboardPage() {
                 </Card>
             </div>
 
-             <Dialog open={isDialogOpen} onOpenChange={handleDialogClose}>
+             {/* Dialog para Editar Producto */}
+             <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
                 <DialogContent className="sm:max-w-md">
                     <DialogHeader>
                         <DialogTitle>Editar Producto</DialogTitle>
@@ -115,8 +113,46 @@ export default function DashboardPage() {
                     </DialogHeader>
                     <ProductForm 
                         product={selectedProduct} 
-                        onSuccess={() => setIsDialogOpen(false)} 
+                        onSuccess={() => setIsEditDialogOpen(false)} 
                     />
+                </DialogContent>
+            </Dialog>
+
+            {/* Dialog para ver Alertas Activas */}
+            <Dialog open={isAlertsDialogOpen} onOpenChange={setIsAlertsDialogOpen}>
+                <DialogContent className="sm:max-w-lg">
+                    <DialogHeader>
+                        <DialogTitle className="flex items-center gap-2 text-destructive">
+                            <AlertCircle className="h-5 w-5" />
+                            Alertas de Stock Crítico
+                        </DialogTitle>
+                        <DialogDescription>
+                            Los siguientes productos están por debajo del nivel mínimo configurado.
+                        </DialogDescription>
+                    </DialogHeader>
+                    <ScrollArea className="max-h-[60vh] pr-4">
+                        <div className="space-y-4 py-4">
+                            {activeAlerts.map(product => {
+                                const totalStock = product.locations.reduce((sum, l) => sum + l.quantity, 0);
+                                return (
+                                    <div key={product.id} className="flex items-center justify-between p-4 border rounded-lg bg-destructive/5 border-destructive/20">
+                                        <div className="space-y-1">
+                                            <p className="font-bold text-sm">{product.name}</p>
+                                            <p className="text-xs text-muted-foreground font-mono">SKU: {product.sku}</p>
+                                        </div>
+                                        <div className="text-right">
+                                            <Badge variant="destructive" className="mb-1">
+                                                {totalStock} unidades
+                                            </Badge>
+                                            <p className="text-[10px] text-muted-foreground uppercase font-bold">
+                                                Mínimo: {product.minStockThreshold ?? 10}
+                                            </p>
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    </ScrollArea>
                 </DialogContent>
             </Dialog>
         </div>
