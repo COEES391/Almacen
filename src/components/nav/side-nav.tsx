@@ -1,4 +1,3 @@
-
 'use client'
 
 import { usePathname } from 'next/navigation'
@@ -9,7 +8,7 @@ import type { User } from '@/lib/definitions'
 
 const allNavItems = [
   { href: '/dashboard', icon: Home, label: 'Tablero', roles: ['Admin', 'Empleado'] },
-  { href: '/products', icon: Package, label: 'Productos', roles: ['Admin', 'Empleado'] },
+  { href: '/products', icon: Package, label: 'Productos', roles: ['Admin'] },
   { href: '/stock-in', icon: ArrowDownLeft, label: 'Entrada de stock', roles: ['Admin'] },
   { href: '/stock-out', icon: ArrowUpRight, label: 'Salida de stock', roles: ['Admin'] },
   { href: '/alerts', icon: Bell, label: 'Alertas', roles: ['Admin'] },
