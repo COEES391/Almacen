@@ -5,40 +5,39 @@ import React, { createContext, useContext, useState, ReactNode } from 'react';
 import type { User } from './definitions';
 
 interface RoleContextType {
-  role: User['role'];
+  role: User['role']; // El rol que se está visualizando/simulando
   setRole: (role: User['role']) => void;
-  user: User;
+  user: User; // El usuario real que inició sesión
   setUser: (user: User) => void;
 }
 
 const RoleContext = createContext<RoleContextType | undefined>(undefined);
 
 export function RoleProvider({ children }: { children: ReactNode }) {
-  const [currentRole, setCurrentRole] = useState<User['role']>('Admin');
-  const [currentUser, setCurrentUser] = useState<User>({
+  const [viewRole, setViewRole] = useState<User['role']>('Admin');
+  const [authenticatedUser, setAuthenticatedUser] = useState<User>({
     id: '1',
     name: 'Administrador',
     username: 'admin',
     role: 'Admin',
   });
 
-  // Cuando el rol cambia manualmente vía demo, actualizamos el objeto de usuario base
+  // Al establecer el usuario inicial (login), también establecemos su rol de vista
+  const setUser = (user: User) => {
+    setAuthenticatedUser(user);
+    setViewRole(user.role);
+  };
+
   const setRole = (role: User['role']) => {
-      setCurrentRole(role);
-      setCurrentUser(prev => ({
-          ...prev,
-          name: role === 'Admin' ? 'Administrador' : 'Empleado de Ventas',
-          username: role === 'Admin' ? 'admin' : 'empleado',
-          role: role
-      }));
+    setViewRole(role);
   };
 
   return (
     <RoleContext.Provider value={{ 
-        role: currentRole, 
+        role: viewRole, 
         setRole, 
-        user: currentUser, 
-        setUser: setCurrentUser 
+        user: authenticatedUser, 
+        setUser 
     }}>
       {children}
     </RoleContext.Provider>

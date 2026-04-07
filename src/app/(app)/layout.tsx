@@ -21,7 +21,7 @@ import {
 import { useState, useEffect } from 'react'
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
-  const { user, setRole } = useRole();
+  const { user, role, setRole } = useRole();
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -40,7 +40,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           </div>
         </SidebarHeader>
         <SidebarContent>
-          <SideNav role={user.role} />
+          <SideNav role={role} />
         </SidebarContent>
         <SidebarFooter>
            <div className="flex items-center gap-3 p-2">
@@ -49,14 +49,14 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                  <DropdownMenuTrigger asChild>
                    <Button variant="ghost" className="h-auto p-0 flex items-center gap-3 hover:bg-transparent">
                       <Avatar className="h-9 w-9">
-                        <AvatarImage src={`https://picsum.photos/seed/${user.role}/40/40`} data-ai-hint="person face" />
+                        <AvatarImage src={`https://picsum.photos/seed/${role}/40/40`} data-ai-hint="person face" />
                         <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
                       </Avatar>
                       <div className="flex flex-col text-sm text-left">
                         <span className="font-semibold text-sidebar-foreground">{user.name}</span>
                         <span className="text-xs text-muted-foreground flex items-center gap-1">
-                          {user.role === 'Admin' ? <ShieldCheck className="h-3 w-3" /> : <UserIcon className="h-3 w-3" />}
-                          {user.role}
+                          {role === 'Admin' ? <ShieldCheck className="h-3 w-3" /> : <UserIcon className="h-3 w-3" />}
+                          {role}
                         </span>
                       </div>
                    </Button>
@@ -65,17 +65,19 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                    <DropdownMenuLabel>Mi Cuenta</DropdownMenuLabel>
                    <DropdownMenuSeparator />
                    
-                   {/* Solo el Administrador puede ver el selector de roles para pruebas/demo */}
+                   {/* Si el usuario real es Administrador, siempre mostramos el selector de roles para la demo */}
                    {user.role === 'Admin' && (
                      <>
-                        <DropdownMenuLabel className="text-xs text-muted-foreground">Cambiar Rol (Demo)</DropdownMenuLabel>
+                        <DropdownMenuLabel className="text-xs text-muted-foreground">Cambiar Vista (Demo)</DropdownMenuLabel>
                         <DropdownMenuItem onClick={() => setRole('Admin')} className="gap-2">
                           <ShieldCheck className="h-4 w-4" />
                           Modo Administrador
+                          {role === 'Admin' && <span className="ml-auto text-[10px] bg-primary/20 px-1 rounded">ACTIVO</span>}
                         </DropdownMenuItem>
                         <DropdownMenuItem onClick={() => setRole('Empleado')} className="gap-2">
                           <UserIcon className="h-4 w-4" />
                           Modo Empleado
+                          {role === 'Empleado' && <span className="ml-auto text-[10px] bg-primary/20 px-1 rounded">ACTIVO</span>}
                         </DropdownMenuItem>
                         <DropdownMenuSeparator />
                      </>
@@ -101,7 +103,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           <div className="flex-1">
              <div className="flex items-center gap-2 px-2 py-1 bg-accent/10 border border-accent/20 rounded-full w-fit text-xs font-bold text-accent">
                 <RefreshCcw className="h-3 w-3" />
-                VISTA: {user.role.toUpperCase()}
+                VISTA: {role.toUpperCase()}
              </div>
           </div>
         </header>
