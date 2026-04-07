@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState } from 'react';
@@ -60,31 +59,6 @@ export default function DashboardPage() {
                         <StockTable products={products} onEdit={handleEditProduct} role={role} />
                     </CardContent>
                 </Card>
-
-                {role === 'Empleado' && (
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>Información de Sesión</CardTitle>
-                            <CardDescription>Resumen de permisos actuales para el equipo operativo.</CardDescription>
-                        </CardHeader>
-                        <CardContent>
-                            <div className="space-y-4">
-                                <div className="flex items-center justify-between p-3 bg-muted rounded-md">
-                                    <span className="text-sm font-medium">Estado de acceso</span>
-                                    <span className="text-xs font-bold text-green-600 uppercase">Activo</span>
-                                </div>
-                                <div className="flex items-center justify-between p-3 bg-muted rounded-md">
-                                    <span className="text-sm font-medium">Permisos de Edición</span>
-                                    <span className="text-xs font-bold text-destructive uppercase">Deshabilitado</span>
-                                </div>
-                                <div className="flex items-center justify-between p-3 bg-muted rounded-md">
-                                    <span className="text-sm font-medium">Visualización de Stock</span>
-                                    <span className="text-xs font-bold text-green-600 uppercase">Habilitado</span>
-                                </div>
-                            </div>
-                        </CardContent>
-                    </Card>
-                )}
             </div>
 
              <Dialog open={isDialogOpen} onOpenChange={handleDialogClose}>
