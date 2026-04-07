@@ -13,8 +13,9 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { deleteProduct } from "@/lib/actions";
 import { useToast } from "@/hooks/use-toast";
+import { useFirestore, deleteDocumentNonBlocking } from '@/firebase';
+import { doc } from 'firebase/firestore';
 
 type StockTableProps = {
     products: Product[];
@@ -41,21 +42,17 @@ function getStatus(quantity: number, minThreshold: number = 20): { text: string;
 export function StockTable({ products, onEdit, role = 'Admin' }: StockTableProps) {
     const { toast } = useToast();
     const [mounted, setMounted] = useState(false);
+    const db = useFirestore();
 
     useEffect(() => {
         setMounted(true);
     }, []);
 
-    const handleDelete = async (productId: string) => {
-        const formData = new FormData();
-        formData.append('id', productId);
-        
-        const result = await deleteProduct(formData);
-        if(result.success) {
-            toast({ title: "Éxito", description: result.message });
-        } else {
-            toast({ variant: "destructive", title: "Error", description: result.message });
-        }
+    const handleDelete = (productId: string) => {
+        if (!db) return;
+        const docRef = doc(db, 'inventory_items', productId);
+        deleteDocumentNonBlocking(docRef);
+        toast({ title: "Éxito", description: "Producto eliminado de la base de datos." });
     };
     
     const displayRows: DisplayRow[] = products.flatMap(product => 

@@ -1,16 +1,17 @@
 
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { saveProduct } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import type { Product } from '@/lib/definitions';
 import { Save, PlusCircle, Trash2 } from 'lucide-react';
+import { useFirestore, setDocumentNonBlocking } from '@/firebase';
+import { doc, collection } from 'firebase/firestore';
 
 const locationSchema = z.object({
   warehouse: z.string().min(1, { message: 'El almacén es obligatorio.' }),
@@ -33,7 +34,7 @@ type ProductFormProps = {
 
 export function ProductForm({ product, onSuccess }: ProductFormProps) {
   const { toast } = useToast();
-  const [formState, setFormState] = useState<{message: string, success?: boolean}>({message: ''});
+  const db = useFirestore();
 
   const form = useForm<z.infer<typeof productSchema>>({
     resolver: zodResolver(productSchema),
@@ -53,22 +54,6 @@ export function ProductForm({ product, onSuccess }: ProductFormProps) {
   });
 
   useEffect(() => {
-    if (formState.success) {
-      toast({
-        title: 'Éxito',
-        description: formState.message,
-      });
-      onSuccess();
-    } else if (formState.message && !formState.success) {
-      toast({
-        variant: 'destructive',
-        title: 'Error al guardar',
-        description: formState.message,
-      });
-    }
-  }, [formState, toast, onSuccess]);
-  
-  useEffect(() => {
     form.reset({
       id: product?.id || undefined,
       name: product?.name || '',
@@ -80,16 +65,25 @@ export function ProductForm({ product, onSuccess }: ProductFormProps) {
   }, [product, form]);
 
   async function handleSubmit(data: z.infer<typeof productSchema>) {
-    const formData = new FormData();
-    formData.append('id', data.id || '');
-    formData.append('name', data.name);
-    formData.append('sku', data.sku);
-    formData.append('supplier', data.supplier);
-    formData.append('imageUrl', data.imageUrl || '');
-    formData.append('locations', JSON.stringify(data.locations));
+    if (!db) return;
 
-    const result = await saveProduct(formData);
-    setFormState(result);
+    const productId = data.id || doc(collection(db, 'inventory_items')).id;
+    const docRef = doc(db, 'inventory_items', productId);
+
+    const productData = {
+      ...data,
+      id: productId,
+      updatedAt: new Date().toISOString(),
+      lastUpdated: new Date().toISOString().split('T')[0],
+    };
+
+    setDocumentNonBlocking(docRef, productData, { merge: true });
+
+    toast({
+      title: 'Producto guardado',
+      description: `El producto "${data.name}" se ha guardado correctamente en la nube.`,
+    });
+    onSuccess();
   }
 
   return (
@@ -190,7 +184,6 @@ export function ProductForm({ product, onSuccess }: ProductFormProps) {
             <PlusCircle className="mr-2 h-4 w-4" />
             Agregar Ubicación
           </Button>
-           {form.formState.errors.locations && <p className="text-sm font-medium text-destructive mt-2">{form.formState.errors.locations.message}</p>}
         </div>
 
         <FormField

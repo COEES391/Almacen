@@ -27,7 +27,7 @@ export default function AlertsPage() {
     }
 
     const activeAlerts = products?.filter(p => {
-        const totalStock = p.locations.reduce((sum, l) => sum + l.quantity, 0);
+        const totalStock = p.locations?.reduce((sum, l) => sum + l.quantity, 0) || 0;
         return totalStock <= (p.minStockThreshold || 0);
     }) || [];
 
