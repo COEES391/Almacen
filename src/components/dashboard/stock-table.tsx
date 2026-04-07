@@ -28,11 +28,11 @@ type DisplayRow = Product & {
     rowSpan: number;
 }
 
-function getStatus(quantity: number): { text: string; variant: "default" | "secondary" | "destructive" } {
+function getStatus(quantity: number, minThreshold: number = 20): { text: string; variant: "default" | "secondary" | "destructive" } {
     if (quantity === 0) {
         return { text: "Agotado", variant: "destructive" };
     }
-    if (quantity < 20) {
+    if (quantity <= minThreshold) {
         return { text: "Stock bajo", variant: "secondary" };
     }
     return { text: "En stock", variant: "default" };
@@ -84,7 +84,7 @@ export function StockTable({ products, onEdit, role = 'Admin' }: StockTableProps
                 </TableHeader>
                 <TableBody>
                     {displayRows.map((row) => {
-                        const status = getStatus(row.location.quantity);
+                        const status = getStatus(row.location.quantity, row.minStockThreshold);
                         return (
                             <TableRow key={`${row.id}-${row.location.warehouse}`}>
                                 {row.isFirst && (

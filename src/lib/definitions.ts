@@ -13,6 +13,8 @@ export type Product = {
   locations: ProductLocation[];
   imageUrl?: string;
   imageHint?: string;
+  minStockThreshold?: number;
+  maxStockThreshold?: number;
 };
 
 export type StockLog = {
