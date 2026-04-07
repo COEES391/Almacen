@@ -247,7 +247,7 @@ export function StockTable({ products, onEdit, role = 'Admin' }: StockTableProps
                                             )}
                                         </TableCell>
                                     )}
-                               TableRow>
+                                </TableRow>
                             );
                         })}
                         {displayRows.length === 0 && (
