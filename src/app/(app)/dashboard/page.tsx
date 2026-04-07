@@ -6,7 +6,7 @@ import { StatsCard } from '@/components/dashboard/stats-card';
 import { StockTable } from '@/components/dashboard/stock-table';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { products, stockLogs } from '@/lib/data';
-import { Package, PackageMinus, PackagePlus, ArrowUpRight, ArrowRight } from 'lucide-react';
+import { Package, PackageMinus, PackagePlus, ArrowUpRight } from 'lucide-react';
 import type { Product } from '@/lib/definitions';
 import { useRole } from "@/lib/role-context";
 import {
@@ -93,7 +93,7 @@ export default function DashboardPage() {
                     <Card>
                         <CardHeader>
                             <CardTitle>Información de Sesión</CardTitle>
-                            <CardDescription>Resumen de permisos actuales.</CardDescription>
+                            <CardDescription>Resumen de permisos actuales para el equipo operativo.</CardDescription>
                         </CardHeader>
                         <CardContent>
                             <div className="space-y-4">
