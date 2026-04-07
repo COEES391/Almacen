@@ -4,7 +4,6 @@ import { useState, useEffect } from 'react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { User } from "@/lib/definitions";
 import { Button } from "@/components/ui/button";
-import { MoreHorizontal, Pencil, Trash2 } from "lucide-center";
 import { MoreHorizontal as MoreIcon, Pencil as PencilIcon, Trash2 as TrashIcon } from "lucide-react";
 import {
   DropdownMenu,
@@ -13,19 +12,33 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Badge } from "@/components/ui/badge";
+import { useFirestore, deleteDocumentNonBlocking } from '@/firebase';
+import { doc } from 'firebase/firestore';
+import { useToast } from '@/hooks/use-toast';
 
 type UsersTableProps = {
     users: User[];
     onEdit: (user: User) => void;
-    onDelete: (userId: string) => void;
 };
 
-export function UsersTable({ users, onEdit, onDelete }: UsersTableProps) {
+export function UsersTable({ users, onEdit }: UsersTableProps) {
     const [mounted, setMounted] = useState(false);
+    const db = useFirestore();
+    const { toast } = useToast();
 
     useEffect(() => {
         setMounted(true);
     }, []);
+
+    const handleDelete = (userId: string) => {
+        if (!db) return;
+        const docRef = doc(db, 'user_profiles', userId);
+        deleteDocumentNonBlocking(docRef);
+        toast({
+            title: "Usuario eliminado",
+            description: "El usuario ha sido removido permanentemente de Firestore.",
+        });
+    };
 
     return (
         <div className="rounded-md border">
@@ -60,7 +73,7 @@ export function UsersTable({ users, onEdit, onDelete }: UsersTableProps) {
                                                 <PencilIcon className="mr-2 h-4 w-4" />
                                                 Editar
                                             </DropdownMenuItem>
-                                            <DropdownMenuItem onClick={() => onDelete(user.id)} className="text-destructive">
+                                            <DropdownMenuItem onClick={() => handleDelete(user.id)} className="text-destructive">
                                                 <TrashIcon className="mr-2 h-4 w-4" />
                                                 Eliminar
                                             </DropdownMenuItem>
@@ -70,6 +83,13 @@ export function UsersTable({ users, onEdit, onDelete }: UsersTableProps) {
                             </TableCell>
                         </TableRow>
                     ))}
+                    {users.length === 0 && (
+                        <TableRow>
+                            <TableCell colSpan={4} className="text-center py-4 text-muted-foreground">
+                                No hay usuarios registrados.
+                            </TableCell>
+                        </TableRow>
+                    )}
                 </TableBody>
             </Table>
         </div>

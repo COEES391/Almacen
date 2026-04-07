@@ -35,4 +35,6 @@ export type User = {
   name: string;
   username: string;
   role: 'Admin' | 'Empleado';
+  password?: string;
+  updatedAt?: string;
 };

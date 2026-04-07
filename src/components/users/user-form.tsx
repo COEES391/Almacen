@@ -11,12 +11,14 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import type { User } from '@/lib/definitions';
 import { Save } from 'lucide-react';
+import { useFirestore, setDocumentNonBlocking } from '@/firebase';
+import { doc, collection } from 'firebase/firestore';
 
 const userSchema = z.object({
   id: z.string().optional(),
   name: z.string().min(1, { message: 'El nombre es obligatorio.' }),
   username: z.string().min(1, { message: 'El nombre de usuario es obligatorio.' }),
-  password: z.string().min(6, 'La contraseña debe tener al menos 6 caracteres.').optional().or(z.literal('')),
+  password: z.string().min(6, 'La contraseña debe tener al menos 6 caracteres.'),
   role: z.enum(['Admin', 'Empleado'], { required_error: 'Se requiere un rol.' }),
 });
 
@@ -27,6 +29,7 @@ type UserFormProps = {
 
 export function UserForm({ user, onSuccess }: UserFormProps) {
   const { toast } = useToast();
+  const db = useFirestore();
 
   const form = useForm<z.infer<typeof userSchema>>({
     resolver: zodResolver(userSchema),
@@ -34,8 +37,8 @@ export function UserForm({ user, onSuccess }: UserFormProps) {
       id: user?.id || undefined,
       name: user?.name || '',
       username: user?.username || '',
-      password: '',
-      role: user?.role || 'Empleado',
+      password: user?.password || '',
+      role: (user?.role as any) || 'Empleado',
     },
   });
   
@@ -44,17 +47,28 @@ export function UserForm({ user, onSuccess }: UserFormProps) {
       id: user?.id || undefined,
       name: user?.name || '',
       username: user?.username || '',
-      password: '',
-      role: user?.role || 'Empleado',
+      password: user?.password || '',
+      role: (user?.role as any) || 'Empleado',
     });
   }, [user, form]);
 
   async function handleSubmit(data: z.infer<typeof userSchema>) {
-    // This is a mock save. In a real app, you'd call a server action.
-    console.log('Saving user (mock):', data);
+    if (!db) return;
+
+    const userId = data.id || doc(collection(db, 'user_profiles')).id;
+    const userRef = doc(db, 'user_profiles', userId);
+
+    const userData = {
+      ...data,
+      id: userId,
+      updatedAt: new Date().toISOString(),
+    };
+
+    setDocumentNonBlocking(userRef, userData, { merge: true });
+
     toast({
       title: 'Éxito',
-      description: `Usuario "${data.name}" guardado con éxito (simulado).`,
+      description: `Usuario "${data.name}" guardado permanentemente en la base de datos.`,
     });
     onSuccess();
   }
@@ -95,7 +109,7 @@ export function UserForm({ user, onSuccess }: UserFormProps) {
             <FormItem>
               <FormLabel>Contraseña</FormLabel>
               <FormControl>
-                <Input type="password" placeholder={user ? 'Dejar en blanco para no cambiar' : 'Mínimo 6 caracteres'} {...field} />
+                <Input type="text" placeholder="Mínimo 6 caracteres" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>

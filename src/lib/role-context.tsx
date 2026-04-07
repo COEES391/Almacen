@@ -8,22 +8,38 @@ interface RoleContextType {
   role: User['role'];
   setRole: (role: User['role']) => void;
   user: User;
+  setUser: (user: User) => void;
 }
 
 const RoleContext = createContext<RoleContextType | undefined>(undefined);
 
 export function RoleProvider({ children }: { children: ReactNode }) {
   const [currentRole, setCurrentRole] = useState<User['role']>('Admin');
-
-  const user: User = {
+  const [currentUser, setCurrentUser] = useState<User>({
     id: '1',
-    name: currentRole === 'Admin' ? 'Administrador' : 'Empleado de Ventas',
-    username: currentRole === 'Admin' ? 'admin' : 'empleado',
-    role: currentRole,
+    name: 'Administrador',
+    username: 'admin',
+    role: 'Admin',
+  });
+
+  // Cuando el rol cambia manualmente vía demo, actualizamos el objeto de usuario base
+  const setRole = (role: User['role']) => {
+      setCurrentRole(role);
+      setCurrentUser(prev => ({
+          ...prev,
+          name: role === 'Admin' ? 'Administrador' : 'Empleado de Ventas',
+          username: role === 'Admin' ? 'admin' : 'empleado',
+          role: role
+      }));
   };
 
   return (
-    <RoleContext.Provider value={{ role: currentRole, setRole: setCurrentRole, user }}>
+    <RoleContext.Provider value={{ 
+        role: currentRole, 
+        setRole, 
+        user: currentUser, 
+        setUser: setCurrentUser 
+    }}>
       {children}
     </RoleContext.Provider>
   );

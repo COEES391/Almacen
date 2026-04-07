@@ -1,13 +1,12 @@
 
 'use client';
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { UsersTable } from "@/components/users/users-table";
 import { UserForm } from "@/components/users/user-form";
-import { users as initialUsers } from "@/lib/data";
 import type { User } from "@/lib/definitions";
-import { PlusCircle } from "lucide-react";
+import { PlusCircle, Loader2 } from "lucide-react";
 import { useRole } from "@/lib/role-context";
 import {
   Dialog,
@@ -16,15 +15,21 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
-import { useToast } from '@/hooks/use-toast';
-
+import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
+import { collection } from 'firebase/firestore';
 
 export default function UsersPage() {
     const { role } = useRole();
-    const { toast } = useToast();
-    const [userList, setUserList] = useState<User[]>(initialUsers);
+    const db = useFirestore();
     const [isDialogOpen, setIsDialogOpen] = useState(false);
     const [selectedUser, setSelectedUser] = useState<User | null>(null);
+
+    const usersQuery = useMemoFirebase(() => {
+        if (!db) return null;
+        return collection(db, 'user_profiles');
+    }, [db]);
+
+    const { data: userList, isLoading } = useCollection<User>(usersQuery);
 
     const handleAddUser = () => {
         setSelectedUser(null);
@@ -34,14 +39,6 @@ export default function UsersPage() {
     const handleEditUser = (user: User) => {
         setSelectedUser(user);
         setIsDialogOpen(true);
-    };
-
-    const handleDeleteUser = (userId: string) => {
-        setUserList(prev => prev.filter(u => u.id !== userId));
-        toast({
-            title: "Usuario eliminado",
-            description: "El usuario ha sido removido de la lista exitosamente.",
-        });
     };
 
     const handleDialogClose = (open: boolean) => {
@@ -65,7 +62,7 @@ export default function UsersPage() {
                 <CardHeader className="flex flex-row items-center justify-between">
                     <div>
                         <CardTitle>Usuarios</CardTitle>
-                        <CardDescription>Administre los usuarios y sus privilegios.</CardDescription>
+                        <CardDescription>Administre los usuarios y sus privilegios en la nube.</CardDescription>
                     </div>
                     <Button onClick={handleAddUser}>
                         <PlusCircle className="mr-2 h-4 w-4" />
@@ -73,7 +70,13 @@ export default function UsersPage() {
                     </Button>
                 </CardHeader>
                 <CardContent>
-                    <UsersTable users={userList} onEdit={handleEditUser} onDelete={handleDeleteUser} />
+                    {isLoading ? (
+                        <div className="flex justify-center py-8">
+                            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                        </div>
+                    ) : (
+                        <UsersTable users={userList || []} onEdit={handleEditUser} />
+                    )}
                 </CardContent>
             </Card>
 
