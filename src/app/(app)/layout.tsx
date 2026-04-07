@@ -18,9 +18,15 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { useState, useEffect } from 'react'
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const { user, setRole } = useRole();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   return (
     <SidebarProvider>
@@ -38,43 +44,47 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         </SidebarContent>
         <SidebarFooter>
            <div className="flex items-center gap-3 p-2">
-             <DropdownMenu>
-               <DropdownMenuTrigger asChild>
-                 <Button variant="ghost" className="h-auto p-0 flex items-center gap-3 hover:bg-transparent">
-                    <Avatar className="h-9 w-9">
-                      <AvatarImage src={`https://picsum.photos/seed/${user.role}/40/40`} data-ai-hint="person face" />
-                      <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
-                    </Avatar>
-                    <div className="flex flex-col text-sm text-left">
-                      <span className="font-semibold text-sidebar-foreground">{user.name}</span>
-                      <span className="text-xs text-muted-foreground flex items-center gap-1">
-                        {user.role === 'Admin' ? <ShieldCheck className="h-3 w-3" /> : <UserIcon className="h-3 w-3" />}
-                        {user.role}
-                      </span>
-                    </div>
-                 </Button>
-               </DropdownMenuTrigger>
-               <DropdownMenuContent align="end" className="w-56">
-                 <DropdownMenuLabel>Mi Cuenta</DropdownMenuLabel>
-                 <DropdownMenuSeparator />
-                 <DropdownMenuLabel className="text-xs text-muted-foreground">Cambiar Rol (Demo)</DropdownMenuLabel>
-                 <DropdownMenuItem onClick={() => setRole('Admin')} className="gap-2">
-                   <ShieldCheck className="h-4 w-4" />
-                   Modo Administrador
-                 </DropdownMenuItem>
-                 <DropdownMenuItem onClick={() => setRole('Empleado')} className="gap-2">
-                   <UserIcon className="h-4 w-4" />
-                   Modo Empleado
-                 </DropdownMenuItem>
-                 <DropdownMenuSeparator />
-                 <DropdownMenuItem asChild>
-                    <Link href="/login" className="flex items-center gap-2 text-destructive">
-                      <LogOut className="h-4 w-4" />
-                      Cerrar Sesión
-                    </Link>
-                 </DropdownMenuItem>
-               </DropdownMenuContent>
-             </DropdownMenu>
+             {mounted ? (
+               <DropdownMenu>
+                 <DropdownMenuTrigger asChild>
+                   <Button variant="ghost" className="h-auto p-0 flex items-center gap-3 hover:bg-transparent">
+                      <Avatar className="h-9 w-9">
+                        <AvatarImage src={`https://picsum.photos/seed/${user.role}/40/40`} data-ai-hint="person face" />
+                        <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
+                      </Avatar>
+                      <div className="flex flex-col text-sm text-left">
+                        <span className="font-semibold text-sidebar-foreground">{user.name}</span>
+                        <span className="text-xs text-muted-foreground flex items-center gap-1">
+                          {user.role === 'Admin' ? <ShieldCheck className="h-3 w-3" /> : <UserIcon className="h-3 w-3" />}
+                          {user.role}
+                        </span>
+                      </div>
+                   </Button>
+                 </DropdownMenuTrigger>
+                 <DropdownMenuContent align="end" className="w-56">
+                   <DropdownMenuLabel>Mi Cuenta</DropdownMenuLabel>
+                   <DropdownMenuSeparator />
+                   <DropdownMenuLabel className="text-xs text-muted-foreground">Cambiar Rol (Demo)</DropdownMenuLabel>
+                   <DropdownMenuItem onClick={() => setRole('Admin')} className="gap-2">
+                     <ShieldCheck className="h-4 w-4" />
+                     Modo Administrador
+                   </DropdownMenuItem>
+                   <DropdownMenuItem onClick={() => setRole('Empleado')} className="gap-2">
+                     <UserIcon className="h-4 w-4" />
+                     Modo Empleado
+                   </DropdownMenuItem>
+                   <DropdownMenuSeparator />
+                   <DropdownMenuItem asChild>
+                      <Link href="/login" className="flex items-center gap-2 text-destructive">
+                        <LogOut className="h-4 w-4" />
+                        Cerrar Sesión
+                      </Link>
+                   </DropdownMenuItem>
+                 </DropdownMenuContent>
+               </DropdownMenu>
+             ) : (
+               <div className="h-12 w-full animate-pulse bg-sidebar-accent/20 rounded-md" />
+             )}
            </div>
         </SidebarFooter>
       </Sidebar>
