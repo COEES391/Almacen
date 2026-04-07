@@ -18,7 +18,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect } from 'react'
 import { PlaceHolderImages } from '@/lib/placeholder-images'
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
@@ -29,12 +29,10 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     setMounted(true);
   }, []);
 
-  // Memorizar la imagen del avatar para evitar recalculos innecesarios y asegurar consistencia
-  const avatarImage = useMemo(() => {
-    const adminImg = PlaceHolderImages.find(img => img.id === 'avatar-admin');
-    const employeeImg = PlaceHolderImages.find(img => img.id === 'avatar-empleado');
-    return role === 'Admin' ? adminImg : employeeImg;
-  }, [role]);
+  // Obtener la imagen correspondiente al rol actual del catálogo de LUBATOL
+  const currentAvatar = role === 'Admin' 
+    ? PlaceHolderImages.find(img => img.id === 'avatar-admin')
+    : PlaceHolderImages.find(img => img.id === 'avatar-empleado');
 
   return (
     <SidebarProvider>
@@ -57,12 +55,13 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                  <DropdownMenuTrigger asChild>
                    <Button variant="ghost" className="h-auto p-0 flex items-center gap-3 hover:bg-transparent focus-visible:ring-0">
                       <Avatar className="h-9 w-9 border border-sidebar-border shrink-0">
-                        {avatarImage && (
+                        {currentAvatar && (
                           <AvatarImage 
-                            src={avatarImage.imageUrl} 
+                            key={role} // Key para forzar re-render al cambiar de rol
+                            src={currentAvatar.imageUrl} 
                             alt={`Avatar ${role}`} 
                             className="object-cover"
-                            data-ai-hint={avatarImage.imageHint} 
+                            data-ai-hint={currentAvatar.imageHint} 
                           />
                         )}
                         <AvatarFallback className="bg-primary/20 text-primary-foreground">
