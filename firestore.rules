@@ -1,0 +1,160 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * StockTrack Pro Security Rules
+     *
+     * CORE PHILOSOPHY:
+     * This ruleset implements a robust Role-Based Access Control (RBAC) model combined with identity-based 
+     * ownership. Access is strictly governed by the user's 'role' (admin, employee, viewer) and 
+     * 'status' (active, inactive) stored in their UserProfile document.
+     *
+     * DATA STRUCTURE:
+     * Data is organized into top-level collections (user_profiles, suppliers, inventory_items, etc.). 
+     * Relationships are maintained via denormalized IDs (e.g., recordedByUserId) to ensure security 
+     * rules can perform authorization checks efficiently without traversing deep hierarchies.
+     *
+     * KEY SECURITY DECISIONS:
+     * 1. Identity-to-Path Mapping: User profiles are keyed by the Firebase Auth UID, ensuring a 1:1 
+     *    mapping between authentication and the database profile.
+     * 2. Soft-Deletion Support: The 'status' field in UserProfile is used to restrict access for 
+     *    archived or inactive accounts without deleting historical audit data.
+     * 3. Authorization Independence: Critical transaction records (StockEntry, StockExit) include 
+     *    the creator's UID directly on the document, allowing rules to verify the actor's identity 
+     *    at the moment of creation.
+     * 4. Admin Supremacy: Users with the 'admin' role are granted broad management permissions 
+     *    across the system, including the ability to perform hard deletions.
+     */
+
+    // --- Helper Functions ---
+
+    /** Checks if the request is from an authenticated user. */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /** Checks if the authenticated user's UID matches the provided userId. */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /** Retrieves the profile document for the current authenticated user. */
+    function getUserData() {
+      // Ensure request.auth is not null before trying to access .uid
+      return request.auth != null ? get(/databases/$(database)/documents/user_profiles/$(request.auth.uid)).data : null;
+    }
+
+    /** Checks if the current user has the 'admin' role. */
+    function isAdmin() {
+      return isSignedIn() && getUserData() != null && getUserData().role == 'admin';
+    }
+
+    /** Checks if the current user has the 'employee' role. */
+    function isEmployee() {
+      return isSignedIn() && getUserData() != null && getUserData().role == 'employee';
+    }
+
+    /** 
+     * Verifies if the user is 'active'. Users who are inactive or archived 
+     * should generally be denied write access.
+     */
+    function isActive() {
+      return isSignedIn() && getUserData() != null && getUserData().status == 'active';
+    }
+
+    // --- Collection Rules ---
+
+    /**
+     * @description Rules for UserProfile management. Users can create their own profile during signup.
+     * @path /user_profiles/{userProfileId}
+     * @allow (create) if authenticated UID matches document ID.
+     * @deny (delete) if the requester is not an admin.
+     * @principle Maps database identity strictly to Firebase Auth identity.
+     */
+    match /user_profiles/{userId} {
+      allow get: if isSignedIn();
+      allow list: if isAdmin();
+      allow create: if isOwner(userId);
+      allow update: if resource != null && (isAdmin() || (isOwner(userId) && request.resource.data.role == resource.data.role));
+      allow delete: if isAdmin();
+    }
+
+    /**
+     * @description Rules for Supplier management. Accessible by admins and employees.
+     * @path /suppliers/{supplierId}
+     * @allow (list) if signed in.
+     * @deny (write) if user is only a 'viewer'.
+     * @principle Uses role-based access for organizational data.
+     */
+    match /suppliers/{supplierId} {
+      allow get, list: if isSignedIn();
+      allow create: if isActive() && (isAdmin() || isEmployee());
+      allow update: if resource != null && isActive() && (isAdmin() || isEmployee());
+      allow delete: if resource != null && isAdmin();
+    }
+
+    /**
+     * @description Rules for Inventory Items. Core entities for stock tracking.
+     * @path /inventory_items/{itemId}
+     * @allow (get) if signed in.
+     * @deny (update) if user status is 'inactive'.
+     * @principle Protects inventory integrity by restricting writes to active staff.
+     */
+    match /inventory_items/{itemId} {
+      allow get, list: if isSignedIn();
+      allow create: if isActive() && (isAdmin() || isEmployee());
+      allow update: if resource != null && isActive() && (isAdmin() || isEmployee());
+      allow delete: if resource != null && isAdmin();
+    }
+
+    /**
+     * @description Rules for Stock Entries (incoming). Tracks who recorded the transaction.
+     * @path /stock_entries/{stockEntryId}
+     * @allow (create) if recordedByUserId matches auth UID.
+     * @deny (delete) for non-admin users to preserve audit trails.
+     * @principle Enforces relational integrity between the transaction and the actor.
+     */
+    match /stock_entries/{stockEntryId} {
+      allow get, list: if isSignedIn();
+      allow create: if isActive() && (isAdmin() || isEmployee()) && request.resource.data.recordedByUserId == request.auth.uid;
+      allow update: if resource != null && isAdmin();
+      allow delete: if resource != null && isAdmin();
+    }
+
+    /**
+     * @description Rules for Stock Exits (outgoing). Tracks who recorded the transaction.
+     * @path /stock_exits/{stockExitId}
+     * @allow (create) if recordedByUserId matches auth UID.
+     * @deny (update) for non-admin users.
+     * @principle Preserves historical accuracy of outgoing stock records.
+     */
+    match /stock_exits/{stockExitId} {
+      allow get, list: if isSignedIn();
+      allow create: if isActive() && (isAdmin() || isEmployee()) && request.resource.data.recordedByUserId == request.auth.uid;
+      allow update: if resource != null && isAdmin();
+      allow delete: if resource != null && isAdmin();
+    }
+
+    /**
+     * @description Rules for system alerts. Allows users to mark alerts as resolved.
+     * @path /alerts/{alertId}
+     * @allow (update) if the user is active and provides their UID in resolvedByUserId.
+     * @deny (create) for all clients (system-generated entities).
+     * @principle Authorizes state changes based on active employment status.
+     */
+    match /alerts/{alertId} {
+      allow get, list: if isSignedIn();
+      allow create: if false; // Alerts are typically generated by backend logic/triggers
+      allow update: if resource != null && isActive() && (isAdmin() || isEmployee()) && request.resource.data.resolvedByUserId == request.auth.uid;
+      allow delete: if resource != null && isAdmin();
+    }
+  }
+}
+
+/** 
+ * PROTOTYPE MODE NOTE: 
+ * These rules focus on IDENTITY and RELATIONSHIPS. 
+ * They do not enforce strict field types or presence of optional fields.
+ * The 'status' field logic addresses the user's request for soft-deletion/profile management.
+ */

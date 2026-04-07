@@ -1,0 +1,474 @@
+{
+  "entities": {
+    "UserProfile": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserProfile",
+      "type": "object",
+      "description": "Represents a user account within the StockTrack Pro application. It includes user details and manages access, without storing authentication credentials.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the UserProfile entity."
+        },
+        "username": {
+          "type": "string",
+          "description": "A unique username for the user within the application."
+        },
+        "email": {
+          "type": "string",
+          "description": "The user's email address.",
+          "format": "email"
+        },
+        "firstName": {
+          "type": "string",
+          "description": "The first name of the user."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "The last name of the user."
+        },
+        "role": {
+          "type": "string",
+          "description": "The role of the user (e.g., 'admin', 'employee', 'viewer') determining their permissions."
+        },
+        "status": {
+          "type": "string",
+          "description": "The current status of the user profile (e.g., 'active', 'inactive', 'archived'). This allows for soft deletion of user accounts."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the user profile was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the user profile was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "username",
+        "email",
+        "firstName",
+        "lastName",
+        "role",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Supplier": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Supplier",
+      "type": "object",
+      "description": "Represents a supplier from whom inventory items are sourced.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Supplier entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the supplier."
+        },
+        "contactPerson": {
+          "type": "string",
+          "description": "The name of the primary contact person at the supplier."
+        },
+        "email": {
+          "type": "string",
+          "description": "The email address of the supplier.",
+          "format": "email"
+        },
+        "phone": {
+          "type": "string",
+          "description": "The phone number of the supplier."
+        },
+        "address": {
+          "type": "string",
+          "description": "The physical address of the supplier."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the supplier record was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the supplier record was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "contactPerson",
+        "email",
+        "phone",
+        "address",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "InventoryItem": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "InventoryItem",
+      "type": "object",
+      "description": "Represents an individual item managed in the inventory, tracking its stock levels and details.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the InventoryItem entity."
+        },
+        "sku": {
+          "type": "string",
+          "description": "Stock Keeping Unit, a unique identifier for the specific inventory item."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the inventory item."
+        },
+        "description": {
+          "type": "string",
+          "description": "A detailed description of the inventory item."
+        },
+        "currentStockLevel": {
+          "type": "number",
+          "description": "The current quantity of the item in stock."
+        },
+        "minStockThreshold": {
+          "type": "number",
+          "description": "The minimum stock level at which an alert should be triggered."
+        },
+        "location": {
+          "type": "string",
+          "description": "The physical location where the item is stored (e.g., 'Warehouse A, Aisle 3')."
+        },
+        "unitOfMeasure": {
+          "type": "string",
+          "description": "The unit in which the item is measured (e.g., 'units', 'kg', 'liters')."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the inventory item record was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the inventory item record was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "sku",
+        "name",
+        "description",
+        "currentStockLevel",
+        "minStockThreshold",
+        "location",
+        "unitOfMeasure",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StockEntry": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "StockEntry",
+      "type": "object",
+      "description": "Records an instance of incoming stock for an inventory item.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the StockEntry entity."
+        },
+        "itemId": {
+          "type": "string",
+          "description": "Reference to InventoryItem. (Relationship: InventoryItem 1:N StockEntry)"
+        },
+        "supplierId": {
+          "type": "string",
+          "description": "Reference to Supplier. (Relationship: Supplier 1:N StockEntry)"
+        },
+        "quantity": {
+          "type": "number",
+          "description": "The quantity of the item received."
+        },
+        "entryDate": {
+          "type": "string",
+          "description": "The date and time when the stock was received.",
+          "format": "date-time"
+        },
+        "recordedByUserId": {
+          "type": "string",
+          "description": "Reference to UserProfile. (Relationship: UserProfile 1:N StockEntry). Identifies the user who recorded this entry."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional notes related to this stock entry."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the stock entry record was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the stock entry record was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "itemId",
+        "supplierId",
+        "quantity",
+        "entryDate",
+        "recordedByUserId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StockExit": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "StockExit",
+      "type": "object",
+      "description": "Records an instance of outgoing stock for an inventory item.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the StockExit entity."
+        },
+        "itemId": {
+          "type": "string",
+          "description": "Reference to InventoryItem. (Relationship: InventoryItem 1:N StockExit)"
+        },
+        "quantity": {
+          "type": "number",
+          "description": "The quantity of the item shipped or removed from stock."
+        },
+        "exitDate": {
+          "type": "string",
+          "description": "The date and time when the stock was shipped or removed.",
+          "format": "date-time"
+        },
+        "destination": {
+          "type": "string",
+          "description": "The destination or reason for the stock exit (e.g., 'Customer A', 'Returns to Supplier', 'Internal Use')."
+        },
+        "recordedByUserId": {
+          "type": "string",
+          "description": "Reference to UserProfile. (Relationship: UserProfile 1:N StockExit). Identifies the user who recorded this exit."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional notes related to this stock exit."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the stock exit record was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the stock exit record was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "itemId",
+        "quantity",
+        "exitDate",
+        "destination",
+        "recordedByUserId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Alert": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Alert",
+      "type": "object",
+      "description": "Represents an alert triggered for an inventory item, typically due to low stock levels or other critical conditions.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Alert entity."
+        },
+        "itemId": {
+          "type": "string",
+          "description": "Reference to InventoryItem. (Relationship: InventoryItem 1:N Alert)"
+        },
+        "alertType": {
+          "type": "string",
+          "description": "The type of alert (e.g., 'low_stock', 'critical_low_stock')."
+        },
+        "message": {
+          "type": "string",
+          "description": "A descriptive message for the alert, potentially generated by an AI tool."
+        },
+        "thresholdValue": {
+          "type": "number",
+          "description": "The specific threshold value that triggered this alert (e.g., stock level dropped below 5)."
+        },
+        "currentStockSnapshot": {
+          "type": "number",
+          "description": "The stock level of the item at the moment the alert was triggered."
+        },
+        "triggeredAt": {
+          "type": "string",
+          "description": "The date and time when the alert was triggered.",
+          "format": "date-time"
+        },
+        "status": {
+          "type": "string",
+          "description": "The current status of the alert (e.g., 'active', 'resolved', 'ignored')."
+        },
+        "resolvedAt": {
+          "type": "string",
+          "description": "The date and time when the alert was resolved, if applicable.",
+          "format": "date-time"
+        },
+        "resolvedByUserId": {
+          "type": "string",
+          "description": "Reference to UserProfile. (Relationship: UserProfile 1:N Alert). Identifies the user who resolved this alert, if any."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional notes related to the alert resolution or additional context."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the alert record was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the alert record was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "itemId",
+        "alertType",
+        "message",
+        "thresholdValue",
+        "currentStockSnapshot",
+        "triggeredAt",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/user_profiles/{userProfileId}",
+        "definition": {
+          "entityName": "UserProfile",
+          "schema": {
+            "$ref": "#/backend/entities/UserProfile"
+          },
+          "description": "Stores individual user profiles. The document ID (`userProfileId`) MUST match the Firebase Authentication `uid` of the user. Includes denormalized 'role' and 'status' fields for efficient role-based access control and soft deletion, addressing the user's request for incomplete deletion.",
+          "params": [
+            {
+              "name": "userProfileId",
+              "description": "The unique ID of the user profile, matching the Firebase Authentication UID."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/suppliers/{supplierId}",
+        "definition": {
+          "entityName": "Supplier",
+          "schema": {
+            "$ref": "#/backend/entities/Supplier"
+          },
+          "description": "Manages records of all suppliers. Access is controlled by user roles defined in `/user_profiles/{userProfileId}`.",
+          "params": [
+            {
+              "name": "supplierId",
+              "description": "The unique ID of the supplier."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/inventory_items/{itemId}",
+        "definition": {
+          "entityName": "InventoryItem",
+          "schema": {
+            "$ref": "#/backend/entities/InventoryItem"
+          },
+          "description": "Stores details for each inventory item. Access is controlled by user roles defined in `/user_profiles/{userProfileId}`.",
+          "params": [
+            {
+              "name": "itemId",
+              "description": "The unique ID of the inventory item."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/stock_entries/{stockEntryId}",
+        "definition": {
+          "entityName": "StockEntry",
+          "schema": {
+            "$ref": "#/backend/entities/StockEntry"
+          },
+          "description": "Records all incoming stock transactions. Includes `recordedByUserId` for auditability and authorization independence.",
+          "params": [
+            {
+              "name": "stockEntryId",
+              "description": "The unique ID of the stock entry record."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/stock_exits/{stockExitId}",
+        "definition": {
+          "entityName": "StockExit",
+          "schema": {
+            "$ref": "#/backend/entities/StockExit"
+          },
+          "description": "Records all outgoing stock transactions. Includes `recordedByUserId` for auditability and authorization independence.",
+          "params": [
+            {
+              "name": "stockExitId",
+              "description": "The unique ID of the stock exit record."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/alerts/{alertId}",
+        "definition": {
+          "entityName": "Alert",
+          "schema": {
+            "$ref": "#/backend/entities/Alert"
+          },
+          "description": "Stores system alerts, typically for low stock. Includes `itemId` and `resolvedByUserId` for direct reference and authorization independence.",
+          "params": [
+            {
+              "name": "alertId",
+              "description": "The unique ID of the alert."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The recommended Firestore structure for StockTrack Pro prioritizes security, scalability, and debuggability by adhering to the core design principles. The design utilizes top-level collections for all primary entities, with relationships managed through document references (IDs) rather than nested subcollections that would create hierarchical authorization dependencies.\n\n**Authorization Independence:** This is achieved primarily through two mechanisms:\n1.  **User Roles and Status Denormalization:** The `UserProfile` documents are stored in a top-level collection `/user_profiles/{userProfileId}`, where `userProfileId` is expected to be the Firebase Authentication `uid`. This document directly contains the `role` and `status` fields for the user. Security rules can then directly retrieve `request.auth.uid`'s `role` or check its `status` (`get(/user_profiles/$(request.auth.uid)).data.role`) without needing to traverse a complex hierarchy or depend on parent data of other documents. This is a highly efficient and debuggable pattern, ensuring atomic operations are not broken by `get()` calls to unrelated parent documents.\n2.  **Referential Integrity vs. Hierarchical Ownership:** For entities like `StockEntry`, `StockExit`, and `Alert`, which are related to `InventoryItem` and `UserProfile`, we avoid making them subcollections of their respective 'parents'. Instead, they are housed in top-level collections (`/stock_entries`, `/stock_exits`, `/alerts`) and link to `InventoryItem` and `UserProfile` documents via explicit `itemId`, `supplierId`, `recordedByUserId`, and `resolvedByUserId` fields. This denormalization of key IDs within the transaction/alert records ensures that security rules applied to these documents do not need to `get()` parent `InventoryItem` or `Supplier` documents to determine authorization. The rules can simply check `request.auth.uid` against relevant fields (e.g., `recordedByUserId`) or against the `request.auth.uid`'s own `role` as stored in their `UserProfile` document. This design completely eliminates `get()` calls to parent documents in the target document's path, thus achieving critical authorization independence.\n\n**Querying and Access Patterns (QAPs):** The structural segregation of entities into top-level collections ensures that security rules are not used as filters, adhering to the QAPs principle. Each collection (`/user_profiles`, `/suppliers`, `/inventory_items`, `/stock_entries`, `/stock_exits`, `/alerts`) has a homogeneous security posture, meaning all documents within a given collection generally share the same access requirements for specific roles. For instance, an 'admin' role, as defined in their `UserProfile`, will have broad `list` access to all collections, while an 'employee' might have `create` access to `StockEntry` and `StockExit`, and `read` access to `InventoryItem` and `Alerts`. The security rules will define `who` can access `which collection`, enabling efficient queries that return only authorized documents based on the `request.auth.uid`'s permissions. Filtering specific subsets of data (e.g., 'all alerts for a specific item' or 'all stock entries by a specific user') will be handled by client-side queries with appropriate `where` clauses, after the initial security rule has granted `list` access based on the user's role and identity. The `UserProfile.status` field addresses the user's request regarding incomplete deletion, implementing a soft-delete mechanism. Rules can be written to prevent 'inactive' or 'archived' users from logging in or performing actions, while their data remains for auditing purposes."
+  }
+}
