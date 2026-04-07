@@ -12,6 +12,7 @@ import type { Product } from '@/lib/definitions';
 import { Save, PlusCircle, Trash2 } from 'lucide-react';
 import { useFirestore, setDocumentNonBlocking } from '@/firebase';
 import { doc, collection } from 'firebase/firestore';
+import { ScrollArea } from '@/components/ui/scroll-area';
 
 const locationSchema = z.object({
   warehouse: z.string().min(1, { message: 'El almacén es obligatorio.' }),
@@ -25,6 +26,8 @@ const productSchema = z.object({
   supplier: z.string().min(1, { message: 'El proveedor es obligatorio.' }),
   imageUrl: z.string().url({ message: 'Por favor, ingrese una URL de imagen válida.' }).optional().or(z.literal('')),
   locations: z.array(locationSchema).min(1, 'Debe haber al menos una ubicación.'),
+  minStockThreshold: z.coerce.number().min(0).optional(),
+  maxStockThreshold: z.coerce.number().min(0).optional(),
 });
 
 type ProductFormProps = {
@@ -45,6 +48,8 @@ export function ProductForm({ product, onSuccess }: ProductFormProps) {
       supplier: product?.supplier || '',
       imageUrl: product?.imageUrl || '',
       locations: product?.locations || [{ warehouse: '', quantity: 0 }],
+      minStockThreshold: product?.minStockThreshold || 0,
+      maxStockThreshold: product?.maxStockThreshold || 0,
     },
   });
 
@@ -61,6 +66,8 @@ export function ProductForm({ product, onSuccess }: ProductFormProps) {
       supplier: product?.supplier || '',
       imageUrl: product?.imageUrl || '',
       locations: product?.locations?.length ? product.locations : [{ warehouse: '', quantity: 0 }],
+      minStockThreshold: product?.minStockThreshold || 0,
+      maxStockThreshold: product?.maxStockThreshold || 0,
     });
   }, [product, form]);
 
@@ -88,121 +95,157 @@ export function ProductForm({ product, onSuccess }: ProductFormProps) {
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4">
-        <FormField
-          control={form.control}
-          name="name"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Nombre del producto</FormLabel>
-              <FormControl>
-                <Input placeholder="p. ej., Aceite de Motor 5W-30" {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <FormField
-          control={form.control}
-          name="sku"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>SKU</FormLabel>
-              <FormControl>
-                <Input placeholder="p. ej., SYNTH-5W30-5L" {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <FormField
-          control={form.control}
-          name="supplier"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Proveedor</FormLabel>
-              <FormControl>
-                <Input placeholder="p. ej., Lubri-World" {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        
-        <div>
-          <FormLabel>Ubicaciones</FormLabel>
-          <div className="space-y-4 pt-2">
-            {fields.map((field, index) => (
-              <div key={field.id} className="flex items-end gap-2 p-2 border rounded-md">
-                <div className='flex-1 grid grid-cols-2 gap-2'>
-                    <FormField
-                    control={form.control}
-                    name={`locations.${index}.warehouse`}
-                    render={({ field }) => (
-                        <FormItem>
-                        <FormLabel className="text-xs">Almacén</FormLabel>
-                        <FormControl>
-                            <Input placeholder="p. ej., Almacén Principal" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                        </FormItem>
-                    )}
-                    />
-                    <FormField
-                    control={form.control}
-                    name={`locations.${index}.quantity`}
-                    render={({ field }) => (
-                        <FormItem>
-                        <FormLabel className="text-xs">Cantidad</FormLabel>
-                        <FormControl>
-                            <Input type="number" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                        </FormItem>
-                    )}
-                    />
-                </div>
-                <Button
-                  type="button"
-                  variant="destructive"
-                  size="icon"
-                  onClick={() => remove(index)}
-                  disabled={fields.length <= 1}
-                >
-                  <Trash2 className="h-4 w-4" />
-                </Button>
+      <form onSubmit={form.handleSubmit(handleSubmit)} className="flex flex-col gap-4">
+        <ScrollArea className="max-h-[60vh] pr-4 -mr-4">
+          <div className="space-y-4 py-2">
+            <FormField
+              control={form.control}
+              name="name"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Nombre del producto</FormLabel>
+                  <FormControl>
+                    <Input placeholder="p. ej., Aceite de Motor 5W-30" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="sku"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>SKU</FormLabel>
+                  <FormControl>
+                    <Input placeholder="p. ej., SYNTH-5W30-5L" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="supplier"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Proveedor</FormLabel>
+                  <FormControl>
+                    <Input placeholder="p. ej., Lubri-World" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            
+            <div className="space-y-2">
+              <FormLabel>Ubicaciones y Stock</FormLabel>
+              <div className="space-y-4 pt-1">
+                {fields.map((field, index) => (
+                  <div key={field.id} className="flex items-end gap-2 p-3 border rounded-md bg-muted/20">
+                    <div className='flex-1 grid grid-cols-2 gap-2'>
+                        <FormField
+                        control={form.control}
+                        name={`locations.${index}.warehouse`}
+                        render={({ field }) => (
+                            <FormItem>
+                            <FormLabel className="text-xs">Almacén</FormLabel>
+                            <FormControl>
+                                <Input placeholder="p. ej., Almacén Principal" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                        />
+                        <FormField
+                        control={form.control}
+                        name={`locations.${index}.quantity`}
+                        render={({ field }) => (
+                            <FormItem>
+                            <FormLabel className="text-xs">Cantidad</FormLabel>
+                            <FormControl>
+                                <Input type="number" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                        />
+                    </div>
+                    <Button
+                      type="button"
+                      variant="destructive"
+                      size="icon"
+                      className="h-9 w-9"
+                      onClick={() => remove(index)}
+                      disabled={fields.length <= 1}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </div>
+                ))}
               </div>
-            ))}
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="mt-2 w-full"
+                onClick={() => append({ warehouse: '', quantity: 0 })}
+              >
+                <PlusCircle className="mr-2 h-4 w-4" />
+                Agregar Ubicación
+              </Button>
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+               <FormField
+                  control={form.control}
+                  name="minStockThreshold"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Umbral Mínimo</FormLabel>
+                      <FormControl>
+                        <Input type="number" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="maxStockThreshold"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Capacidad Máxima</FormLabel>
+                      <FormControl>
+                        <Input type="number" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+            </div>
+
+            <FormField
+              control={form.control}
+              name="imageUrl"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>URL de la imagen</FormLabel>
+                  <FormControl>
+                    <Input placeholder="https://example.com/imagen.jpg" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
           </div>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            className="mt-2"
-            onClick={() => append({ warehouse: '', quantity: 0 })}
-          >
-            <PlusCircle className="mr-2 h-4 w-4" />
-            Agregar Ubicación
+        </ScrollArea>
+        <div className="pt-4 mt-auto border-t">
+          <Button type="submit" className="w-full bg-primary text-primary-foreground hover:bg-primary/90" disabled={form.formState.isSubmitting}>
+              <Save className="mr-2 h-4 w-4" />
+              {form.formState.isSubmitting ? 'Guardando...' : 'Guardar Producto'}
           </Button>
         </div>
-
-        <FormField
-          control={form.control}
-          name="imageUrl"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>URL de la imagen</FormLabel>
-              <FormControl>
-                <Input placeholder="https://example.com/imagen.jpg" {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
-            <Save className="mr-2 h-4 w-4" />
-            {form.formState.isSubmitting ? 'Guardando...' : 'Guardar Producto'}
-        </Button>
       </form>
     </Form>
   );
