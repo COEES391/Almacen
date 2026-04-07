@@ -10,23 +10,15 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { useToast } from "@/hooks/use-toast";
 import { Badge } from "@/components/ui/badge";
 
 type UsersTableProps = {
     users: User[];
     onEdit: (user: User) => void;
+    onDelete: (userId: string) => void;
 };
 
-export function UsersTable({ users, onEdit }: UsersTableProps) {
-    const { toast } = useToast();
-
-    const handleDelete = async (userId: string) => {
-        // This is a mock delete. In a real app, you'd call a server action.
-        console.log('Deleting user (mock):', userId);
-        toast({ title: "Éxito", description: "Usuario eliminado con éxito (simulado)." });
-    };
-    
+export function UsersTable({ users, onEdit, onDelete }: UsersTableProps) {
     return (
         <div className="rounded-md border">
             <Table>
@@ -59,7 +51,7 @@ export function UsersTable({ users, onEdit }: UsersTableProps) {
                                             <Pencil className="mr-2 h-4 w-4" />
                                             Editar
                                         </DropdownMenuItem>
-                                        <DropdownMenuItem onClick={() => handleDelete(user.id)} className="text-destructive">
+                                        <DropdownMenuItem onClick={() => onDelete(user.id)} className="text-destructive">
                                             <Trash2 className="mr-2 h-4 w-4" />
                                             Eliminar
                                         </DropdownMenuItem>

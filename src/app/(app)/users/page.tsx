@@ -5,9 +5,10 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { UsersTable } from "@/components/users/users-table";
 import { UserForm } from "@/components/users/user-form";
-import { users } from "@/lib/data";
+import { users as initialUsers } from "@/lib/data";
 import type { User } from "@/lib/definitions";
 import { PlusCircle } from "lucide-react";
+import { useRole } from "@/lib/role-context";
 import {
   Dialog,
   DialogContent,
@@ -15,9 +16,13 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
+import { useToast } from '@/hooks/use-toast';
 
 
 export default function UsersPage() {
+    const { role } = useRole();
+    const { toast } = useToast();
+    const [userList, setUserList] = useState<User[]>(initialUsers);
     const [isDialogOpen, setIsDialogOpen] = useState(false);
     const [selectedUser, setSelectedUser] = useState<User | null>(null);
 
@@ -31,11 +36,27 @@ export default function UsersPage() {
         setIsDialogOpen(true);
     };
 
+    const handleDeleteUser = (userId: string) => {
+        setUserList(prev => prev.filter(u => u.id !== userId));
+        toast({
+            title: "Usuario eliminado",
+            description: "El usuario ha sido removido de la lista exitosamente.",
+        });
+    };
+
     const handleDialogClose = (open: boolean) => {
         if (!open) {
             setSelectedUser(null);
         }
         setIsDialogOpen(open);
+    }
+
+    if (role !== 'Admin') {
+        return (
+            <div className="flex items-center justify-center h-64">
+                <p className="text-muted-foreground font-medium">No tienes permisos para ver esta sección.</p>
+            </div>
+        );
     }
 
     return (
@@ -52,7 +73,7 @@ export default function UsersPage() {
                     </Button>
                 </CardHeader>
                 <CardContent>
-                    <UsersTable users={users} onEdit={handleEditUser} />
+                    <UsersTable users={userList} onEdit={handleEditUser} onDelete={handleDeleteUser} />
                 </CardContent>
             </Card>
 

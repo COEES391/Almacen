@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { products } from "@/lib/data";
 import type { Product } from "@/lib/definitions";
 import { PlusCircle, Barcode, Search, X } from "lucide-react";
-import { MOCK_USER } from "@/lib/auth-mock";
+import { useRole } from "@/lib/role-context";
 import {
   Dialog,
   DialogContent,
@@ -20,10 +20,10 @@ import {
 
 
 export default function ProductsPage() {
+    const { role } = useRole();
     const [isDialogOpen, setIsDialogOpen] = useState(false);
     const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
     const [searchTerm, setSearchTerm] = useState('');
-    const userRole = MOCK_USER.role;
 
     const handleAddProduct = () => {
         setSelectedProduct(null);
@@ -31,7 +31,7 @@ export default function ProductsPage() {
     };
 
     const handleEditProduct = (product: Product) => {
-        if (userRole === 'Empleado') return;
+        if (role === 'Empleado') return;
         setSelectedProduct(product);
         setIsDialogOpen(true);
     };
@@ -60,7 +60,7 @@ export default function ProductsPage() {
                     <h1 className="text-3xl font-bold tracking-tight">Gestión de Productos</h1>
                     <p className="text-muted-foreground">Administre su catálogo completo y controle los niveles de inventario.</p>
                 </div>
-                {userRole === 'Admin' && (
+                {role === 'Admin' && (
                     <Button onClick={handleAddProduct} className="bg-primary hover:bg-primary/90">
                         <PlusCircle className="mr-2 h-4 w-4" />
                         Agregar nuevo producto
@@ -106,7 +106,7 @@ export default function ProductsPage() {
 
             <Card>
                 <CardContent className="p-0">
-                    <ProductsTable products={filteredProducts} onEdit={handleEditProduct} role={userRole} />
+                    <ProductsTable products={filteredProducts} onEdit={handleEditProduct} role={role} />
                 </CardContent>
             </Card>
 

@@ -1,16 +1,26 @@
 
+'use client';
+
 import { SidebarProvider, Sidebar, SidebarInset, SidebarHeader, SidebarTrigger, SidebarContent, SidebarFooter } from "@/components/ui/sidebar"
 import { SideNav } from "@/components/nav/side-nav"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
-import { LogOut } from "lucide-react"
+import { LogOut, ShieldCheck, User as UserIcon, RefreshCcw } from "lucide-react"
 import { Logo } from "@/components/icons"
 import Link from 'next/link'
 import { CardTitle } from "@/components/ui/card"
-import { MOCK_USER } from "@/lib/auth-mock"
+import { useRole } from "@/lib/role-context"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
-  const user = MOCK_USER;
+  const { user, setRole } = useRole();
 
   return (
     <SidebarProvider>
@@ -28,17 +38,43 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         </SidebarContent>
         <SidebarFooter>
            <div className="flex items-center gap-3 p-2">
-             <Avatar className="h-9 w-9">
-               <AvatarImage src="https://picsum.photos/seed/user/40/40" data-ai-hint="person face" />
-               <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
-             </Avatar>
-             <div className="flex flex-col text-sm">
-               <span className="font-semibold text-sidebar-foreground">{user.name}</span>
-               <span className="text-xs text-muted-foreground">{user.role}</span>
-             </div>
-             <Button variant="ghost" size="icon" className="ml-auto text-sidebar-foreground hover:text-sidebar-accent-foreground" asChild>
-                <Link href="/login"><LogOut /></Link>
-             </Button>
+             <DropdownMenu>
+               <DropdownMenuTrigger asChild>
+                 <Button variant="ghost" className="h-auto p-0 flex items-center gap-3 hover:bg-transparent">
+                    <Avatar className="h-9 w-9">
+                      <AvatarImage src={`https://picsum.photos/seed/${user.role}/40/40`} data-ai-hint="person face" />
+                      <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
+                    </Avatar>
+                    <div className="flex flex-col text-sm text-left">
+                      <span className="font-semibold text-sidebar-foreground">{user.name}</span>
+                      <span className="text-xs text-muted-foreground flex items-center gap-1">
+                        {user.role === 'Admin' ? <ShieldCheck className="h-3 w-3" /> : <UserIcon className="h-3 w-3" />}
+                        {user.role}
+                      </span>
+                    </div>
+                 </Button>
+               </DropdownMenuTrigger>
+               <DropdownMenuContent align="end" className="w-56">
+                 <DropdownMenuLabel>Mi Cuenta</DropdownMenuLabel>
+                 <DropdownMenuSeparator />
+                 <DropdownMenuLabel className="text-xs text-muted-foreground">Cambiar Rol (Demo)</DropdownMenuLabel>
+                 <DropdownMenuItem onClick={() => setRole('Admin')} className="gap-2">
+                   <ShieldCheck className="h-4 w-4" />
+                   Modo Administrador
+                 </DropdownMenuItem>
+                 <DropdownMenuItem onClick={() => setRole('Empleado')} className="gap-2">
+                   <UserIcon className="h-4 w-4" />
+                   Modo Empleado
+                 </DropdownMenuItem>
+                 <DropdownMenuSeparator />
+                 <DropdownMenuItem asChild>
+                    <Link href="/login" className="flex items-center gap-2 text-destructive">
+                      <LogOut className="h-4 w-4" />
+                      Cerrar Sesión
+                    </Link>
+                 </DropdownMenuItem>
+               </DropdownMenuContent>
+             </DropdownMenu>
            </div>
         </SidebarFooter>
       </Sidebar>
@@ -46,7 +82,10 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         <header className="flex h-16 items-center gap-4 border-b bg-card px-4 sm:px-6">
           <SidebarTrigger className="md:hidden" />
           <div className="flex-1">
-            {/* Future home for breadcrumbs or global search */}
+             <div className="flex items-center gap-2 px-2 py-1 bg-accent/10 border border-accent/20 rounded-full w-fit text-xs font-bold text-accent">
+                <RefreshCcw className="h-3 w-3" />
+                VISTA: {user.role.toUpperCase()}
+             </div>
           </div>
         </header>
         <main className="flex-1 overflow-auto p-4 sm:p-6 bg-background">
