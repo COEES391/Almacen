@@ -7,7 +7,7 @@ import { StockTable } from '@/components/dashboard/stock-table';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { collection } from 'firebase/firestore';
-import { Package, PackageMinus, PackagePlus, Loader2 } from 'lucide-react';
+import { Package, PackageMinus, AlertTriangle, Loader2 } from 'lucide-react';
 import type { Product } from '@/lib/definitions';
 import { useRole } from "@/lib/role-context";
 import {
@@ -57,20 +57,40 @@ export default function DashboardPage() {
     const products = productsData || [];
     const totalProducts = products.length;
     
-    // Filtramos artículos con poco stock basándonos en el umbral guardado
+    // Artículos con poco stock (umbral de advertencia general)
     const lowStockItems = products.filter(p => {
         const totalStock = p.locations.reduce((sum, l) => sum + l.quantity, 0);
         const threshold = p.minStockThreshold !== undefined ? p.minStockThreshold : 20;
         return totalStock <= threshold;
     }).length;
+
+    // Alertas Activas (umbral crítico configurado)
+    const activeAlertsCount = products.filter(p => {
+        const totalStock = p.locations.reduce((sum, l) => sum + l.quantity, 0);
+        const threshold = p.minStockThreshold !== undefined ? p.minStockThreshold : 10;
+        return totalStock <= threshold;
+    }).length;
     
     return (
         <div className="flex flex-col gap-6">
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-                <StatsCard title="Productos totales" value={totalProducts.toString()} icon={Package} />
-                <StatsCard title="Artículos con poco stock" value={lowStockItems.toString()} icon={PackageMinus} description="Basado en umbrales configurados" />
-                <StatsCard title="Gestión en la nube" value="Activa" icon={PackagePlus} />
-                <StatsCard title="Actualización" value="Tiempo Real" icon={PackageMinus} />
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                <StatsCard 
+                    title="Productos totales" 
+                    value={totalProducts.toString()} 
+                    icon={Package} 
+                />
+                <StatsCard 
+                    title="Artículos con poco stock" 
+                    value={lowStockItems.toString()} 
+                    icon={PackageMinus} 
+                    description="Basado en umbrales de advertencia" 
+                />
+                <StatsCard 
+                    title="Alertas Activas" 
+                    value={activeAlertsCount.toString()} 
+                    icon={AlertTriangle} 
+                    description="Requieren atención inmediata"
+                />
             </div>
 
             <div className="grid gap-6">
