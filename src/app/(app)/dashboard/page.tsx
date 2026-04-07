@@ -7,7 +7,7 @@ import { StockTable } from '@/components/dashboard/stock-table';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { collection } from 'firebase/firestore';
-import { Package, PackageMinus, AlertTriangle, Loader2, AlertCircle } from 'lucide-react';
+import { Package, PackageMinus, AlertTriangle, Loader2, AlertCircle, Info } from 'lucide-react';
 import type { Product } from '@/lib/definitions';
 import { useRole } from "@/lib/role-context";
 import {
@@ -34,6 +34,7 @@ export default function DashboardPage() {
 
     const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
     const [isAlertsDialogOpen, setIsAlertsDialogOpen] = useState(false);
+    const [isLowStockDialogOpen, setIsLowStockDialogOpen] = useState(false);
     const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
 
     const handleEditProduct = (product: Product) => {
@@ -53,11 +54,13 @@ export default function DashboardPage() {
     const products = productsData || [];
     
     // Artículos con poco stock (umbral de advertencia general)
-    const lowStockItems = products.filter(p => {
+    const lowStockProducts = products.filter(p => {
         const totalStock = p.locations.reduce((sum, l) => sum + l.quantity, 0);
         const threshold = p.minStockThreshold !== undefined ? p.minStockThreshold : 20;
-        return totalStock <= threshold;
-    }).length;
+        // Solo mostramos como "poco stock" si no está ya en nivel crítico (opcional, pero ayuda a distinguir)
+        const criticalThreshold = p.minStockThreshold !== undefined ? p.minStockThreshold : 10;
+        return totalStock <= threshold && totalStock > criticalThreshold;
+    });
 
     // Alertas Activas (umbral crítico configurado)
     const activeAlerts = products.filter(p => {
@@ -76,9 +79,10 @@ export default function DashboardPage() {
                 />
                 <StatsCard 
                     title="Artículos con poco stock" 
-                    value={lowStockItems.toString()} 
+                    value={lowStockProducts.length.toString()} 
                     icon={PackageMinus} 
                     description="Basado en umbrales de advertencia" 
+                    onClick={() => lowStockProducts.length > 0 && setIsLowStockDialogOpen(true)}
                 />
                 <StatsCard 
                     title="Alertas Activas" 
@@ -118,7 +122,45 @@ export default function DashboardPage() {
                 </DialogContent>
             </Dialog>
 
-            {/* Dialog para ver Alertas Activas */}
+            {/* Dialog para ver Artículos con Poco Stock (Advertencia) */}
+            <Dialog open={isLowStockDialogOpen} onOpenChange={setIsLowStockDialogOpen}>
+                <DialogContent className="sm:max-w-lg">
+                    <DialogHeader>
+                        <DialogTitle className="flex items-center gap-2 text-amber-600">
+                            <Info className="h-5 w-5" />
+                            Artículos con Poco Stock
+                        </DialogTitle>
+                        <DialogDescription>
+                            Productos que están próximos a alcanzar niveles críticos.
+                        </DialogDescription>
+                    </DialogHeader>
+                    <ScrollArea className="max-h-[60vh] pr-4">
+                        <div className="space-y-4 py-4">
+                            {lowStockProducts.map(product => {
+                                const totalStock = product.locations.reduce((sum, l) => sum + l.quantity, 0);
+                                return (
+                                    <div key={product.id} className="flex items-center justify-between p-4 border rounded-lg bg-amber-500/5 border-amber-500/20">
+                                        <div className="space-y-1">
+                                            <p className="font-bold text-sm">{product.name}</p>
+                                            <p className="text-xs text-muted-foreground font-mono">SKU: {product.sku}</p>
+                                        </div>
+                                        <div className="text-right">
+                                            <Badge variant="secondary" className="mb-1 bg-amber-500 text-white hover:bg-amber-600">
+                                                {totalStock} unidades
+                                            </Badge>
+                                            <p className="text-[10px] text-muted-foreground uppercase font-bold">
+                                                Advertencia: {product.minStockThreshold ? product.minStockThreshold : 20}
+                                            </p>
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    </ScrollArea>
+                </DialogContent>
+            </Dialog>
+
+            {/* Dialog para ver Alertas Activas (Crítico) */}
             <Dialog open={isAlertsDialogOpen} onOpenChange={setIsAlertsDialogOpen}>
                 <DialogContent className="sm:max-w-lg">
                     <DialogHeader>
