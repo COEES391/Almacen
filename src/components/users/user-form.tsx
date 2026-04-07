@@ -1,4 +1,3 @@
-
 'use client';
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
@@ -18,7 +17,7 @@ const userSchema = z.object({
   id: z.string().optional(),
   name: z.string().min(1, { message: 'El nombre es obligatorio.' }),
   username: z.string().min(1, { message: 'El nombre de usuario es obligatorio.' }),
-  password: z.string().min(6, 'La contraseña debe tener al menos 6 caracteres.'),
+  password: z.string().min(1, 'La contraseña es obligatoria.'),
   role: z.enum(['Admin', 'Empleado'], { required_error: 'Se requiere un rol.' }),
 });
 
@@ -55,6 +54,7 @@ export function UserForm({ user, onSuccess }: UserFormProps) {
   async function handleSubmit(data: z.infer<typeof userSchema>) {
     if (!db) return;
 
+    // Si no tiene ID (es nuevo), generamos uno de Firestore
     const userId = data.id || doc(collection(db, 'user_profiles')).id;
     const userRef = doc(db, 'user_profiles', userId);
 
@@ -64,11 +64,12 @@ export function UserForm({ user, onSuccess }: UserFormProps) {
       updatedAt: new Date().toISOString(),
     };
 
+    // Guardado persistente en Firestore
     setDocumentNonBlocking(userRef, userData, { merge: true });
 
     toast({
-      title: 'Éxito',
-      description: `Usuario "${data.name}" guardado permanentemente en la base de datos.`,
+      title: 'Usuario guardado',
+      description: `El usuario "${data.name}" se ha guardado correctamente.`,
     });
     onSuccess();
   }
@@ -109,7 +110,7 @@ export function UserForm({ user, onSuccess }: UserFormProps) {
             <FormItem>
               <FormLabel>Contraseña</FormLabel>
               <FormControl>
-                <Input type="text" placeholder="Mínimo 6 caracteres" {...field} />
+                <Input type="text" placeholder="Ingrese contraseña" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
