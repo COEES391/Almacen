@@ -64,16 +64,23 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                  <DropdownMenuContent align="end" className="w-56">
                    <DropdownMenuLabel>Mi Cuenta</DropdownMenuLabel>
                    <DropdownMenuSeparator />
-                   <DropdownMenuLabel className="text-xs text-muted-foreground">Cambiar Rol (Demo)</DropdownMenuLabel>
-                   <DropdownMenuItem onClick={() => setRole('Admin')} className="gap-2">
-                     <ShieldCheck className="h-4 w-4" />
-                     Modo Administrador
-                   </DropdownMenuItem>
-                   <DropdownMenuItem onClick={() => setRole('Empleado')} className="gap-2">
-                     <UserIcon className="h-4 w-4" />
-                     Modo Empleado
-                   </DropdownMenuItem>
-                   <DropdownMenuSeparator />
+                   
+                   {/* Solo el Administrador puede ver el selector de roles para pruebas/demo */}
+                   {user.role === 'Admin' && (
+                     <>
+                        <DropdownMenuLabel className="text-xs text-muted-foreground">Cambiar Rol (Demo)</DropdownMenuLabel>
+                        <DropdownMenuItem onClick={() => setRole('Admin')} className="gap-2">
+                          <ShieldCheck className="h-4 w-4" />
+                          Modo Administrador
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => setRole('Empleado')} className="gap-2">
+                          <UserIcon className="h-4 w-4" />
+                          Modo Empleado
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                     </>
+                   )}
+                   
                    <DropdownMenuItem asChild>
                       <Link href="/login" className="flex items-center gap-2 text-destructive">
                         <LogOut className="h-4 w-4" />
