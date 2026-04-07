@@ -12,9 +12,12 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from '@/components/ui/form';
 import type { Product, StockLog } from '@/lib/definitions';
-import { Barcode, PackageSearch, Printer, Car, Hash, CircleDollarSign, Loader2 } from 'lucide-react';
+import { Barcode, PackageSearch, Printer, Car, Hash, CircleDollarSign, Loader2, FileText, CheckCircle2 } from 'lucide-react';
 import { useFirestore, updateDocumentNonBlocking, addDocumentNonBlocking } from '@/firebase';
 import { doc, collection } from 'firebase/firestore';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
+import { Logo } from "@/components/icons";
+import { Separator } from "@/components/ui/separator";
 
 const stockLogSchema = z.object({
   skuSearch: z.string().optional(),
@@ -39,6 +42,7 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
   const db = useFirestore();
   const skuInputRef = useRef<HTMLInputElement>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   
   const getNextOrderNumber = () => {
     const year = new Date().getFullYear();
@@ -155,25 +159,25 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
     }
   }
 
-  const handlePrintOrder = () => {
-    const values = form.getValues();
+  const handleOpenPreview = () => {
     if (!selectedProduct) {
-      toast({ variant: "destructive", title: "Error", description: "Seleccione un producto primero." });
+      toast({ variant: "destructive", title: "Error", description: "Seleccione un producto para previsualizar." });
       return;
     }
-    
-    // Codificación segura para URL
+    setIsPreviewOpen(true);
+  };
+
+  const handlePrintFinal = () => {
+    const values = form.getValues();
     const jsonString = JSON.stringify({
         ...values,
-        product: selectedProduct.name,
-        sku: selectedProduct.sku,
+        product: selectedProduct?.name,
+        sku: selectedProduct?.sku,
         date: new Date().toISOString()
     });
-    
-    // Usamos encodeURIComponent antes de btoa para manejar caracteres especiales UTF-8
-    // Y luego codificamos el resultado para que sea seguro en la URL
     const ticketData = btoa(encodeURIComponent(jsonString));
     window.open(`/ticket/${encodeURIComponent(ticketData)}`, '_blank');
+    setIsPreviewOpen(false);
   };
 
   return (
@@ -341,10 +345,97 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
           <Button type="submit" className="flex-1 bg-accent text-accent-foreground hover:bg-accent/90" disabled={isSubmitting}>
               {isSubmitting ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Registrando...</> : 'Registrar salida'}
           </Button>
-          <Button type="button" variant="outline" onClick={handlePrintOrder} className="gap-2">
-            <Printer className="h-4 w-4" /> Imprimir Orden
+          <Button type="button" variant="outline" onClick={handleOpenPreview} className="gap-2">
+            <Printer className="h-4 w-4" /> Vista Previa
           </Button>
         </div>
+
+        {/* Dialog de Vista Previa */}
+        <Dialog open={isPreviewOpen} onOpenChange={setIsPreviewOpen}>
+            <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto">
+                <DialogHeader className="border-b pb-4">
+                    <DialogTitle className="flex items-center gap-2">
+                        <FileText className="h-5 w-5 text-primary" />
+                        Vista Previa de Orden de Salida
+                    </DialogTitle>
+                    <DialogDescription>
+                        Revise los datos antes de generar el documento oficial de despacho.
+                    </DialogDescription>
+                </DialogHeader>
+
+                <div className="py-6 space-y-6">
+                    <div className="flex flex-col items-center text-center space-y-2">
+                        <Logo className="h-12 w-12 text-primary" />
+                        <h3 className="font-bold text-sm uppercase tracking-wider text-muted-foreground">Lubricantes Automotrices de Toluca</h3>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-4 text-xs">
+                        <div className="space-y-1">
+                            <p className="text-muted-foreground uppercase font-bold text-[10px]">Número de Orden</p>
+                            <p className="font-mono text-sm font-bold bg-muted p-1 px-2 rounded w-fit">{form.getValues('orderNumber')}</p>
+                        </div>
+                        <div className="space-y-1 text-right">
+                            <p className="text-muted-foreground uppercase font-bold text-[10px]">Fecha de Emisión</p>
+                            <p className="font-medium">{new Date().toLocaleString()}</p>
+                        </div>
+                    </div>
+
+                    <Separator />
+
+                    <div className="grid grid-cols-2 gap-6 bg-muted/20 p-4 rounded-lg">
+                        <div className="space-y-1">
+                            <p className="text-muted-foreground uppercase font-bold text-[10px]">Producto</p>
+                            <p className="font-bold text-md">{selectedProduct?.name}</p>
+                            <p className="text-xs text-muted-foreground font-mono">SKU: {selectedProduct?.sku}</p>
+                        </div>
+                        <div className="space-y-1 text-right">
+                            <p className="text-muted-foreground uppercase font-bold text-[10px]">Cantidad Solicitada</p>
+                            <p className="text-3xl font-black text-primary">{form.getValues('quantity')}</p>
+                        </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-4 text-sm">
+                        <div className="space-y-1">
+                            <p className="text-muted-foreground uppercase font-bold text-[10px] flex items-center gap-1">
+                                <Car className="h-3 w-3" /> Vehículo
+                            </p>
+                            <p className="font-medium">{form.getValues('vehicle') || 'No especificado'}</p>
+                        </div>
+                        <div className="space-y-1 text-right">
+                            <p className="text-muted-foreground uppercase font-bold text-[10px]">Destino / Área</p>
+                            <p className="font-medium uppercase">{form.getValues('actor') || 'No especificado'}</p>
+                        </div>
+                    </div>
+
+                    {form.getValues('observations') && (
+                        <div className="bg-amber-50 p-3 rounded border border-amber-100 italic text-sm text-amber-900">
+                            "{form.getValues('observations')}"
+                        </div>
+                    )}
+
+                    <div className="pt-8 grid grid-cols-2 gap-8 text-center">
+                        <div className="space-y-1">
+                            <div className="border-t border-muted-foreground/30 pt-1"></div>
+                            <p className="text-[10px] uppercase font-bold text-muted-foreground">Firma Almacén</p>
+                        </div>
+                        <div className="space-y-1">
+                            <div className="border-t border-muted-foreground/30 pt-1"></div>
+                            <p className="text-[10px] uppercase font-bold text-muted-foreground">Firma Recibido</p>
+                        </div>
+                    </div>
+                </div>
+
+                <DialogFooter className="border-t pt-4">
+                    <Button variant="outline" onClick={() => setIsPreviewOpen(false)}>
+                        Cerrar Vista
+                    </Button>
+                    <Button onClick={handlePrintFinal} className="gap-2 bg-primary">
+                        <CheckCircle2 className="h-4 w-4" />
+                        Confirmar e Imprimir
+                    </Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
       </form>
     </Form>
   );
