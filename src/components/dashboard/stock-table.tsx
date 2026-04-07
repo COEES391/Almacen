@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import type { Product, ProductLocation, User } from "@/lib/definitions";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { MoreHorizontal, Pencil, Trash2 } from "lucide-react";
+import { MoreHorizontal, Pencil, Trash2, ImagePlus } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -14,7 +14,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useToast } from "@/hooks/use-toast";
-import { useFirestore, deleteDocumentNonBlocking } from '@/firebase';
+import { useFirestore, deleteDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase';
 import { doc } from 'firebase/firestore';
 
 type StockTableProps = {
@@ -54,6 +54,37 @@ export function StockTable({ products, onEdit, role = 'Admin' }: StockTableProps
         deleteDocumentNonBlocking(docRef);
         toast({ title: "Éxito", description: "Producto eliminado de la base de datos." });
     };
+
+    const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>, productId: string) => {
+        const file = e.target.files?.[0];
+        if (!file || !db) return;
+
+        if (!file.type.startsWith('image/')) {
+            toast({
+                variant: "destructive",
+                title: "Error de formato",
+                description: "Por favor, seleccione un archivo de imagen válido (JPG o PNG).",
+            });
+            return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = (event) => {
+            const base64 = event.target?.result as string;
+            const docRef = doc(db, 'inventory_items', productId);
+            
+            updateDocumentNonBlocking(docRef, { 
+                imageUrl: base64,
+                updatedAt: new Date().toISOString() 
+            });
+
+            toast({
+                title: "Imagen actualizada",
+                description: "La imagen se ha guardado correctamente.",
+            });
+        };
+        reader.readAsDataURL(file);
+    };
     
     const displayRows: DisplayRow[] = products.flatMap(product => 
         product.locations.map((location, index) => ({
@@ -81,17 +112,36 @@ export function StockTable({ products, onEdit, role = 'Admin' }: StockTableProps
                 </TableHeader>
                 <TableBody>
                     {displayRows.map((row) => {
-                        // Usamos el umbral mínimo del producto para el estado
                         const status = getStatus(row.location.quantity, row.minStockThreshold);
                         return (
                             <TableRow key={`${row.id}-${row.location.warehouse}`}>
                                 {row.isFirst && (
                                     <>
                                         <TableCell rowSpan={row.rowSpan}>
-                                          <Avatar className="h-10 w-10 rounded-md">
-                                            {row.imageUrl && <AvatarImage src={row.imageUrl} alt={row.name} className="object-cover" data-ai-hint={row.imageHint || 'product image'} />}
-                                            <AvatarFallback className="rounded-md">{row.name.charAt(0)}</AvatarFallback>
-                                          </Avatar>
+                                            <div 
+                                                className={`relative group ${role === 'Admin' ? 'cursor-pointer' : ''}`}
+                                                onClick={() => role === 'Admin' && document.getElementById(`dash-upload-${row.id}`)?.click()}
+                                            >
+                                                <Avatar className="h-10 w-10 rounded-md transition-all group-hover:ring-2 group-hover:ring-primary/50">
+                                                    {row.imageUrl && <AvatarImage src={row.imageUrl} alt={row.name} className="object-cover" data-ai-hint={row.imageHint || 'product image'} />}
+                                                    <AvatarFallback className="rounded-md">{row.name.charAt(0)}</AvatarFallback>
+                                                </Avatar>
+                                                
+                                                {role === 'Admin' && (
+                                                    <>
+                                                        <input 
+                                                            type="file"
+                                                            id={`dash-upload-${row.id}`}
+                                                            className="hidden"
+                                                            accept="image/png, image/jpeg"
+                                                            onChange={(e) => handleImageUpload(e, row.id)}
+                                                        />
+                                                        <div className="absolute inset-0 flex items-center justify-center bg-black/40 rounded-md opacity-0 group-hover:opacity-100 transition-opacity">
+                                                            <ImagePlus className="h-4 w-4 text-white" />
+                                                        </div>
+                                                    </>
+                                                )}
+                                            </div>
                                         </TableCell>
                                         <TableCell className="font-medium" rowSpan={row.rowSpan}>{row.name}</TableCell>
                                         <TableCell rowSpan={row.rowSpan}>{row.sku}</TableCell>
