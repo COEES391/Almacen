@@ -53,6 +53,20 @@ export default function ProductsPage() {
         );
     }, [searchTerm]);
 
+    if (role === 'Empleado') {
+        return (
+            <div className="flex flex-col items-center justify-center h-[60vh] text-center gap-4">
+                <div className="p-4 bg-muted rounded-full">
+                    <Barcode className="h-12 w-12 text-muted-foreground opacity-50" />
+                </div>
+                <div className="space-y-2">
+                    <h2 className="text-2xl font-bold tracking-tight">Acceso Restringido</h2>
+                    <p className="text-muted-foreground max-w-xs">No tienes permisos para gestionar el catálogo de productos. Contacta al administrador.</p>
+                </div>
+            </div>
+        );
+    }
+
     return (
         <div className="flex flex-col gap-6">
             <div className="flex flex-col md:flex-row gap-4 items-start md:items-center justify-between">

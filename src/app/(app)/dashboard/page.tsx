@@ -6,7 +6,7 @@ import { StatsCard } from '@/components/dashboard/stats-card';
 import { StockTable } from '@/components/dashboard/stock-table';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { products, stockLogs } from '@/lib/data';
-import { Package, PackageMinus, PackagePlus } from 'lucide-react';
+import { Package, PackageMinus, PackagePlus, ShieldAlert } from 'lucide-react';
 import type { Product } from '@/lib/definitions';
 import { useRole } from "@/lib/role-context";
 import {
@@ -50,15 +50,28 @@ export default function DashboardPage() {
                 <StatsCard title="Registros de entrada" value={stockInCount.toString()} icon={PackagePlus} />
                 <StatsCard title="Registros de salida" value={stockOutCount.toString()} icon={PackageMinus} />
             </div>
-            <Card>
-                <CardHeader>
-                    <CardTitle>Inventario actual</CardTitle>
-                    <CardDescription>Una lista de todos los productos actualmente en stock.</CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <StockTable products={products} onEdit={handleEditProduct} role={role} />
-                </CardContent>
-            </Card>
+
+            {role === 'Admin' ? (
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Inventario actual</CardTitle>
+                        <CardDescription>Una lista de todos los productos actualmente en stock.</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <StockTable products={products} onEdit={handleEditProduct} role={role} />
+                    </CardContent>
+                </Card>
+            ) : (
+                <Card className="bg-muted/30 border-dashed">
+                    <CardContent className="flex flex-col items-center justify-center p-12 text-center gap-4">
+                        <ShieldAlert className="h-12 w-12 text-muted-foreground/50" />
+                        <div className="space-y-1">
+                            <p className="font-bold text-muted-foreground">Vista de Resumen Habilitada</p>
+                            <p className="text-sm text-muted-foreground">Como Empleado, solo tienes acceso a las estadísticas generales del tablero.</p>
+                        </div>
+                    </CardContent>
+                </Card>
+            )}
 
              <Dialog open={isDialogOpen} onOpenChange={handleDialogClose}>
                 <DialogContent className="sm:max-w-md">
