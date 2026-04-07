@@ -18,7 +18,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { PlaceHolderImages } from '@/lib/placeholder-images'
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
@@ -29,10 +29,12 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     setMounted(true);
   }, []);
 
-  // Seleccionar la imagen del avatar basada en el rol actual
-  const avatarImage = role === 'Admin' 
-    ? PlaceHolderImages.find(img => img.id === 'avatar-admin')
-    : PlaceHolderImages.find(img => img.id === 'avatar-empleado');
+  // Memorizar la imagen del avatar para evitar recalculos innecesarios y asegurar consistencia
+  const avatarImage = useMemo(() => {
+    const adminImg = PlaceHolderImages.find(img => img.id === 'avatar-admin');
+    const employeeImg = PlaceHolderImages.find(img => img.id === 'avatar-empleado');
+    return role === 'Admin' ? adminImg : employeeImg;
+  }, [role]);
 
   return (
     <SidebarProvider>
@@ -53,8 +55,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
              {mounted ? (
                <DropdownMenu>
                  <DropdownMenuTrigger asChild>
-                   <Button variant="ghost" className="h-auto p-0 flex items-center gap-3 hover:bg-transparent">
-                      <Avatar className="h-9 w-9 border border-sidebar-border">
+                   <Button variant="ghost" className="h-auto p-0 flex items-center gap-3 hover:bg-transparent focus-visible:ring-0">
+                      <Avatar className="h-9 w-9 border border-sidebar-border shrink-0">
                         {avatarImage && (
                           <AvatarImage 
                             src={avatarImage.imageUrl} 
@@ -67,8 +69,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                           {user.name.charAt(0)}
                         </AvatarFallback>
                       </Avatar>
-                      <div className="flex flex-col text-sm text-left">
-                        <span className="font-semibold text-sidebar-foreground truncate max-w-[120px]">{user.name}</span>
+                      <div className="flex flex-col text-sm text-left overflow-hidden">
+                        <span className="font-semibold text-sidebar-foreground truncate w-full">{user.name}</span>
                         <span className="text-xs text-muted-foreground flex items-center gap-1">
                           {role === 'Admin' ? <ShieldCheck className="h-3 w-3" /> : <UserIcon className="h-3 w-3" />}
                           {role}
@@ -76,11 +78,10 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                       </div>
                    </Button>
                  </DropdownMenuTrigger>
-                 <DropdownMenuContent align="end" className="w-56">
+                 <DropdownMenuContent align="end" className="w-56" side="right" sideOffset={10}>
                    <DropdownMenuLabel>Mi Cuenta</DropdownMenuLabel>
                    <DropdownMenuSeparator />
                    
-                   {/* Si el usuario real es Administrador, siempre mostramos el selector de roles para la demo */}
                    {user.role === 'Admin' && (
                      <>
                         <DropdownMenuLabel className="text-xs text-muted-foreground">Cambiar Vista (Demo)</DropdownMenuLabel>
@@ -116,7 +117,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         <header className="flex h-16 items-center gap-4 border-b bg-card px-4 sm:px-6">
           <SidebarTrigger className="md:hidden" />
           <div className="flex-1">
-             <div className="flex items-center gap-2 px-2 py-1 bg-accent/10 border border-accent/20 rounded-full w-fit text-xs font-bold text-accent">
+             <div className="flex items-center gap-2 px-3 py-1 bg-primary/10 border border-primary/20 rounded-full w-fit text-xs font-bold text-primary">
                 <RefreshCcw className="h-3 w-3" />
                 VISTA: {role.toUpperCase()}
              </div>
