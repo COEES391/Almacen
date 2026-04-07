@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useParams } from 'next/navigation';
@@ -15,7 +16,11 @@ export default function TicketViewPage() {
     useEffect(() => {
         if (params.data) {
             try {
-                const decoded = JSON.parse(decodeURIComponent(atob(params.data as string)));
+                // Next.js useParams ya decodifica el componente de la URL, 
+                // pero a veces los espacios reemplazan a los '+'.
+                // Corregimos posibles errores de encoding de Base64.
+                const base64 = decodeURIComponent(params.data as string).replace(/ /g, '+');
+                const decoded = JSON.parse(decodeURIComponent(atob(base64)));
                 setTicketData(decoded);
             } catch (e) {
                 console.error("Error decoding ticket data", e);
@@ -25,8 +30,12 @@ export default function TicketViewPage() {
 
     if (!ticketData) {
         return (
-            <div className="flex items-center justify-center min-h-screen p-4">
-                <p>Cargando orden o datos inválidos...</p>
+            <div className="flex flex-col items-center justify-center min-h-screen p-4 text-center">
+                <div className="bg-destructive/10 text-destructive p-4 rounded-lg mb-4">
+                    <p className="font-bold">Error al cargar la orden</p>
+                    <p className="text-sm">Los datos de la orden no son válidos o están corruptos.</p>
+                </div>
+                <Button variant="outline" onClick={() => window.close()}>Cerrar Ventana</Button>
             </div>
         );
     }
@@ -85,17 +94,17 @@ export default function TicketViewPage() {
                         </div>
                         <div className="flex flex-col md:text-right">
                             <span className="font-bold text-[10px] text-muted-foreground uppercase mb-1">Destino / Área</span>
-                            <span className="font-bold uppercase">{ticketData.destination || ticketData.actor}</span>
+                            <span className="font-bold uppercase">{ticketData.actor || 'N/A'}</span>
                         </div>
                     </div>
 
-                    {ticketData.obs && (
+                    {ticketData.observations && (
                         <div className="flex flex-col bg-amber-50 p-4 rounded border border-amber-100">
                             <span className="font-bold text-[10px] text-amber-800 uppercase mb-1 flex items-center gap-1">
                                 <FileText className="h-3 w-3" />
                                 Observaciones de Despacho
                             </span>
-                            <span className="text-sm italic text-amber-900 leading-relaxed">"{ticketData.obs}"</span>
+                            <span className="text-sm italic text-amber-900 leading-relaxed">"{ticketData.observations}"</span>
                         </div>
                     )}
                     

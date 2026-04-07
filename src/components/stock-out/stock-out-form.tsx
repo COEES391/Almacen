@@ -161,13 +161,19 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
       toast({ variant: "destructive", title: "Error", description: "Seleccione un producto primero." });
       return;
     }
-    const ticketData = btoa(encodeURIComponent(JSON.stringify({
+    
+    // Codificación segura para URL
+    const jsonString = JSON.stringify({
         ...values,
         product: selectedProduct.name,
         sku: selectedProduct.sku,
         date: new Date().toISOString()
-    })));
-    window.open(`/ticket/${ticketData}`, '_blank');
+    });
+    
+    // Usamos encodeURIComponent antes de btoa para manejar caracteres especiales UTF-8
+    // Y luego codificamos el resultado para que sea seguro en la URL
+    const ticketData = btoa(encodeURIComponent(jsonString));
+    window.open(`/ticket/${encodeURIComponent(ticketData)}`, '_blank');
   };
 
   return (
