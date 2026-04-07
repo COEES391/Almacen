@@ -2,9 +2,21 @@
   "placeholderImages": [
     {
       "id": "login-background",
-      "description": "",
-      "imageUrl": "https://images.unsplash.com/photo-1487754180451-c456f719a1fc?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxtb3RvciUyMG9pbHxlbnwwfHx8fDE3NzAyNzQ1MTN8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "description": "Fondo de inicio de sesión con aceites lubricantes",
+      "imageUrl": "https://images.unsplash.com/photo-1487754180451-c456f719a1fc?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHh8MXx8bW90b3IlMjBvaWx8ZW58MHx8fHwxNzcwMjc0NTEzfDA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "motor oil"
+    },
+    {
+      "id": "avatar-admin",
+      "description": "Avatar para el rol de Administrador de LUBATOL",
+      "imageUrl": "https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&q=80&w=200&h=200",
+      "imageHint": "businessman portrait"
+    },
+    {
+      "id": "avatar-empleado",
+      "description": "Avatar para el rol de Empleado técnico de LUBATOL",
+      "imageUrl": "https://images.unsplash.com/photo-1530046339160-ce3e5b0c7a2f?auto=format&fit=crop&q=80&w=200&h=200",
+      "imageHint": "mechanic portrait"
     }
   ]
 }

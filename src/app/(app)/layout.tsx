@@ -19,6 +19,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { useState, useEffect } from 'react'
+import { PlaceHolderImages } from '@/lib/placeholder-images'
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const { user, role, setRole } = useRole();
@@ -27,6 +28,11 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     setMounted(true);
   }, []);
+
+  // Seleccionar la imagen del avatar basada en el rol actual
+  const avatarImage = role === 'Admin' 
+    ? PlaceHolderImages.find(img => img.id === 'avatar-admin')
+    : PlaceHolderImages.find(img => img.id === 'avatar-empleado');
 
   return (
     <SidebarProvider>
@@ -48,12 +54,21 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                <DropdownMenu>
                  <DropdownMenuTrigger asChild>
                    <Button variant="ghost" className="h-auto p-0 flex items-center gap-3 hover:bg-transparent">
-                      <Avatar className="h-9 w-9">
-                        <AvatarImage src={`https://picsum.photos/seed/${role}/40/40`} data-ai-hint="person face" />
-                        <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
+                      <Avatar className="h-9 w-9 border border-sidebar-border">
+                        {avatarImage && (
+                          <AvatarImage 
+                            src={avatarImage.imageUrl} 
+                            alt={`Avatar ${role}`} 
+                            className="object-cover"
+                            data-ai-hint={avatarImage.imageHint} 
+                          />
+                        )}
+                        <AvatarFallback className="bg-primary/20 text-primary-foreground">
+                          {user.name.charAt(0)}
+                        </AvatarFallback>
                       </Avatar>
                       <div className="flex flex-col text-sm text-left">
-                        <span className="font-semibold text-sidebar-foreground">{user.name}</span>
+                        <span className="font-semibold text-sidebar-foreground truncate max-w-[120px]">{user.name}</span>
                         <span className="text-xs text-muted-foreground flex items-center gap-1">
                           {role === 'Admin' ? <ShieldCheck className="h-3 w-3" /> : <UserIcon className="h-3 w-3" />}
                           {role}
