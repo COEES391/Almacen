@@ -81,6 +81,7 @@ export function StockTable({ products, onEdit, role = 'Admin' }: StockTableProps
                 </TableHeader>
                 <TableBody>
                     {displayRows.map((row) => {
+                        // Usamos el umbral mínimo del producto para el estado
                         const status = getStatus(row.location.quantity, row.minStockThreshold);
                         return (
                             <TableRow key={`${row.id}-${row.location.warehouse}`}>
@@ -131,6 +132,13 @@ export function StockTable({ products, onEdit, role = 'Admin' }: StockTableProps
                             </TableRow>
                         );
                     })}
+                    {displayRows.length === 0 && (
+                        <TableRow>
+                            <TableCell colSpan={role === 'Admin' ? 8 : 7} className="text-center py-8 text-muted-foreground">
+                                No hay productos en el inventario.
+                            </TableCell>
+                        </TableRow>
+                    )}
                 </TableBody>
             </Table>
         </div>

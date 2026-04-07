@@ -56,7 +56,13 @@ export default function DashboardPage() {
 
     const products = productsData || [];
     const totalProducts = products.length;
-    const lowStockItems = products.filter(p => p.locations.some(l => l.quantity < (p.minStockThreshold || 20))).length;
+    
+    // Filtramos artículos con poco stock basándonos en el umbral guardado
+    const lowStockItems = products.filter(p => {
+        const totalStock = p.locations.reduce((sum, l) => sum + l.quantity, 0);
+        const threshold = p.minStockThreshold !== undefined ? p.minStockThreshold : 20;
+        return totalStock <= threshold;
+    }).length;
     
     return (
         <div className="flex flex-col gap-6">

@@ -26,9 +26,12 @@ export default function AlertsPage() {
         );
     }
 
+    // Calculamos alertas basadas en el stock total vs umbral mínimo
     const activeAlerts = products?.filter(p => {
         const totalStock = p.locations?.reduce((sum, l) => sum + l.quantity, 0) || 0;
-        return totalStock <= (p.minStockThreshold || 0);
+        // Si no hay umbral definido, usamos 10 por defecto para la alerta
+        const threshold = p.minStockThreshold !== undefined ? p.minStockThreshold : 10;
+        return totalStock <= threshold;
     }) || [];
 
     return (
@@ -40,7 +43,7 @@ export default function AlertsPage() {
                         Alertas Activas ({activeAlerts.length})
                     </CardTitle>
                     <CardDescription>
-                        Productos que requieren atención inmediata por bajo nivel de stock.
+                        Productos cuyo stock total está por debajo del umbral mínimo configurado.
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
@@ -57,7 +60,9 @@ export default function AlertsPage() {
                                         <Badge variant="destructive" className="mb-1">
                                             {totalStock} unidades
                                         </Badge>
-                                        <p className="text-[10px] text-muted-foreground uppercase font-bold">Mínimo: {alert.minStockThreshold}</p>
+                                        <p className="text-[10px] text-muted-foreground uppercase font-bold">
+                                            Mínimo: {alert.minStockThreshold ?? 10}
+                                        </p>
                                     </div>
                                 </div>
                             );
@@ -65,7 +70,7 @@ export default function AlertsPage() {
                     ) : (
                         <div className="flex flex-col items-center justify-center py-8 text-center gap-2 opacity-50">
                             <CheckCircle2 className="h-10 w-10 text-green-500" />
-                            <p className="text-sm font-medium">No hay alertas críticas en este momento.</p>
+                            <p className="text-sm font-medium">Todos los productos están por encima de sus umbrales mínimos.</p>
                         </div>
                     )}
                 </CardContent>
