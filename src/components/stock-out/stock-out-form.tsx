@@ -1,13 +1,10 @@
 
 'use client';
 
-import { useEffect, useRef } from 'react';
-import { useActionState } from 'react';
-import { useFormStatus } from 'react-dom';
+import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { addStockOut } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -15,11 +12,13 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from '@/components/ui/form';
 import type { Product, StockLog } from '@/lib/definitions';
-import { Barcode, PackageSearch, Printer, Car, Hash, CircleDollarSign } from 'lucide-react';
+import { Barcode, PackageSearch, Printer, Car, Hash, CircleDollarSign, Loader2 } from 'lucide-react';
+import { useFirestore, updateDocumentNonBlocking, addDocumentNonBlocking } from '@/firebase';
+import { doc, collection } from 'firebase/firestore';
 
 const stockLogSchema = z.object({
   skuSearch: z.string().optional(),
-  productName: z.string({ required_error: 'Se requiere el nombre del producto.' }),
+  productId: z.string({ required_error: 'Se requiere seleccionar un producto.' }),
   quantity: z.coerce.number().min(1, 'La cantidad debe ser al menos 1.'),
   actor: z.string().min(1, 'Se requiere destino.'),
   observations: z.string().optional(),
@@ -27,6 +26,7 @@ const stockLogSchema = z.object({
   orderNumber: z.string().optional(),
   unitPrice: z.coerce.number().optional(),
   totalPrice: z.coerce.number().optional(),
+  warehouse: z.string().min(1, 'Seleccione almacén de origen.'),
 });
 
 type StockOutFormProps = {
@@ -34,33 +34,18 @@ type StockOutFormProps = {
     logs: StockLog[];
 }
 
-function SubmitButton() {
-  const { pending } = useFormStatus();
-  return (
-    <Button type="submit" className="flex-1 bg-accent text-accent-foreground hover:bg-accent/90" disabled={pending}>
-      {pending ? 'Registrando stock...' : 'Registrar salida de stock'}
-    </Button>
-  );
-}
-
 export function StockOutForm({ products, logs }: StockOutFormProps) {
   const { toast } = useToast();
+  const db = useFirestore();
   const skuInputRef = useRef<HTMLInputElement>(null);
-  const initialState = { message: '', errors: {}, success: false };
-  const [state, dispatch] = useActionState(addStockOut, initialState);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   
   const getNextOrderNumber = () => {
     const year = new Date().getFullYear();
     const yearPrefix = `${year}-`;
-    
     const currentYearOrders = logs
-        .filter(log => log.type === 'out' && log.orderNumber?.startsWith(yearPrefix))
-        .map(log => {
-            const sequenceStr = log.orderNumber?.replace(yearPrefix, '');
-            return parseInt(sequenceStr || '0', 10);
-        })
-        .filter(num => !isNaN(num));
-
+        .filter(log => log.orderNumber?.startsWith(yearPrefix))
+        .map(log => parseInt(log.orderNumber?.replace(yearPrefix, '') || '0', 10));
     const lastSequence = currentYearOrders.length > 0 ? Math.max(...currentYearOrders) : 0;
     return `${year}-${lastSequence + 1}`;
   };
@@ -69,7 +54,7 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
     resolver: zodResolver(stockLogSchema),
     defaultValues: {
       skuSearch: '',
-      productName: '',
+      productId: '',
       quantity: 1,
       actor: '',
       observations: '',
@@ -77,20 +62,18 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
       orderNumber: '',
       unitPrice: 0,
       totalPrice: 0,
+      warehouse: '',
     },
   });
 
   useEffect(() => {
     form.setValue('orderNumber', getNextOrderNumber());
-  }, [form, logs]);
+  }, [logs]);
 
   const quantity = form.watch('quantity');
   const unitPrice = form.watch('unitPrice');
-
   useEffect(() => {
-    if (quantity && unitPrice) {
-      form.setValue('totalPrice', quantity * unitPrice);
-    }
+    if (quantity && unitPrice) form.setValue('totalPrice', quantity * unitPrice);
   }, [quantity, unitPrice, form]);
 
   const skuValue = form.watch('skuSearch');
@@ -98,178 +81,98 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
     if (skuValue) {
       const matchedProduct = products.find(p => p.sku.toLowerCase() === skuValue.toLowerCase());
       if (matchedProduct) {
-        form.setValue('productName', matchedProduct.name);
-        toast({
-          title: "Producto detectado",
-          description: `Se ha seleccionado: ${matchedProduct.name}`,
-        });
+        form.setValue('productId', matchedProduct.id);
+        if (matchedProduct.locations.length > 0) {
+            form.setValue('warehouse', matchedProduct.locations[0].warehouse);
+        }
       }
     }
-  }, [skuValue, products, form, toast]);
+  }, [skuValue, products, form]);
 
-  useEffect(() => {
-    if (state.success) {
-      toast({
-        title: "Éxito",
-        description: state.message,
-      });
-      form.reset({
-        skuSearch: '',
-        productName: '',
-        quantity: 1,
-        actor: '',
-        observations: '',
-        vehicle: '',
-        orderNumber: getNextOrderNumber(),
-        unitPrice: 0,
-        totalPrice: 0,
-      });
-      skuInputRef.current?.focus();
-    } else if (state.message && !state.success) {
+  const selectedProductId = form.watch('productId');
+  const selectedProduct = products.find(p => p.id === selectedProductId);
+
+  async function onSubmit(values: z.infer<typeof stockLogSchema>) {
+    if (!db || !selectedProduct) return;
+    
+    // Validar stock disponible
+    const sourceLoc = selectedProduct.locations.find(l => l.warehouse === values.warehouse);
+    if (!sourceLoc || sourceLoc.quantity < values.quantity) {
         toast({
             variant: "destructive",
-            title: "Error",
-            description: state.message,
+            title: "Stock insuficiente",
+            description: `Solo hay ${sourceLoc?.quantity || 0} unidades disponibles en este almacén.`,
         });
+        return;
     }
-  }, [state, toast, form]);
+
+    setIsSubmitting(true);
+
+    try {
+        const productRef = doc(db, 'inventory_items', selectedProduct.id);
+        const updatedLocations = selectedProduct.locations.map(loc => {
+            if (loc.warehouse === values.warehouse) {
+                return { ...loc, quantity: loc.quantity - values.quantity };
+            }
+            return loc;
+        });
+
+        updateDocumentNonBlocking(productRef, {
+            locations: updatedLocations,
+            updatedAt: new Date().toISOString()
+        });
+
+        const logsRef = collection(db, 'stock_logs');
+        addDocumentNonBlocking(logsRef, {
+            ...values,
+            productName: selectedProduct.name,
+            type: 'out',
+            date: new Date().toISOString(),
+        });
+
+        toast({
+            title: "Salida registrada",
+            description: `Se han retirado ${values.quantity} unidades de ${selectedProduct.name}.`,
+        });
+
+        form.reset({
+            skuSearch: '',
+            productId: '',
+            quantity: 1,
+            actor: '',
+            observations: '',
+            vehicle: '',
+            orderNumber: getNextOrderNumber(),
+            unitPrice: 0,
+            totalPrice: 0,
+            warehouse: '',
+        });
+        skuInputRef.current?.focus();
+    } catch (error) {
+        toast({ variant: "destructive", title: "Error", description: "No se pudo procesar la salida." });
+    } finally {
+        setIsSubmitting(false);
+    }
+  }
 
   const handlePrintOrder = () => {
     const values = form.getValues();
-    if (!values.productName) {
-      toast({
-        variant: "destructive",
-        title: "Error",
-        description: "Por favor, seleccione un producto antes de imprimir.",
-      });
+    if (!selectedProduct) {
+      toast({ variant: "destructive", title: "Error", description: "Seleccione un producto primero." });
       return;
     }
-
-    const product = products.find(p => p.name === values.productName);
-    
-    const printWindow = window.open('', '_blank', 'width=800,height=600');
-    
-    if (printWindow) {
-      printWindow.document.write(`
-        <html>
-          <head>
-            <title>Orden de Salida - Lubricantes Automotrices de Toluca</title>
-            <style>
-              body { font-family: 'Arial', sans-serif; padding: 40px; color: #333; line-height: 1.6; max-width: 800px; margin: 0 auto; border: 1px solid #eee; }
-              .header { text-align: center; border-bottom: 2px solid #000; padding-bottom: 20px; margin-bottom: 30px; }
-              .header h1 { margin: 0; font-size: 24px; text-transform: uppercase; color: #000; }
-              .header p { margin: 5px 0 0; font-size: 14px; font-weight: bold; color: #666; }
-              .order-meta { display: flex; justify-content: space-between; margin-bottom: 30px; font-size: 13px; }
-              .details { margin-bottom: 40px; }
-              .details-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-              .details-table th, .details-table td { border: 1px solid #ddd; padding: 12px; text-align: left; }
-              .details-table th { background-color: #f9f9f9; font-weight: bold; text-transform: uppercase; font-size: 12px; }
-              .label { font-weight: bold; text-transform: uppercase; font-size: 11px; color: #555; display: block; margin-bottom: 2px; }
-              .info-box { border: 1px solid #ddd; padding: 15px; margin-bottom: 20px; border-radius: 4px; }
-              .grid-info { display: grid; grid-template-cols: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
-              .signatures { display: flex; justify-content: space-around; margin-top: 80px; gap: 40px; }
-              .signature-box { flex: 1; border-top: 1px solid #000; text-align: center; font-size: 11px; padding-top: 8px; text-transform: uppercase; font-weight: bold; }
-              .footer { margin-top: 50px; text-align: center; font-size: 10px; color: #999; border-top: 1px solid #eee; padding-top: 20px; }
-              .price-text { text-align: right; font-family: monospace; }
-              @media print {
-                body { border: none; padding: 0; }
-                .no-print { display: none; }
-              }
-            </style>
-          </head>
-          <body>
-            <div class="header">
-              <h1>Lubricantes Automotrices de Toluca</h1>
-              <p>ORDEN DE SALIDA DE ALMACÉN</p>
-            </div>
-            
-            <div class="order-meta">
-              <div>
-                <span class="label">Fecha y Hora de Emisión:</span>
-                ${new Date().toLocaleString()}
-              </div>
-              <div>
-                <span class="label">Estado:</span>
-                AUTORIZADO
-              </div>
-            </div>
-
-            <div class="grid-info">
-              <div class="info-box">
-                <span class="label">Destino / Solicitante:</span>
-                <div style="font-size: 14px; font-weight: bold;">${values.actor}</div>
-              </div>
-              <div class="info-box">
-                <span class="label">Número de Orden:</span>
-                <div style="font-size: 14px; font-weight: bold;">${values.orderNumber || 'N/A'}</div>
-              </div>
-            </div>
-
-            <div class="info-box">
-              <span class="label">Vehículo / Unidad:</span>
-              <div style="font-size: 14px; font-weight: bold;">${values.vehicle || 'N/A'}</div>
-            </div>
-
-            <div class="details">
-              <table class="details-table">
-                <thead>
-                  <tr>
-                    <th>Descripción del Producto</th>
-                    <th>SKU</th>
-                    <th style="text-align: center;">Cant.</th>
-                    ${values.unitPrice ? '<th>P. Unitario</th>' : ''}
-                    ${values.totalPrice ? '<th>Total</th>' : ''}
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td style="font-weight: bold;">${values.productName}</td>
-                    <td>${product?.sku || 'N/A'}</td>
-                    <td style="text-align: center; font-weight: bold;">${values.quantity}</td>
-                    ${values.unitPrice ? `<td class="price-text">$${Number(values.unitPrice).toFixed(2)}</td>` : ''}
-                    ${values.totalPrice ? `<td class="price-text">$${Number(values.totalPrice).toFixed(2)}</td>` : ''}
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-
-            <div class="info-box">
-              <span class="label">Observaciones Adicionales:</span>
-              <div>${values.observations || 'Sin observaciones adicionales registradas.'}</div>
-            </div>
-            
-            <div class="signatures">
-              <div class="signature-box">
-                Entregado por (Almacén)
-              </div>
-              <div class="signature-box">
-                Autorizado por
-              </div>
-              <div class="signature-box">
-                Recibido por (Firma)
-              </div>
-            </div>
-
-            <div class="footer">
-              <p>Este documento es un comprobante interno de control de inventarios para Lubricantes Automotrices de Toluca.</p>
-              <p>StokTrack Pro - Gestión Inteligente de Lubricantes</p>
-            </div>
-            <script>
-              window.onload = function() {
-                window.print();
-                setTimeout(function() { window.close(); }, 500);
-              };
-            </script>
-          </body>
-        </html>
-      `);
-      printWindow.document.close();
-    }
+    const ticketData = btoa(encodeURIComponent(JSON.stringify({
+        ...values,
+        product: selectedProduct.name,
+        sku: selectedProduct.sku,
+        date: new Date().toISOString()
+    })));
+    window.open(`/ticket/${ticketData}`, '_blank');
   };
 
   return (
     <Form {...form}>
-      <form action={dispatch} className="space-y-6">
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
         <div className="grid gap-6 md:grid-cols-2">
             <FormField
               control={form.control}
@@ -284,18 +187,11 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
                     <input 
                         {...field} 
                         ref={skuInputRef}
-                        placeholder="Escanee o escriba SKU..." 
-                        className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-base ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
-                        onKeyDown={(e) => {
-                            if (e.key === 'Enter') {
-                                e.preventDefault();
-                            }
-                        }}
+                        placeholder="Escanee SKU..." 
+                        className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                        onKeyDown={(e) => { if (e.key === 'Enter') e.preventDefault(); }}
                     />
                   </FormControl>
-                  <FormDescription>
-                    Selección automática por escáner.
-                  </FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
@@ -303,7 +199,7 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
 
             <FormField
               control={form.control}
-              name="productName"
+              name="productId"
               render={({ field }) => (
                 <FormItem className="flex flex-col justify-end">
                   <FormLabel className="flex items-center gap-2">
@@ -318,7 +214,7 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
                     </FormControl>
                     <SelectContent>
                       {products.map(product => (
-                        <SelectItem key={product.id} value={product.name}>
+                        <SelectItem key={product.id} value={product.id}>
                             {product.name} ({product.sku})
                         </SelectItem>
                       ))}
@@ -336,14 +232,8 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
               name="orderNumber"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="flex items-center gap-2">
-                    <Hash className="h-4 w-4" />
-                    Nº de Orden (Correlativo Anual)
-                  </FormLabel>
-                  <FormControl>
-                    <Input placeholder="p. ej., 2024-1" {...field} readOnly className="bg-muted font-bold" />
-                  </FormControl>
-                  <FormDescription>Asignado automáticamente.</FormDescription>
+                  <FormLabel className="flex items-center gap-2"><Hash className="h-4 w-4" />Nº de Orden</FormLabel>
+                  <FormControl><Input {...field} readOnly className="bg-muted font-bold" /></FormControl>
                   <FormMessage />
                 </FormItem>
               )}
@@ -353,29 +243,42 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
               name="vehicle"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="flex items-center gap-2">
-                    <Car className="h-4 w-4" />
-                    Vehículo / Unidad
-                  </FormLabel>
-                  <FormControl>
-                    <Input placeholder="p. ej., Camión #01 - Placas ABC-123" {...field} />
-                  </FormControl>
+                  <FormLabel className="flex items-center gap-2"><Car className="h-4 w-4" />Vehículo</FormLabel>
+                  <FormControl><Input placeholder="p. ej., Camión #01" {...field} /></FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
         </div>
 
-        <div className="grid gap-6 md:grid-cols-3">
+        <div className="grid gap-6 md:grid-cols-4">
+             <FormField
+              control={form.control}
+              name="warehouse"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Origen</FormLabel>
+                  <Select onValueChange={field.onChange} value={field.value}>
+                    <FormControl>
+                      <SelectTrigger><SelectValue placeholder="Origen" /></SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {selectedProduct?.locations.map(loc => (
+                        <SelectItem key={loc.warehouse} value={loc.warehouse}>{loc.warehouse} ({loc.quantity})</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
             <FormField
               control={form.control}
               name="quantity"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Cantidad</FormLabel>
-                  <FormControl>
-                    <Input type="number" {...field} />
-                  </FormControl>
+                  <FormLabel>Cant.</FormLabel>
+                  <FormControl><Input type="number" {...field} /></FormControl>
                   <FormMessage />
                 </FormItem>
               )}
@@ -385,13 +288,8 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
               name="unitPrice"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="flex items-center gap-2">
-                    <CircleDollarSign className="h-4 w-4" />
-                    Precio Unitario (Opcional)
-                  </FormLabel>
-                  <FormControl>
-                    <Input type="number" step="0.01" {...field} />
-                  </FormControl>
+                  <FormLabel>Precio U.</FormLabel>
+                  <FormControl><Input type="number" step="0.01" {...field} /></FormControl>
                   <FormMessage />
                 </FormItem>
               )}
@@ -402,9 +300,7 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Total $</FormLabel>
-                  <FormControl>
-                    <Input type="number" step="0.01" {...field} readOnly className="bg-muted" />
-                  </FormControl>
+                  <FormControl><Input readOnly className="bg-muted" {...field} /></FormControl>
                   <FormMessage />
                 </FormItem>
               )}
@@ -417,9 +313,7 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
           render={({ field }) => (
             <FormItem>
               <FormLabel>Destino / Solicitante</FormLabel>
-              <FormControl>
-                <Input placeholder="p. ej., Taller Central" {...field} />
-              </FormControl>
+              <FormControl><Input placeholder="p. ej., Taller Central" {...field} /></FormControl>
               <FormMessage />
             </FormItem>
           )}
@@ -430,25 +324,19 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
           name="observations"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Observaciones de Despacho</FormLabel>
-              <FormControl>
-                <Textarea placeholder="Detalles adicionales sobre la entrega..." {...field} />
-              </FormControl>
+              <FormLabel>Observaciones</FormLabel>
+              <FormControl><Textarea placeholder="Notas adicionales..." {...field} /></FormControl>
               <FormMessage />
             </FormItem>
           )}
         />
         
         <div className="flex flex-col sm:flex-row gap-4">
-          <SubmitButton />
-          <Button 
-            type="button" 
-            variant="outline" 
-            onClick={handlePrintOrder}
-            className="flex gap-2"
-          >
-            <Printer className="h-4 w-4" />
-            Imprimir Orden de Salida
+          <Button type="submit" className="flex-1 bg-accent text-accent-foreground hover:bg-accent/90" disabled={isSubmitting}>
+              {isSubmitting ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Registrando...</> : 'Registrar salida'}
+          </Button>
+          <Button type="button" variant="outline" onClick={handlePrintOrder} className="gap-2">
+            <Printer className="h-4 w-4" /> Imprimir Orden
           </Button>
         </div>
       </form>

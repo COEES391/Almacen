@@ -1,13 +1,10 @@
 
 'use client';
 
-import { useEffect, useRef } from 'react';
-import { useActionState } from 'react';
-import { useFormStatus } from 'react-dom';
+import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { addStockIn } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -15,55 +12,50 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from '@/components/ui/form';
 import type { Product } from '@/lib/definitions';
-import { Barcode, PackageSearch } from 'lucide-react';
+import { Barcode, PackageSearch, Loader2 } from 'lucide-react';
+import { useFirestore, updateDocumentNonBlocking, addDocumentNonBlocking } from '@/firebase';
+import { doc, collection } from 'firebase/firestore';
 
 const stockLogSchema = z.object({
   skuSearch: z.string().optional(),
-  productName: z.string({ required_error: 'Se requiere el nombre del producto.' }),
+  productId: z.string({ required_error: 'Se requiere seleccionar un producto.' }),
   quantity: z.coerce.number().min(1, 'La cantidad debe ser al menos 1.'),
   actor: z.string().min(1, 'Se requiere el nombre del proveedor.'),
   observations: z.string().optional(),
+  warehouse: z.string().min(1, 'Seleccione un almacén.'),
 });
 
 type StockInFormProps = {
     products: Product[];
 }
 
-function SubmitButton() {
-  const { pending } = useFormStatus();
-  return (
-    <Button type="submit" className="w-full bg-accent text-accent-foreground hover:bg-accent/90" disabled={pending}>
-      {pending ? 'Registrando stock...' : 'Registrar entrada de stock'}
-    </Button>
-  );
-}
-
 export function StockInForm({ products }: StockInFormProps) {
   const { toast } = useToast();
+  const db = useFirestore();
   const skuInputRef = useRef<HTMLInputElement>(null);
-  const initialState = { message: '', errors: {}, success: false };
-  const [state, dispatch] = useActionState(addStockIn, initialState);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   
   const form = useForm<z.infer<typeof stockLogSchema>>({
     resolver: zodResolver(stockLogSchema),
     defaultValues: {
       skuSearch: '',
-      productName: '',
+      productId: '',
       quantity: 1,
       actor: '',
       observations: '',
+      warehouse: '',
     },
   });
 
-  // Efecto para manejar el escaneo de SKU
   const skuValue = form.watch('skuSearch');
   useEffect(() => {
     if (skuValue) {
       const matchedProduct = products.find(p => p.sku.toLowerCase() === skuValue.toLowerCase());
       if (matchedProduct) {
-        form.setValue('productName', matchedProduct.name);
-        // Opcional: limpiar el campo de búsqueda tras encontrar coincidencia para el siguiente escaneo
-        // form.setValue('skuSearch', ''); 
+        form.setValue('productId', matchedProduct.id);
+        if (matchedProduct.locations.length > 0) {
+            form.setValue('warehouse', matchedProduct.locations[0].warehouse);
+        }
         toast({
           title: "Producto detectado",
           description: `Se ha seleccionado: ${matchedProduct.name}`,
@@ -72,29 +64,70 @@ export function StockInForm({ products }: StockInFormProps) {
     }
   }, [skuValue, products, form, toast]);
 
-  useEffect(() => {
-    if (state.success) {
-      toast({
-        title: "Éxito",
-        description: state.message,
-      });
-      form.reset();
-      // Enfocar de nuevo el buscador de SKU para la siguiente entrada
-      skuInputRef.current?.focus();
-    } else if (state.message && !state.success) {
+  const selectedProductId = form.watch('productId');
+  const selectedProduct = products.find(p => p.id === selectedProductId);
+
+  async function onSubmit(values: z.infer<typeof stockLogSchema>) {
+    if (!db || !selectedProduct) return;
+    setIsSubmitting(true);
+
+    try {
+        const productRef = doc(db, 'inventory_items', selectedProduct.id);
+        
+        // Actualizamos el stock en la ubicación específica
+        const updatedLocations = selectedProduct.locations.map(loc => {
+            if (loc.warehouse === values.warehouse) {
+                return { ...loc, quantity: loc.quantity + values.quantity };
+            }
+            return loc;
+        });
+
+        // Si el almacén no existía, lo agregamos (opcional según lógica de negocio)
+        if (!updatedLocations.find(l => l.warehouse === values.warehouse)) {
+            updatedLocations.push({ warehouse: values.warehouse, quantity: values.quantity });
+        }
+
+        // Actualización no bloqueante en Firestore
+        updateDocumentNonBlocking(productRef, {
+            locations: updatedLocations,
+            updatedAt: new Date().toISOString()
+        });
+
+        // Registrar el log del movimiento
+        const logsRef = collection(db, 'stock_logs');
+        addDocumentNonBlocking(logsRef, {
+            productId: selectedProduct.id,
+            productName: selectedProduct.name,
+            type: 'in',
+            quantity: values.quantity,
+            date: new Date().toISOString(),
+            actor: values.actor,
+            observations: values.observations,
+            warehouse: values.warehouse
+        });
+
+        toast({
+            title: "Stock registrado",
+            description: `Se han añadido ${values.quantity} unidades a ${selectedProduct.name}.`,
+        });
+
+        form.reset();
+        skuInputRef.current?.focus();
+    } catch (error) {
         toast({
             variant: "destructive",
             title: "Error",
-            description: state.message,
+            description: "No se pudo actualizar el inventario.",
         });
+    } finally {
+        setIsSubmitting(false);
     }
-  }, [state, toast, form]);
+  }
 
   return (
     <Form {...form}>
-      <form action={dispatch} className="space-y-6">
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
         <div className="grid gap-6 md:grid-cols-2">
-            {/* Campo de Escaneo de Código de Barras */}
             <FormField
               control={form.control}
               name="skuSearch"
@@ -102,7 +135,7 @@ export function StockInForm({ products }: StockInFormProps) {
                 <FormItem className="bg-muted/30 p-4 rounded-lg border-2 border-dashed border-primary/20">
                   <FormLabel className="flex items-center gap-2">
                     <Barcode className="h-4 w-4" />
-                    Escanear Código de Barras (SKU)
+                    Escanear SKU
                   </FormLabel>
                   <FormControl>
                     <Input 
@@ -110,18 +143,10 @@ export function StockInForm({ products }: StockInFormProps) {
                         ref={skuInputRef}
                         placeholder="Escanee o escriba el SKU..." 
                         className="bg-background"
-                        onKeyDown={(e) => {
-                            // Si se presiona Enter en este campo, evitamos que se envíe el formulario
-                            // para que la pistola solo actúe como seleccionador.
-                            if (e.key === 'Enter') {
-                                e.preventDefault();
-                            }
-                        }}
+                        onKeyDown={(e) => { if (e.key === 'Enter') e.preventDefault(); }}
                     />
                   </FormControl>
-                  <FormDescription>
-                    Use su escáner para seleccionar el producto automáticamente.
-                  </FormDescription>
+                  <FormDescription>Selección rápida por código.</FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
@@ -129,22 +154,22 @@ export function StockInForm({ products }: StockInFormProps) {
 
             <FormField
               control={form.control}
-              name="productName"
+              name="productId"
               render={({ field }) => (
                 <FormItem className="flex flex-col justify-end">
                   <FormLabel className="flex items-center gap-2">
                     <PackageSearch className="h-4 w-4" />
-                    Producto Seleccionado
+                    Producto
                   </FormLabel>
                   <Select onValueChange={field.onChange} value={field.value}>
                     <FormControl>
                       <SelectTrigger>
-                        <SelectValue placeholder="O seleccione manualmente" />
+                        <SelectValue placeholder="Seleccione producto" />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
                       {products.map(product => (
-                        <SelectItem key={product.id} value={product.name}>
+                        <SelectItem key={product.id} value={product.id}>
                             {product.name} ({product.sku})
                         </SelectItem>
                       ))}
@@ -156,7 +181,29 @@ export function StockInForm({ products }: StockInFormProps) {
             />
         </div>
 
-        <div className="grid gap-6 md:grid-cols-2">
+        <div className="grid gap-6 md:grid-cols-3">
+            <FormField
+              control={form.control}
+              name="warehouse"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Almacén de Destino</FormLabel>
+                  <Select onValueChange={field.onChange} value={field.value}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Seleccione almacén" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {selectedProduct?.locations.map(loc => (
+                        <SelectItem key={loc.warehouse} value={loc.warehouse}>{loc.warehouse}</SelectItem>
+                      )) || <SelectItem value="Principal">Almacén Principal</SelectItem>}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
             <FormField
               control={form.control}
               name="quantity"
@@ -177,7 +224,7 @@ export function StockInForm({ products }: StockInFormProps) {
                 <FormItem>
                   <FormLabel>Proveedor</FormLabel>
                   <FormControl>
-                    <Input placeholder="p. ej., Global Fasteners Inc." {...field} />
+                    <Input placeholder="p. ej., Lubricantes Toluca" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -192,13 +239,15 @@ export function StockInForm({ products }: StockInFormProps) {
             <FormItem>
               <FormLabel>Observaciones</FormLabel>
               <FormControl>
-                <Textarea placeholder="p. ej., La caja llegó dañada." {...field} />
+                <Textarea placeholder="Notas adicionales..." {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
           )}
         />
-        <SubmitButton />
+        <Button type="submit" className="w-full bg-accent text-accent-foreground hover:bg-accent/90" disabled={isSubmitting}>
+            {isSubmitting ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Procesando...</> : 'Registrar entrada de stock'}
+        </Button>
       </form>
     </Form>
   );
