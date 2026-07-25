@@ -12,7 +12,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from '@/components/ui/form';
 import type { Product, StockLog } from '@/lib/definitions';
-import { Barcode, PackageSearch, Printer, Car, Hash, CircleDollarSign, Loader2, FileText, CheckCircle2 } from 'lucide-react';
+import { Barcode, PackageSearch, Printer, Car, Hash, CircleDollarSign, Loader2, FileText, CheckCircle2, Search } from 'lucide-react';
 import { useFirestore, updateDocumentNonBlocking, addDocumentNonBlocking } from '@/firebase';
 import { doc, collection } from 'firebase/firestore';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
@@ -82,8 +82,13 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
 
   const skuValue = form.watch('skuSearch');
   useEffect(() => {
-    if (skuValue) {
-      const matchedProduct = products.find(p => p.sku.toLowerCase() === skuValue.toLowerCase());
+    if (skuValue && skuValue.length >= 3) {
+      // Buscamos coincidencia exacta por SKU o parcial por Nombre
+      const matchedProduct = products.find(p => 
+        p.sku.toLowerCase() === skuValue.toLowerCase() || 
+        p.name.toLowerCase().includes(skuValue.toLowerCase())
+      );
+      
       if (matchedProduct) {
         form.setValue('productId', matchedProduct.id);
         if (matchedProduct.locations.length > 0) {
@@ -190,14 +195,14 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
               render={({ field }) => (
                 <FormItem className="bg-muted/30 p-4 rounded-lg border-2 border-dashed border-primary/20">
                   <FormLabel className="flex items-center gap-2">
-                    <Barcode className="h-4 w-4" />
-                    Escanear SKU
+                    <Search className="h-4 w-4" />
+                    Buscar por SKU o Nombre
                   </FormLabel>
                   <FormControl>
                     <input 
                         {...field} 
                         ref={skuInputRef}
-                        placeholder="Escanee SKU..." 
+                        placeholder="Escriba SKU o nombre..." 
                         className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
                         onKeyDown={(e) => { if (e.key === 'Enter') e.preventDefault(); }}
                     />
@@ -214,7 +219,7 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
                 <FormItem className="flex flex-col justify-end">
                   <FormLabel className="flex items-center gap-2">
                     <PackageSearch className="h-4 w-4" />
-                    Producto
+                    Producto seleccionado
                   </FormLabel>
                   <Select onValueChange={field.onChange} value={field.value}>
                     <FormControl>

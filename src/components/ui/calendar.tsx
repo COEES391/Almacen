@@ -28,11 +28,11 @@ function Calendar({
         nav: "flex items-center",
         button_previous: cn(
           buttonVariants({ variant: "ghost" }),
-          "h-7 w-7 bg-transparent p-0 opacity-100 hover:opacity-70 text-primary absolute left-0 top-0 z-20 cursor-pointer flex items-center justify-center transition-all hover:bg-primary/10 pointer-events-auto"
+          "h-7 w-7 bg-transparent p-0 opacity-100 hover:opacity-70 text-primary absolute left-2 top-0.5 z-20 cursor-pointer flex items-center justify-center transition-all hover:bg-primary/10 pointer-events-auto"
         ),
         button_next: cn(
           buttonVariants({ variant: "ghost" }),
-          "h-7 w-7 bg-transparent p-0 opacity-100 hover:opacity-70 text-primary absolute right-0 top-0 z-20 cursor-pointer flex items-center justify-center transition-all hover:bg-primary/10 pointer-events-auto"
+          "h-7 w-7 bg-transparent p-0 opacity-100 hover:opacity-70 text-primary absolute right-2 top-0.5 z-20 cursor-pointer flex items-center justify-center transition-all hover:bg-primary/10 pointer-events-auto"
         ),
         month_grid: "w-full border-collapse space-y-1",
         weekdays: "flex justify-between",
