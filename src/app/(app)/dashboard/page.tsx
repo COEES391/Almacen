@@ -39,8 +39,11 @@ export default function DashboardPage() {
 
     const handleEditProduct = (product: Product) => {
         if (role === 'Empleado') return;
-        setSelectedProduct(product);
-        setIsEditDialogOpen(true);
+        // Retraso para evitar conflictos con el DropdownMenu
+        setTimeout(() => {
+            setSelectedProduct(product);
+            setIsEditDialogOpen(true);
+        }, 100);
     };
 
     const handleCloseEditDialog = () => {
@@ -111,7 +114,9 @@ export default function DashboardPage() {
             </div>
 
              {/* Dialog para Editar Producto */}
-             <Dialog open={isEditDialogOpen} onOpenChange={(open) => { if (!open) handleCloseEditDialog(); }}>
+             <Dialog open={isEditDialogOpen} onOpenChange={(open) => {
+                 if (!open) handleCloseEditDialog();
+             }}>
                 <DialogContent className="sm:max-w-md">
                     <DialogHeader>
                         <DialogTitle>Editar Producto</DialogTitle>

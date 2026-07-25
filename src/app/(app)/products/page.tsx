@@ -42,8 +42,12 @@ export default function ProductsPage() {
 
     const handleEditProduct = (product: Product) => {
         if (role === 'Empleado') return;
-        setSelectedProduct(product);
-        setIsDialogOpen(true);
+        // Añadimos un pequeño retraso para permitir que el DropdownMenu se cierre
+        // completamente antes de abrir el diálogo, evitando conflictos de foco.
+        setTimeout(() => {
+            setSelectedProduct(product);
+            setIsDialogOpen(true);
+        }, 100);
     };
 
     const handleCloseDialog = () => {
@@ -123,7 +127,9 @@ export default function ProductsPage() {
                 </CardContent>
             </Card>
 
-            <Dialog open={isDialogOpen} onOpenChange={(open) => { if (!open) handleCloseDialog(); }}>
+            <Dialog open={isDialogOpen} onOpenChange={(open) => {
+                if (!open) handleCloseDialog();
+            }}>
                 <DialogContent className="sm:max-w-md">
                     <DialogHeader>
                         <DialogTitle>{selectedProduct ? 'Editar Producto' : 'Agregar Nuevo Producto'}</DialogTitle>
