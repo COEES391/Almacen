@@ -1,7 +1,6 @@
-
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { collection, query, where, orderBy } from 'firebase/firestore';
 import {
@@ -23,7 +22,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Button } from '@/components/ui/button';
-import { History, Loader2, ArrowDownLeft, ArrowUpRight, Calendar, Table as TableIcon, RefreshCw } from 'lucide-react';
+import { History, Loader2, ArrowDownLeft, ArrowUpRight, Calendar, Table as TableIcon } from 'lucide-react';
 import type { StockLog } from '@/lib/definitions';
 import { useToast } from '@/hooks/use-toast';
 import * as XLSX from 'xlsx';
@@ -37,15 +36,19 @@ interface StockLogDialogProps {
 export function StockLogDialog({ open, onOpenChange, typeFilter }: StockLogDialogProps) {
   const db = useFirestore();
   const { toast } = useToast();
-  
-  // Obtenemos el inicio del día de hoy para filtrar
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  const todayIso = today.toISOString();
+  const [todayIso, setTodayIso] = useState<string | null>(null);
+  const [displayDate, setDisplayDate] = useState<string>('');
+
+  useEffect(() => {
+    // Obtenemos el inicio del día de hoy solo en el cliente para evitar errores de hidratación
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    setTodayIso(today.toISOString());
+    setDisplayDate(now.toLocaleDateString());
+  }, [open]);
 
   const logsQuery = useMemoFirebase(() => {
-    if (!db) return null;
-    // La consulta es reactiva gracias a useCollection (onSnapshot)
+    if (!db || !todayIso) return null;
     return query(
       collection(db, 'stock_logs'),
       where('date', '>=', todayIso),
@@ -78,7 +81,7 @@ export function StockLogDialog({ open, onOpenChange, typeFilter }: StockLogDialo
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, "Bitácora");
     
-    const fileName = `Bitacora_LUBATOL_${typeFilter === 'in' ? 'Entradas' : typeFilter === 'out' ? 'Salidas' : 'General'}_${new Date().toLocaleDateString()}.xlsx`;
+    const fileName = `Bitacora_LUBATOL_${typeFilter === 'in' ? 'Entradas' : typeFilter === 'out' ? 'Salidas' : 'General'}_${displayDate}.xlsx`;
     XLSX.writeFile(workbook, fileName);
     
     toast({
@@ -97,11 +100,15 @@ export function StockLogDialog({ open, onOpenChange, typeFilter }: StockLogDialo
                 <History className="h-6 w-6 text-primary" />
                 Bitácora de Movimientos Real-Time
               </DialogTitle>
-              <DialogDescription className="flex items-center gap-2">
+              <div className="text-sm text-muted-foreground flex items-center gap-2">
                 <Calendar className="h-3 w-3" />
-                Registros de hoy: {new Date().toLocaleDateString()}
-                {!isLoading && <Badge variant="secondary" className="ml-2 text-[10px] bg-green-500/10 text-green-600 border-green-200 animate-pulse">EN VIVO</Badge>}
-              </DialogDescription>
+                Registros de hoy: {displayDate}
+                {!isLoading && todayIso && (
+                  <Badge variant="secondary" className="ml-2 text-[10px] bg-green-500/10 text-green-600 border-green-200 animate-pulse">
+                    EN VIVO
+                  </Badge>
+                )}
+              </div>
             </div>
             <Button 
               variant="outline" 
@@ -117,7 +124,7 @@ export function StockLogDialog({ open, onOpenChange, typeFilter }: StockLogDialo
         </DialogHeader>
 
         <div className="flex-1 overflow-hidden px-6 py-4">
-          {isLoading ? (
+          {isLoading || !todayIso ? (
             <div className="flex flex-col items-center justify-center py-20 gap-3">
               <Loader2 className="h-10 w-10 animate-spin text-primary opacity-50" />
               <p className="text-sm text-muted-foreground font-medium">Sincronizando con la nube...</p>
