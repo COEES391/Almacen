@@ -1,6 +1,6 @@
 
 'use client';
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useCallback } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { ProductsTable } from "@/components/products/products-table";
@@ -40,16 +40,18 @@ export default function ProductsPage() {
         setIsDialogOpen(true);
     };
 
-    const handleEditProduct = (product: Product) => {
+    const handleEditProduct = useCallback((product: Product) => {
         if (role === 'Empleado') return;
         setSelectedProduct(product);
         setIsDialogOpen(true);
-    };
+    }, [role]);
 
     const handleDialogClose = (open: boolean) => {
         setIsDialogOpen(open);
         if (!open) {
-            setSelectedProduct(null);
+            // Usamos un pequeño delay para que la animación de cierre termine
+            // antes de limpiar el producto, evitando saltos visuales.
+            setTimeout(() => setSelectedProduct(null), 150);
         }
     }
 

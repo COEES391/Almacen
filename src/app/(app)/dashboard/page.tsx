@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 import { StatsCard } from '@/components/dashboard/stats-card';
 import { StockTable } from '@/components/dashboard/stock-table';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -37,16 +37,16 @@ export default function DashboardPage() {
     const [isLowStockDialogOpen, setIsLowStockDialogOpen] = useState(false);
     const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
 
-    const handleEditProduct = (product: Product) => {
+    const handleEditProduct = useCallback((product: Product) => {
         if (role === 'Empleado') return;
         setSelectedProduct(product);
         setIsEditDialogOpen(true);
-    };
+    }, [role]);
 
     const handleEditDialogChange = (open: boolean) => {
         setIsEditDialogOpen(open);
         if (!open) {
-            setSelectedProduct(null);
+            setTimeout(() => setSelectedProduct(null), 150);
         }
     }
 
