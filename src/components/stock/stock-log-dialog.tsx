@@ -144,7 +144,7 @@ export function StockLogDialog({ open, onOpenChange, typeFilter }: StockLogDialo
                     {selectedDate ? format(selectedDate, "PPP", { locale: es }) : <span>Seleccionar fecha</span>}
                   </Button>
                 </PopoverTrigger>
-                <PopoverContent className="w-auto p-0 shadow-2xl border-primary/10" align="end" sideOffset={8}>
+                <PopoverContent className="w-auto p-0 shadow-2xl border-none bg-transparent" align="end" sideOffset={8}>
                   <Calendar
                     mode="single"
                     selected={selectedDate}
@@ -235,7 +235,7 @@ export function StockLogDialog({ open, onOpenChange, typeFilter }: StockLogDialo
                         <div className="flex flex-col items-center gap-2 opacity-40">
                           <CalendarIcon className="h-12 w-12 mb-2 text-primary/40" />
                           <p className="font-bold text-lg">No existen movimientos</p>
-                          <p className="text-sm">Para el día {format(selectedDate, "PPP", { locale: es })}</p>
+                          <p className="text-sm">Para el día seleccionado</p>
                         </div>
                       </TableCell>
                     </TableRow>

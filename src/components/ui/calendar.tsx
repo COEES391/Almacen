@@ -19,37 +19,37 @@ function Calendar({
   return (
     <DayPicker
       showOutsideDays={showOutsideDays}
-      className={cn("p-3 bg-white rounded-md shadow-md border", className)}
+      className={cn("p-4 bg-white rounded-xl shadow-2xl border border-primary/10", className)}
       classNames={{
         months: "flex flex-col sm:flex-row space-y-4 sm:space-x-4 sm:space-y-0",
         month: "space-y-4 relative",
-        month_caption: "flex justify-center pt-1 relative items-center h-10 mb-2",
-        caption_label: "text-sm font-bold text-primary",
-        nav: "flex items-center",
+        month_caption: "flex justify-center items-center h-10 relative mb-4",
+        caption_label: "text-sm font-black text-primary uppercase tracking-widest",
+        nav: "absolute inset-x-0 top-0 flex items-center justify-between h-10 px-10 z-30",
         button_previous: cn(
           buttonVariants({ variant: "ghost" }),
-          "h-8 w-8 bg-transparent p-0 opacity-100 hover:opacity-80 absolute left-2 top-1 z-20 transition-opacity text-primary flex items-center justify-center"
+          "h-7 w-7 bg-transparent p-0 opacity-100 hover:opacity-70 transition-all text-primary border-none flex items-center justify-center cursor-pointer"
         ),
         button_next: cn(
           buttonVariants({ variant: "ghost" }),
-          "h-8 w-8 bg-transparent p-0 opacity-100 hover:opacity-80 absolute right-2 top-1 z-20 transition-opacity text-primary flex items-center justify-center"
+          "h-7 w-7 bg-transparent p-0 opacity-100 hover:opacity-70 transition-all text-primary border-none flex items-center justify-center cursor-pointer"
         ),
         month_grid: "w-full border-collapse space-y-1",
-        weekdays: "flex justify-center",
-        weekday: "text-muted-foreground rounded-md w-9 font-normal text-[0.8rem] text-center",
-        week: "flex w-full mt-2 justify-center",
-        day: "h-9 w-9 text-center text-sm p-0 relative [&:has([aria-selected].day-range-end)]:rounded-r-md [&:has([aria-selected].day-outside)]:bg-accent/50 [&:has([aria-selected])]:bg-accent first:[&:has([aria-selected])]:rounded-l-md last:[&:has([aria-selected])]:rounded-r-md focus-within:relative focus-within:z-20",
+        weekdays: "flex justify-between mb-2",
+        weekday: "text-muted-foreground/60 rounded-md w-9 font-bold text-[10px] text-center uppercase",
+        week: "flex w-full mt-2 justify-between",
+        day: "h-9 w-9 text-center text-sm p-0 relative focus-within:relative focus-within:z-20",
         day_button: cn(
           buttonVariants({ variant: "ghost" }),
-          "h-9 w-9 p-0 font-normal aria-selected:opacity-100 w-full h-full hover:bg-primary/10 transition-colors"
+          "h-9 w-9 p-0 font-medium aria-selected:opacity-100 w-full h-full hover:bg-primary/10 rounded-full transition-colors"
         ),
         range_end: "day-range-end",
         selected:
-          "bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground focus:bg-primary focus:text-primary-foreground font-bold",
-        today: "bg-accent text-accent-foreground font-bold border border-primary/20",
+          "bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground focus:bg-primary focus:text-primary-foreground font-black rounded-full",
+        today: "bg-accent/20 text-accent-foreground font-bold border border-accent/30 rounded-full",
         outside:
-          "day-outside text-muted-foreground opacity-50 aria-selected:bg-accent/50 aria-selected:text-muted-foreground aria-selected:opacity-30",
-        disabled: "text-muted-foreground opacity-50",
+          "day-outside text-muted-foreground opacity-30 aria-selected:bg-accent/50 aria-selected:text-muted-foreground aria-selected:opacity-30",
+        disabled: "text-muted-foreground opacity-30",
         range_middle:
           "aria-selected:bg-accent aria-selected:text-accent-foreground",
         hidden: "invisible",
@@ -57,8 +57,8 @@ function Calendar({
       }}
       components={{
         Chevron: ({ orientation }) => {
-          if (orientation === "left") return <ChevronLeft className="h-5 w-5 stroke-[3px]" />
-          if (orientation === "right") return <ChevronRight className="h-5 w-5 stroke-[3px]" />
+          if (orientation === "left") return <ChevronLeft className="h-6 w-6 stroke-[3px]" />
+          if (orientation === "right") return <ChevronRight className="h-6 w-6 stroke-[3px]" />
           return null
         },
       }}
