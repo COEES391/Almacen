@@ -23,7 +23,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Button } from '@/components/ui/button';
-import { History, Loader2, ArrowDownLeft, ArrowUpRight, Calendar, Table as TableIcon } from 'lucide-react';
+import { History, Loader2, ArrowDownLeft, ArrowUpRight, Calendar, Table as TableIcon, RefreshCw } from 'lucide-react';
 import type { StockLog } from '@/lib/definitions';
 import { useToast } from '@/hooks/use-toast';
 import * as XLSX from 'xlsx';
@@ -45,12 +45,12 @@ export function StockLogDialog({ open, onOpenChange, typeFilter }: StockLogDialo
 
   const logsQuery = useMemoFirebase(() => {
     if (!db) return null;
-    let q = query(
+    // La consulta es reactiva gracias a useCollection (onSnapshot)
+    return query(
       collection(db, 'stock_logs'),
       where('date', '>=', todayIso),
       orderBy('date', 'desc')
     );
-    return q;
   }, [db, todayIso]);
 
   const { data: logs, isLoading } = useCollection<StockLog>(logsQuery);
@@ -78,12 +78,12 @@ export function StockLogDialog({ open, onOpenChange, typeFilter }: StockLogDialo
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, "Bitácora");
     
-    const fileName = `Bitacora_${typeFilter === 'in' ? 'Entradas' : typeFilter === 'out' ? 'Salidas' : 'General'}_${new Date().toLocaleDateString()}.xlsx`;
+    const fileName = `Bitacora_LUBATOL_${typeFilter === 'in' ? 'Entradas' : typeFilter === 'out' ? 'Salidas' : 'General'}_${new Date().toLocaleDateString()}.xlsx`;
     XLSX.writeFile(workbook, fileName);
     
     toast({
       title: "Excel generado",
-      description: "La bitácora de hoy se ha descargado correctamente.",
+      description: "La bitácora actualizada se ha descargado correctamente.",
     });
   };
 
@@ -95,11 +95,12 @@ export function StockLogDialog({ open, onOpenChange, typeFilter }: StockLogDialo
             <div className="space-y-1">
               <DialogTitle className="flex items-center gap-2 text-xl">
                 <History className="h-6 w-6 text-primary" />
-                Bitácora de Movimientos
+                Bitácora de Movimientos Real-Time
               </DialogTitle>
               <DialogDescription className="flex items-center gap-2">
                 <Calendar className="h-3 w-3" />
                 Registros de hoy: {new Date().toLocaleDateString()}
+                {!isLoading && <Badge variant="secondary" className="ml-2 text-[10px] bg-green-500/10 text-green-600 border-green-200 animate-pulse">EN VIVO</Badge>}
               </DialogDescription>
             </div>
             <Button 
@@ -137,7 +138,7 @@ export function StockLogDialog({ open, onOpenChange, typeFilter }: StockLogDialo
                 </TableHeader>
                 <TableBody>
                   {filteredLogs.map((log) => (
-                    <TableRow key={log.id} className="hover:bg-muted/30 transition-colors">
+                    <TableRow key={log.id} className="hover:bg-muted/30 transition-colors animate-in fade-in slide-in-from-left-2 duration-300">
                       <TableCell className="text-xs font-semibold text-muted-foreground">
                         {new Date(log.date).toLocaleDateString()}
                       </TableCell>
@@ -158,9 +159,10 @@ export function StockLogDialog({ open, onOpenChange, typeFilter }: StockLogDialo
                       <TableCell>
                         <div className="flex flex-col">
                           <span className="font-bold text-sm text-foreground truncate max-w-[250px]">{log.productName}</span>
-                          {log.orderNumber && (
+                          {(log.orderNumber || log.sku) && (
                              <span className="text-[10px] flex items-center gap-1 text-primary font-bold">
-                               <span className="bg-primary/10 px-1 rounded">ORDEN: {log.orderNumber}</span>
+                               {log.orderNumber && <span className="bg-primary/10 px-1 rounded">ORDEN: {log.orderNumber}</span>}
+                               {log.sku && <span className="text-muted-foreground">SKU: {log.sku}</span>}
                              </span>
                           )}
                         </div>
@@ -183,8 +185,8 @@ export function StockLogDialog({ open, onOpenChange, typeFilter }: StockLogDialo
                       <TableCell colSpan={7} className="text-center py-24 text-muted-foreground">
                         <div className="flex flex-col items-center gap-2 opacity-50">
                           <Calendar className="h-10 w-10 mb-2" />
-                          <p className="font-bold">No se han registrado movimientos hoy.</p>
-                          <p className="text-xs">Los nuevos registros aparecerán aquí automáticamente.</p>
+                          <p className="font-bold">Esperando movimientos hoy...</p>
+                          <p className="text-xs">Cualquier registro nuevo aparecerá aquí al instante.</p>
                         </div>
                       </TableCell>
                     </TableRow>
@@ -196,7 +198,7 @@ export function StockLogDialog({ open, onOpenChange, typeFilter }: StockLogDialo
         </div>
         <DialogFooter className="p-4 bg-muted/20 border-t">
           <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-tight w-full text-center">
-            StokTrack Pro - Lubricantes Automotrices de Toluca
+            StokTrack Pro - Lubricantes Automotrices de Toluca | Sincronización Real-Time Activa
           </p>
         </DialogFooter>
       </DialogContent>

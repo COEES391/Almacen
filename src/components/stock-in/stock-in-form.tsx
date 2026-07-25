@@ -82,7 +82,7 @@ export function StockInForm({ products }: StockInFormProps) {
             return loc;
         });
 
-        // Si el almacén no existía, lo agregamos (opcional según lógica de negocio)
+        // Si el almacén no existía, lo agregamos
         if (!updatedLocations.find(l => l.warehouse === values.warehouse)) {
             updatedLocations.push({ warehouse: values.warehouse, quantity: values.quantity });
         }
@@ -93,11 +93,12 @@ export function StockInForm({ products }: StockInFormProps) {
             updatedAt: new Date().toISOString()
         });
 
-        // Registrar el log del movimiento
+        // Registrar el log del movimiento para que aparezca en la bitácora reactiva
         const logsRef = collection(db, 'stock_logs');
         addDocumentNonBlocking(logsRef, {
             productId: selectedProduct.id,
             productName: selectedProduct.name,
+            sku: selectedProduct.sku,
             type: 'in',
             quantity: values.quantity,
             date: new Date().toISOString(),
