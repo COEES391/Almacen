@@ -148,7 +148,11 @@ export function StockLogDialog({ open, onOpenChange, typeFilter }: StockLogDialo
                   <Calendar
                     mode="single"
                     selected={selectedDate}
-                    onSelect={(date) => date && setSelectedDate(date)}
+                    onSelect={(date) => {
+                      if (date) {
+                        setSelectedDate(date);
+                      }
+                    }}
                     initialFocus
                     locale={es}
                   />
