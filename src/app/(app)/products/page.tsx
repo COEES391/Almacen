@@ -1,3 +1,4 @@
+
 'use client';
 import { useState, useMemo } from 'react';
 import { Button } from "@/components/ui/button";
@@ -47,9 +48,7 @@ export default function ProductsPage() {
 
     const handleCloseDialog = () => {
         setIsDialogOpen(false);
-        // Usar setTimeout para evitar que el componente se desmonte antes de cerrar la animación,
-        // pero asegurar que el estado se limpie para la siguiente acción.
-        setTimeout(() => setSelectedProduct(null), 100);
+        setSelectedProduct(null);
     }
 
     const filteredProducts = useMemo(() => {

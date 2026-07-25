@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -44,7 +45,7 @@ export default function DashboardPage() {
 
     const handleCloseEditDialog = () => {
         setIsEditDialogOpen(false);
-        setTimeout(() => setSelectedProduct(null), 100);
+        setSelectedProduct(null);
     }
 
     if (isLoading) {
