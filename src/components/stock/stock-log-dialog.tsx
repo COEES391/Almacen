@@ -48,6 +48,7 @@ export function StockLogDialog({ open, onOpenChange, typeFilter }: StockLogDialo
   const { toast } = useToast();
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
   const [mounted, setMounted] = useState(false);
+  const [isCalendarOpen, setIsCalendarOpen] = useState(false);
 
   useEffect(() => {
     setMounted(true);
@@ -131,7 +132,7 @@ export function StockLogDialog({ open, onOpenChange, typeFilter }: StockLogDialo
             </div>
             
             <div className="flex items-center gap-2">
-              <Popover>
+              <Popover open={isCalendarOpen} onOpenChange={setIsCalendarOpen}>
                 <PopoverTrigger asChild>
                   <Button
                     variant={"outline"}
@@ -151,6 +152,7 @@ export function StockLogDialog({ open, onOpenChange, typeFilter }: StockLogDialo
                     onSelect={(date) => {
                       if (date) {
                         setSelectedDate(date);
+                        setIsCalendarOpen(false);
                       }
                     }}
                     initialFocus
