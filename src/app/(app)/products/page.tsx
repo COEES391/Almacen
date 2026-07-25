@@ -45,9 +45,10 @@ export default function ProductsPage() {
         setIsDialogOpen(true);
     }, [role]);
 
-    const handleDialogClose = (open: boolean) => {
+    const handleDialogChange = (open: boolean) => {
         setIsDialogOpen(open);
         if (!open) {
+            // Limpiamos el producto inmediatamente al cerrar para permitir la siguiente edición
             setSelectedProduct(null);
         }
     }
@@ -124,7 +125,7 @@ export default function ProductsPage() {
                 </CardContent>
             </Card>
 
-            <Dialog open={isDialogOpen} onOpenChange={handleDialogClose}>
+            <Dialog open={isDialogOpen} onOpenChange={handleDialogChange}>
                 <DialogContent className="sm:max-w-md">
                     <DialogHeader>
                         <DialogTitle>{selectedProduct ? 'Editar Producto' : 'Agregar Nuevo Producto'}</DialogTitle>
@@ -136,7 +137,7 @@ export default function ProductsPage() {
                       <ProductForm 
                           key={selectedProduct?.id || 'new-product-form'}
                           product={selectedProduct} 
-                          onSuccess={() => handleDialogClose(false)} 
+                          onSuccess={() => handleDialogChange(false)} 
                       />
                     )}
                 </DialogContent>

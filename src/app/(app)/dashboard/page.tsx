@@ -45,6 +45,7 @@ export default function DashboardPage() {
     const handleEditDialogChange = (open: boolean) => {
         setIsEditDialogOpen(open);
         if (!open) {
+            // Limpiamos el producto seleccionado al cerrar para permitir ediciones sucesivas
             setSelectedProduct(null);
         }
     }
