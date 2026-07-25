@@ -45,11 +45,11 @@ export default function ProductsPage() {
         setIsDialogOpen(true);
     };
 
-    const handleDialogChange = (open: boolean) => {
-        setIsDialogOpen(open);
-        if (!open) {
-            setSelectedProduct(null);
-        }
+    const handleCloseDialog = () => {
+        setIsDialogOpen(false);
+        // Usar setTimeout para evitar que el componente se desmonte antes de cerrar la animación,
+        // pero asegurar que el estado se limpie para la siguiente acción.
+        setTimeout(() => setSelectedProduct(null), 100);
     }
 
     const filteredProducts = useMemo(() => {
@@ -124,7 +124,7 @@ export default function ProductsPage() {
                 </CardContent>
             </Card>
 
-            <Dialog open={isDialogOpen} onOpenChange={handleDialogChange}>
+            <Dialog open={isDialogOpen} onOpenChange={(open) => { if (!open) handleCloseDialog(); }}>
                 <DialogContent className="sm:max-w-md">
                     <DialogHeader>
                         <DialogTitle>{selectedProduct ? 'Editar Producto' : 'Agregar Nuevo Producto'}</DialogTitle>
@@ -136,7 +136,7 @@ export default function ProductsPage() {
                       <ProductForm 
                           key={selectedProduct?.id || 'new-product-form'}
                           product={selectedProduct} 
-                          onSuccess={() => handleDialogChange(false)} 
+                          onSuccess={handleCloseDialog} 
                       />
                     )}
                 </DialogContent>

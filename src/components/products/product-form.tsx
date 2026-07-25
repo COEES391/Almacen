@@ -69,17 +69,6 @@ export function ProductForm({ product, onSuccess }: ProductFormProps) {
         minStockThreshold: product.minStockThreshold || 0,
         maxStockThreshold: product.maxStockThreshold || 0,
       });
-    } else {
-      form.reset({
-        id: undefined,
-        name: '',
-        sku: '',
-        supplier: '',
-        imageUrl: '',
-        locations: [{ warehouse: '', quantity: 0 }],
-        minStockThreshold: 0,
-        maxStockThreshold: 0,
-      });
     }
   }, [product, form]);
 

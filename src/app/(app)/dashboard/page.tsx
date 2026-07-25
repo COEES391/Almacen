@@ -42,11 +42,9 @@ export default function DashboardPage() {
         setIsEditDialogOpen(true);
     };
 
-    const handleEditDialogChange = (open: boolean) => {
-        setIsEditDialogOpen(open);
-        if (!open) {
-            setSelectedProduct(null);
-        }
+    const handleCloseEditDialog = () => {
+        setIsEditDialogOpen(false);
+        setTimeout(() => setSelectedProduct(null), 100);
     }
 
     if (isLoading) {
@@ -112,7 +110,7 @@ export default function DashboardPage() {
             </div>
 
              {/* Dialog para Editar Producto */}
-             <Dialog open={isEditDialogOpen} onOpenChange={handleEditDialogChange}>
+             <Dialog open={isEditDialogOpen} onOpenChange={(open) => { if (!open) handleCloseEditDialog(); }}>
                 <DialogContent className="sm:max-w-md">
                     <DialogHeader>
                         <DialogTitle>Editar Producto</DialogTitle>
@@ -124,7 +122,7 @@ export default function DashboardPage() {
                       <ProductForm 
                           key={selectedProduct?.id || 'dash-edit-form'}
                           product={selectedProduct} 
-                          onSuccess={() => handleEditDialogChange(false)} 
+                          onSuccess={handleCloseEditDialog} 
                       />
                     )}
                 </DialogContent>
