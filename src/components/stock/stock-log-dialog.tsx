@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -233,7 +234,7 @@ export function StockLogDialog({ open, onOpenChange, typeFilter }: StockLogDialo
                       <TableCell colSpan={6} className="text-center py-24 text-muted-foreground">
                         <div className="flex flex-col items-center gap-2 opacity-40">
                           <CalendarIcon className="h-12 w-12 mb-2 text-primary/40" />
-                          <p className="font-bold text-lg">Sin movimientos registrados</p>
+                          <p className="font-bold text-lg">No existen movimientos</p>
                           <p className="text-sm">Para el día {format(selectedDate, "PPP", { locale: es })}</p>
                         </div>
                       </TableCell>
