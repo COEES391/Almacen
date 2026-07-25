@@ -19,33 +19,33 @@ function Calendar({
   return (
     <DayPicker
       showOutsideDays={showOutsideDays}
-      className={cn("p-3 bg-white", className)}
+      className={cn("p-3 bg-white rounded-md shadow-md border", className)}
       classNames={{
         months: "flex flex-col sm:flex-row space-y-4 sm:space-x-4 sm:space-y-0",
         month: "space-y-4",
-        month_caption: "flex justify-center pt-1 relative items-center h-9",
-        caption_label: "text-sm font-bold text-primary",
+        month_caption: "flex justify-center pt-1 relative items-center h-9 mb-2",
+        caption_label: "text-sm font-bold text-primary px-10",
         nav: "flex items-center",
         button_previous: cn(
-          buttonVariants({ variant: "outline" }),
-          "h-7 w-7 bg-transparent p-0 opacity-50 hover:opacity-100 absolute left-1 z-10"
+          buttonVariants({ variant: "ghost" }),
+          "h-7 w-7 bg-transparent p-0 opacity-80 hover:opacity-100 absolute left-8 z-10 transition-opacity"
         ),
         button_next: cn(
-          buttonVariants({ variant: "outline" }),
-          "h-7 w-7 bg-transparent p-0 opacity-50 hover:opacity-100 absolute right-1 z-10"
+          buttonVariants({ variant: "ghost" }),
+          "h-7 w-7 bg-transparent p-0 opacity-80 hover:opacity-100 absolute right-8 z-10 transition-opacity"
         ),
         month_grid: "w-full border-collapse space-y-1",
-        weekdays: "flex",
+        weekdays: "flex justify-center",
         weekday: "text-muted-foreground rounded-md w-9 font-normal text-[0.8rem] text-center",
-        week: "flex w-full mt-2",
+        week: "flex w-full mt-2 justify-center",
         day: "h-9 w-9 text-center text-sm p-0 relative [&:has([aria-selected].day-range-end)]:rounded-r-md [&:has([aria-selected].day-outside)]:bg-accent/50 [&:has([aria-selected])]:bg-accent first:[&:has([aria-selected])]:rounded-l-md last:[&:has([aria-selected])]:rounded-r-md focus-within:relative focus-within:z-20",
         day_button: cn(
           buttonVariants({ variant: "ghost" }),
-          "h-9 w-9 p-0 font-normal aria-selected:opacity-100 w-full h-full"
+          "h-9 w-9 p-0 font-normal aria-selected:opacity-100 w-full h-full hover:bg-primary/10 transition-colors"
         ),
         range_end: "day-range-end",
         selected:
-          "bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground focus:bg-primary focus:text-primary-foreground",
+          "bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground focus:bg-primary focus:text-primary-foreground font-bold",
         today: "bg-accent text-accent-foreground font-bold border border-primary/20",
         outside:
           "day-outside text-muted-foreground opacity-50 aria-selected:bg-accent/50 aria-selected:text-muted-foreground aria-selected:opacity-30",
@@ -57,8 +57,8 @@ function Calendar({
       }}
       components={{
         Chevron: ({ orientation }) => {
-          if (orientation === "left") return <ChevronLeft className="h-4 w-4" />
-          if (orientation === "right") return <ChevronRight className="h-4 w-4" />
+          if (orientation === "left") return <ChevronLeft className="h-5 w-5 text-primary" />
+          if (orientation === "right") return <ChevronRight className="h-5 w-5 text-primary" />
           return null
         },
       }}
