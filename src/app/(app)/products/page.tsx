@@ -1,5 +1,5 @@
 'use client';
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { ProductsTable } from "@/components/products/products-table";
@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { collection } from 'firebase/firestore';
 import type { Product } from "@/lib/definitions";
-import { PlusCircle, Barcode, Search, X, Loader2 } from "lucide-react";
+import { PlusCircle, Barcode, X, Loader2 } from "lucide-react";
 import { useRole } from "@/lib/role-context";
 import {
   Dialog,
@@ -39,16 +39,15 @@ export default function ProductsPage() {
         setIsDialogOpen(true);
     };
 
-    const handleEditProduct = useCallback((product: Product) => {
+    const handleEditProduct = (product: Product) => {
         if (role === 'Empleado') return;
         setSelectedProduct(product);
         setIsDialogOpen(true);
-    }, [role]);
+    };
 
     const handleDialogChange = (open: boolean) => {
         setIsDialogOpen(open);
         if (!open) {
-            // Limpiamos el producto inmediatamente al cerrar para permitir la siguiente edición
             setSelectedProduct(null);
         }
     }

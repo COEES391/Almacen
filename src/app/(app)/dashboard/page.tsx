@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState } from 'react';
 import { StatsCard } from '@/components/dashboard/stats-card';
 import { StockTable } from '@/components/dashboard/stock-table';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -36,16 +36,15 @@ export default function DashboardPage() {
     const [isLowStockDialogOpen, setIsLowStockDialogOpen] = useState(false);
     const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
 
-    const handleEditProduct = useCallback((product: Product) => {
+    const handleEditProduct = (product: Product) => {
         if (role === 'Empleado') return;
         setSelectedProduct(product);
         setIsEditDialogOpen(true);
-    }, [role]);
+    };
 
     const handleEditDialogChange = (open: boolean) => {
         setIsEditDialogOpen(open);
         if (!open) {
-            // Limpiamos el producto seleccionado al cerrar para permitir ediciones sucesivas
             setSelectedProduct(null);
         }
     }
@@ -60,7 +59,7 @@ export default function DashboardPage() {
 
     const products = productsData || [];
     
-    // Artículos con poco stock (umbral de advertencia general)
+    // Artículos con poco stock
     const lowStockProducts = products.filter(p => {
         const totalStock = p.locations.reduce((sum, l) => sum + l.quantity, 0);
         const threshold = p.minStockThreshold !== undefined ? p.minStockThreshold : 20;
@@ -68,7 +67,7 @@ export default function DashboardPage() {
         return totalStock <= threshold && totalStock > criticalThreshold;
     });
 
-    // Alertas Activas (umbral crítico configurado)
+    // Alertas Activas
     const activeAlerts = products.filter(p => {
         const totalStock = p.locations.reduce((sum, l) => sum + l.quantity, 0);
         const threshold = p.minStockThreshold !== undefined ? p.minStockThreshold : 10;
@@ -131,7 +130,7 @@ export default function DashboardPage() {
                 </DialogContent>
             </Dialog>
 
-            {/* Dialog para ver Artículos con Poco Stock (Advertencia) */}
+            {/* Dialog para ver Artículos con Poco Stock */}
             <Dialog open={isLowStockDialogOpen} onOpenChange={setIsLowStockDialogOpen}>
                 <DialogContent className="sm:max-w-lg">
                     <DialogHeader>
@@ -169,7 +168,7 @@ export default function DashboardPage() {
                 </DialogContent>
             </Dialog>
 
-            {/* Dialog para ver Alertas Activas (Crítico) */}
+            {/* Dialog para ver Alertas Activas */}
             <Dialog open={isAlertsDialogOpen} onOpenChange={setIsAlertsDialogOpen}>
                 <DialogContent className="sm:max-w-lg">
                     <DialogHeader>
