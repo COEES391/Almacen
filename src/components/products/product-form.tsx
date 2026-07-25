@@ -1,4 +1,3 @@
-
 'use client';
 import { useEffect } from 'react';
 import { useForm, useFieldArray } from 'react-hook-form';
@@ -7,7 +6,7 @@ import { z } from 'zod';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/form';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import type { Product } from '@/lib/definitions';
 import { Save, PlusCircle, Trash2 } from 'lucide-react';
 import { useFirestore, setDocumentNonBlocking } from '@/firebase';
@@ -104,8 +103,6 @@ export function ProductForm({ product, onSuccess }: ProductFormProps) {
       description: `El producto "${data.name}" se ha guardado correctamente.`,
     });
     
-    // Limpiamos el formulario antes de cerrar para asegurar un estado limpio en la próxima edición
-    form.reset();
     onSuccess();
   }
 

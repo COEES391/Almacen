@@ -1,4 +1,3 @@
-
 'use client';
 import { useState, useMemo, useCallback } from 'react';
 import { Button } from "@/components/ui/button";
@@ -49,9 +48,7 @@ export default function ProductsPage() {
     const handleDialogClose = (open: boolean) => {
         setIsDialogOpen(open);
         if (!open) {
-            // Usamos un pequeño delay para que la animación de cierre termine
-            // antes de limpiar el producto, evitando saltos visuales.
-            setTimeout(() => setSelectedProduct(null), 150);
+            setSelectedProduct(null);
         }
     }
 
@@ -61,7 +58,7 @@ export default function ProductsPage() {
         const term = searchTerm.toLowerCase();
         return products.filter(p => 
             p.name.toLowerCase().includes(term) || 
-            p.sku.toLowerCase().includes(term) ||
+            p.sku.toLowerCase().includes(term) || 
             p.supplier.toLowerCase().includes(term)
         );
     }, [searchTerm, productsList]);
@@ -139,7 +136,7 @@ export default function ProductsPage() {
                       <ProductForm 
                           key={selectedProduct?.id || 'new-product-form'}
                           product={selectedProduct} 
-                          onSuccess={() => setIsDialogOpen(false)} 
+                          onSuccess={() => handleDialogClose(false)} 
                       />
                     )}
                 </DialogContent>

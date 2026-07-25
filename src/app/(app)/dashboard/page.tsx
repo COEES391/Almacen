@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useCallback } from 'react';
@@ -46,7 +45,7 @@ export default function DashboardPage() {
     const handleEditDialogChange = (open: boolean) => {
         setIsEditDialogOpen(open);
         if (!open) {
-            setTimeout(() => setSelectedProduct(null), 150);
+            setSelectedProduct(null);
         }
     }
 
@@ -125,7 +124,7 @@ export default function DashboardPage() {
                       <ProductForm 
                           key={selectedProduct?.id || 'dash-edit-form'}
                           product={selectedProduct} 
-                          onSuccess={() => setIsEditDialogOpen(false)} 
+                          onSuccess={() => handleEditDialogChange(false)} 
                       />
                     )}
                 </DialogContent>
