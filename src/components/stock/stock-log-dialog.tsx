@@ -22,7 +22,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Button } from '@/components/ui/button';
-import { History, Loader2, ArrowDownLeft, ArrowUpRight, Calendar as CalendarIcon, Table as TableIcon, ChevronLeft, ChevronRight } from 'lucide-react';
+import { History, Loader2, ArrowDownLeft, ArrowUpRight, Calendar as CalendarIcon, Table as TableIcon } from 'lucide-react';
 import type { StockLog } from '@/lib/definitions';
 import { useToast } from '@/hooks/use-toast';
 import * as XLSX from 'xlsx';
@@ -104,23 +104,23 @@ export function StockLogDialog({ open, onOpenChange, typeFilter }: StockLogDialo
     });
   };
 
-  const isToday = format(selectedDate, 'yyyy-MM-dd') === format(new Date(), 'yyyy-MM-dd');
+  const isToday = mounted && format(selectedDate, 'yyyy-MM-dd') === format(new Date(), 'yyyy-MM-dd');
 
   if (!mounted) return null;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-5xl max-h-[90vh] flex flex-col p-0">
-        <DialogHeader className="p-6 pb-0 border-b bg-muted/10">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4">
+      <DialogContent className="sm:max-w-5xl max-h-[90vh] flex flex-col p-0 overflow-hidden">
+        <DialogHeader className="p-6 pb-4 border-b bg-muted/10">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="space-y-1">
-              <DialogTitle className="flex items-center gap-2 text-xl">
-                <History className="h-6 w-6 text-primary" />
+              <DialogTitle className="flex items-center gap-2 text-xl font-headline text-primary">
+                <History className="h-6 w-6" />
                 Bitácora de Movimientos
               </DialogTitle>
               <div className="text-sm text-muted-foreground flex items-center gap-2">
                 <CalendarIcon className="h-3 w-3" />
-                Consulta de registros por fecha
+                Consulta de registros históricos
                 {isToday && (
                   <Badge variant="outline" className="ml-2 text-[10px] bg-green-500/10 text-green-600 border-green-200 animate-pulse font-bold">
                     EN VIVO
@@ -135,7 +135,7 @@ export function StockLogDialog({ open, onOpenChange, typeFilter }: StockLogDialo
                   <Button
                     variant={"outline"}
                     className={cn(
-                      "w-[240px] justify-start text-left font-normal border-primary/20",
+                      "w-[260px] justify-start text-left font-normal border-primary/20 hover:border-primary/50 transition-colors shadow-sm",
                       !selectedDate && "text-muted-foreground"
                     )}
                   >
@@ -143,7 +143,7 @@ export function StockLogDialog({ open, onOpenChange, typeFilter }: StockLogDialo
                     {selectedDate ? format(selectedDate, "PPP", { locale: es }) : <span>Seleccionar fecha</span>}
                   </Button>
                 </PopoverTrigger>
-                <PopoverContent className="w-auto p-0" align="end">
+                <PopoverContent className="w-auto p-0 shadow-2xl border-primary/10" align="end" sideOffset={8}>
                   <Calendar
                     mode="single"
                     selected={selectedDate}
@@ -159,7 +159,7 @@ export function StockLogDialog({ open, onOpenChange, typeFilter }: StockLogDialo
                 size="sm" 
                 onClick={exportToExcel} 
                 disabled={filteredLogs.length === 0 || isLoading}
-                className="gap-2 border-green-600/30 text-green-700 hover:bg-green-50"
+                className="gap-2 border-green-600/30 text-green-700 hover:bg-green-50 font-bold"
               >
                 <TableIcon className="h-4 w-4" />
                 Excel
@@ -168,49 +168,49 @@ export function StockLogDialog({ open, onOpenChange, typeFilter }: StockLogDialo
           </div>
         </DialogHeader>
 
-        <div className="flex-1 overflow-hidden px-6 py-4">
+        <div className="flex-1 overflow-hidden px-6 py-4 bg-muted/5">
           {isLoading ? (
             <div className="flex flex-col items-center justify-center py-20 gap-3">
               <Loader2 className="h-10 w-10 animate-spin text-primary opacity-50" />
               <p className="text-sm text-muted-foreground font-medium">Sincronizando con la nube...</p>
             </div>
           ) : (
-            <ScrollArea className="h-full border rounded-lg bg-card shadow-inner">
+            <ScrollArea className="h-full border rounded-lg bg-card shadow-sm border-primary/10">
               <Table>
                 <TableHeader className="bg-muted/80 sticky top-0 z-10">
-                  <TableRow>
-                    <TableHead className="w-[100px]">Hora</TableHead>
-                    <TableHead className="w-[120px]">Tipo</TableHead>
-                    <TableHead>Producto</TableHead>
-                    <TableHead className="text-right">Cant.</TableHead>
-                    <TableHead>Almacén</TableHead>
-                    <TableHead>Referencia / Actor</TableHead>
+                  <TableRow className="hover:bg-transparent">
+                    <TableHead className="w-[100px] font-bold text-primary/70">Hora</TableHead>
+                    <TableHead className="w-[120px] font-bold text-primary/70">Tipo</TableHead>
+                    <TableHead className="font-bold text-primary/70">Producto</TableHead>
+                    <TableHead className="text-right font-bold text-primary/70">Cant.</TableHead>
+                    <TableHead className="font-bold text-primary/70">Almacén</TableHead>
+                    <TableHead className="font-bold text-primary/70">Referencia / Actor</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {filteredLogs.map((log) => (
                     <TableRow key={log.id} className="hover:bg-muted/30 transition-colors animate-in fade-in slide-in-from-left-2 duration-300">
-                      <TableCell className="text-xs font-bold text-primary">
+                      <TableCell className="text-xs font-black text-primary">
                         {format(new Date(log.date), 'HH:mm')}
                       </TableCell>
                       <TableCell>
                         {log.type === 'in' ? (
-                          <Badge variant="outline" className="text-green-700 bg-green-50 border-green-200 gap-1 font-bold text-[10px]">
+                          <Badge variant="outline" className="text-green-700 bg-green-50 border-green-200 gap-1 font-bold text-[10px] py-0.5">
                             <ArrowDownLeft className="h-3 w-3" /> ENTRADA
                           </Badge>
                         ) : (
-                          <Badge variant="outline" className="text-amber-700 bg-amber-50 border-amber-200 gap-1 font-bold text-[10px]">
+                          <Badge variant="outline" className="text-amber-700 bg-amber-50 border-amber-200 gap-1 font-bold text-[10px] py-0.5">
                             <ArrowUpRight className="h-3 w-3" /> SALIDA
                           </Badge>
                         )}
                       </TableCell>
                       <TableCell>
-                        <div className="flex flex-col">
-                          <span className="font-bold text-sm text-foreground truncate max-w-[250px]">{log.productName}</span>
+                        <div className="flex flex-col max-w-[280px]">
+                          <span className="font-bold text-sm text-foreground truncate">{log.productName}</span>
                           {(log.orderNumber || log.sku) && (
-                             <span className="text-[10px] flex items-center gap-1 text-primary font-bold">
-                               {log.orderNumber && <span className="bg-primary/10 px-1 rounded">ORDEN: {log.orderNumber}</span>}
-                               {log.sku && <span className="text-muted-foreground">SKU: {log.sku}</span>}
+                             <span className="text-[10px] flex items-center gap-1 mt-0.5">
+                               {log.orderNumber && <Badge variant="secondary" className="px-1 py-0 h-auto text-[9px] bg-primary/10 text-primary border-none">ORDEN: {log.orderNumber}</Badge>}
+                               {log.sku && <span className="text-muted-foreground ml-1">SKU: {log.sku}</span>}
                              </span>
                           )}
                         </div>
@@ -231,10 +231,10 @@ export function StockLogDialog({ open, onOpenChange, typeFilter }: StockLogDialo
                   {filteredLogs.length === 0 && (
                     <TableRow>
                       <TableCell colSpan={6} className="text-center py-24 text-muted-foreground">
-                        <div className="flex flex-col items-center gap-2 opacity-50">
-                          <CalendarIcon className="h-10 w-10 mb-2" />
-                          <p className="font-bold">No se encontraron movimientos</p>
-                          <p className="text-xs">Para el día {format(selectedDate, "PPP", { locale: es })}</p>
+                        <div className="flex flex-col items-center gap-2 opacity-40">
+                          <CalendarIcon className="h-12 w-12 mb-2 text-primary/40" />
+                          <p className="font-bold text-lg">Sin movimientos registrados</p>
+                          <p className="text-sm">Para el día {format(selectedDate, "PPP", { locale: es })}</p>
                         </div>
                       </TableCell>
                     </TableRow>
@@ -244,8 +244,8 @@ export function StockLogDialog({ open, onOpenChange, typeFilter }: StockLogDialo
             </ScrollArea>
           )}
         </div>
-        <DialogFooter className="p-4 bg-muted/20 border-t">
-          <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-tight w-full text-center">
+        <DialogFooter className="p-3 bg-muted/20 border-t">
+          <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-tight w-full text-center opacity-70">
             StokTrack Pro - Lubricantes Automotrices de Toluca | Sincronización Real-Time Activa
           </p>
         </DialogFooter>
