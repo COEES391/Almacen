@@ -49,8 +49,7 @@ export default function ProductsPage() {
     const handleDialogClose = (open: boolean) => {
         setIsDialogOpen(open);
         if (!open) {
-            // Un pequeño retraso para permitir que la animación de cierre termine
-            setTimeout(() => setSelectedProduct(null), 200);
+            setSelectedProduct(null);
         }
     }
 
@@ -134,14 +133,13 @@ export default function ProductsPage() {
                            Los cambios realizados aquí se sincronizarán inmediatamente con la base de datos central.
                         </DialogDescription>
                     </DialogHeader>
-                    <ProductForm 
-                        key={selectedProduct?.id || 'new-product-form'}
-                        product={selectedProduct} 
-                        onSuccess={() => {
-                            setIsDialogOpen(false);
-                            setTimeout(() => setSelectedProduct(null), 200);
-                        }} 
-                    />
+                    {isDialogOpen && (
+                      <ProductForm 
+                          key={selectedProduct?.id || 'new-product-form'}
+                          product={selectedProduct} 
+                          onSuccess={() => setIsDialogOpen(false)} 
+                      />
+                    )}
                 </DialogContent>
             </Dialog>
         </div>

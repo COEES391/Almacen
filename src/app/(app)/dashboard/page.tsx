@@ -46,7 +46,7 @@ export default function DashboardPage() {
     const handleEditDialogChange = (open: boolean) => {
         setIsEditDialogOpen(open);
         if (!open) {
-            setTimeout(() => setSelectedProduct(null), 200);
+            setSelectedProduct(null);
         }
     }
 
@@ -121,14 +121,13 @@ export default function DashboardPage() {
                            Modifique los detalles de su producto. Los cambios se guardarán en la nube.
                         </DialogDescription>
                     </DialogHeader>
-                    <ProductForm 
-                        key={selectedProduct?.id || 'dash-edit-form'}
-                        product={selectedProduct} 
-                        onSuccess={() => {
-                            setIsEditDialogOpen(false);
-                            setTimeout(() => setSelectedProduct(null), 200);
-                        }} 
-                    />
+                    {isEditDialogOpen && (
+                      <ProductForm 
+                          key={selectedProduct?.id || 'dash-edit-form'}
+                          product={selectedProduct} 
+                          onSuccess={() => setIsEditDialogOpen(false)} 
+                      />
+                    )}
                 </DialogContent>
             </Dialog>
 

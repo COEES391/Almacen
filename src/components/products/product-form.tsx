@@ -59,16 +59,29 @@ export function ProductForm({ product, onSuccess }: ProductFormProps) {
   });
 
   useEffect(() => {
-    form.reset({
-      id: product?.id || undefined,
-      name: product?.name || '',
-      sku: product?.sku || '',
-      supplier: product?.supplier || '',
-      imageUrl: product?.imageUrl || '',
-      locations: product?.locations?.length ? product.locations : [{ warehouse: '', quantity: 0 }],
-      minStockThreshold: product?.minStockThreshold || 0,
-      maxStockThreshold: product?.maxStockThreshold || 0,
-    });
+    if (product) {
+      form.reset({
+        id: product.id,
+        name: product.name,
+        sku: product.sku,
+        supplier: product.supplier,
+        imageUrl: product.imageUrl || '',
+        locations: product.locations?.length ? product.locations : [{ warehouse: '', quantity: 0 }],
+        minStockThreshold: product.minStockThreshold || 0,
+        maxStockThreshold: product.maxStockThreshold || 0,
+      });
+    } else {
+      form.reset({
+        id: undefined,
+        name: '',
+        sku: '',
+        supplier: '',
+        imageUrl: '',
+        locations: [{ warehouse: '', quantity: 0 }],
+        minStockThreshold: 0,
+        maxStockThreshold: 0,
+      });
+    }
   }, [product, form]);
 
   async function handleSubmit(data: z.infer<typeof productSchema>) {
@@ -88,11 +101,9 @@ export function ProductForm({ product, onSuccess }: ProductFormProps) {
 
     toast({
       title: 'Producto guardado',
-      description: `El producto "${data.name}" se ha guardado correctamente en la nube.`,
+      description: `El producto "${data.name}" se ha guardado correctamente.`,
     });
     
-    // Reiniciamos el formulario internamente para que esté listo para el próximo uso
-    form.reset();
     onSuccess();
   }
 
