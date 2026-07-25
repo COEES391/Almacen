@@ -43,6 +43,13 @@ export default function DashboardPage() {
         setIsEditDialogOpen(true);
     };
 
+    const handleEditDialogChange = (open: boolean) => {
+        setIsEditDialogOpen(open);
+        if (!open) {
+            setTimeout(() => setSelectedProduct(null), 200);
+        }
+    }
+
     if (isLoading) {
         return (
             <div className="flex items-center justify-center h-[60vh]">
@@ -57,7 +64,6 @@ export default function DashboardPage() {
     const lowStockProducts = products.filter(p => {
         const totalStock = p.locations.reduce((sum, l) => sum + l.quantity, 0);
         const threshold = p.minStockThreshold !== undefined ? p.minStockThreshold : 20;
-        // Solo mostramos como "poco stock" si no está ya en nivel crítico (opcional, pero ayuda a distinguir)
         const criticalThreshold = p.minStockThreshold !== undefined ? p.minStockThreshold : 10;
         return totalStock <= threshold && totalStock > criticalThreshold;
     });
@@ -107,7 +113,7 @@ export default function DashboardPage() {
             </div>
 
              {/* Dialog para Editar Producto */}
-             <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+             <Dialog open={isEditDialogOpen} onOpenChange={handleEditDialogChange}>
                 <DialogContent className="sm:max-w-md">
                     <DialogHeader>
                         <DialogTitle>Editar Producto</DialogTitle>
@@ -116,8 +122,12 @@ export default function DashboardPage() {
                         </DialogDescription>
                     </DialogHeader>
                     <ProductForm 
+                        key={selectedProduct?.id || 'dash-edit-form'}
                         product={selectedProduct} 
-                        onSuccess={() => setIsEditDialogOpen(false)} 
+                        onSuccess={() => {
+                            setIsEditDialogOpen(false);
+                            setTimeout(() => setSelectedProduct(null), 200);
+                        }} 
                     />
                 </DialogContent>
             </Dialog>

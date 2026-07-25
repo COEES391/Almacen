@@ -47,10 +47,11 @@ export default function ProductsPage() {
     };
 
     const handleDialogClose = (open: boolean) => {
-        if (!open) {
-            setSelectedProduct(null);
-        }
         setIsDialogOpen(open);
+        if (!open) {
+            // Un pequeño retraso para permitir que la animación de cierre termine
+            setTimeout(() => setSelectedProduct(null), 200);
+        }
     }
 
     const filteredProducts = useMemo(() => {
@@ -134,8 +135,12 @@ export default function ProductsPage() {
                         </DialogDescription>
                     </DialogHeader>
                     <ProductForm 
+                        key={selectedProduct?.id || 'new-product-form'}
                         product={selectedProduct} 
-                        onSuccess={() => setIsDialogOpen(false)} 
+                        onSuccess={() => {
+                            setIsDialogOpen(false);
+                            setTimeout(() => setSelectedProduct(null), 200);
+                        }} 
                     />
                 </DialogContent>
             </Dialog>

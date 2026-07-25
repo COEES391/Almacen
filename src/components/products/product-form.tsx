@@ -90,6 +90,9 @@ export function ProductForm({ product, onSuccess }: ProductFormProps) {
       title: 'Producto guardado',
       description: `El producto "${data.name}" se ha guardado correctamente en la nube.`,
     });
+    
+    // Reiniciamos el formulario internamente para que esté listo para el próximo uso
+    form.reset();
     onSuccess();
   }
 
