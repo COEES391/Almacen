@@ -22,10 +22,19 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Button } from '@/components/ui/button';
-import { History, Loader2, ArrowDownLeft, ArrowUpRight, Calendar, Table as TableIcon } from 'lucide-react';
+import { History, Loader2, ArrowDownLeft, ArrowUpRight, Calendar as CalendarIcon, Table as TableIcon, ChevronLeft, ChevronRight } from 'lucide-react';
 import type { StockLog } from '@/lib/definitions';
 import { useToast } from '@/hooks/use-toast';
 import * as XLSX from 'xlsx';
+import { format, startOfDay, endOfDay } from 'date-fns';
+import { es } from 'date-fns/locale';
+import { Calendar } from "@/components/ui/calendar";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { cn } from "@/lib/utils";
 
 interface StockLogDialogProps {
   open: boolean;
@@ -36,25 +45,30 @@ interface StockLogDialogProps {
 export function StockLogDialog({ open, onOpenChange, typeFilter }: StockLogDialogProps) {
   const db = useFirestore();
   const { toast } = useToast();
-  const [todayIso, setTodayIso] = useState<string | null>(null);
-  const [displayDate, setDisplayDate] = useState<string>('');
+  const [selectedDate, setSelectedDate] = useState<Date>(new Date());
+  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    // Obtenemos el inicio del día de hoy solo en el cliente para evitar errores de hidratación
-    const now = new Date();
-    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    setTodayIso(today.toISOString());
-    setDisplayDate(now.toLocaleDateString());
-  }, [open]);
+    setMounted(true);
+  }, []);
+
+  const dateRange = useMemoFirebase(() => {
+    if (!selectedDate) return null;
+    return {
+      start: startOfDay(selectedDate).toISOString(),
+      end: endOfDay(selectedDate).toISOString()
+    };
+  }, [selectedDate]);
 
   const logsQuery = useMemoFirebase(() => {
-    if (!db || !todayIso) return null;
+    if (!db || !dateRange) return null;
     return query(
       collection(db, 'stock_logs'),
-      where('date', '>=', todayIso),
+      where('date', '>=', dateRange.start),
+      where('date', '<=', dateRange.end),
       orderBy('date', 'desc')
     );
-  }, [db, todayIso]);
+  }, [db, dateRange]);
 
   const { data: logs, isLoading } = useCollection<StockLog>(logsQuery);
 
@@ -64,8 +78,8 @@ export function StockLogDialog({ open, onOpenChange, typeFilter }: StockLogDialo
     if (filteredLogs.length === 0) return;
 
     const dataToExport = filteredLogs.map(log => ({
-      Fecha: new Date(log.date).toLocaleDateString(),
-      Hora: new Date(log.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      Fecha: format(new Date(log.date), 'dd/MM/yyyy'),
+      Hora: format(new Date(log.date), 'HH:mm'),
       Tipo: log.type === 'in' ? 'Entrada' : 'Salida',
       Producto: log.productName,
       SKU: log.sku || 'N/A',
@@ -81,50 +95,81 @@ export function StockLogDialog({ open, onOpenChange, typeFilter }: StockLogDialo
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, "Bitácora");
     
-    const fileName = `Bitacora_LUBATOL_${typeFilter === 'in' ? 'Entradas' : typeFilter === 'out' ? 'Salidas' : 'General'}_${displayDate}.xlsx`;
+    const fileName = `Bitacora_LUBATOL_${typeFilter === 'in' ? 'Entradas' : typeFilter === 'out' ? 'Salidas' : 'General'}_${format(selectedDate, 'yyyy-MM-dd')}.xlsx`;
     XLSX.writeFile(workbook, fileName);
     
     toast({
       title: "Excel generado",
-      description: "La bitácora actualizada se ha descargado correctamente.",
+      description: `La bitácora del día ${format(selectedDate, 'dd/MM/yyyy')} se ha descargado correctamente.`,
     });
   };
+
+  const isToday = format(selectedDate, 'yyyy-MM-dd') === format(new Date(), 'yyyy-MM-dd');
+
+  if (!mounted) return null;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-5xl max-h-[90vh] flex flex-col p-0">
-        <DialogHeader className="p-6 pb-0">
-          <div className="flex items-center justify-between gap-4">
+        <DialogHeader className="p-6 pb-0 border-b bg-muted/10">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4">
             <div className="space-y-1">
               <DialogTitle className="flex items-center gap-2 text-xl">
                 <History className="h-6 w-6 text-primary" />
-                Bitácora de Movimientos Real-Time
+                Bitácora de Movimientos
               </DialogTitle>
               <div className="text-sm text-muted-foreground flex items-center gap-2">
-                <Calendar className="h-3 w-3" />
-                Registros de hoy: {displayDate}
-                {!isLoading && todayIso && (
-                  <Badge variant="secondary" className="ml-2 text-[10px] bg-green-500/10 text-green-600 border-green-200 animate-pulse">
+                <CalendarIcon className="h-3 w-3" />
+                Consulta de registros por fecha
+                {isToday && (
+                  <Badge variant="outline" className="ml-2 text-[10px] bg-green-500/10 text-green-600 border-green-200 animate-pulse font-bold">
                     EN VIVO
                   </Badge>
                 )}
               </div>
             </div>
-            <Button 
-              variant="outline" 
-              size="sm" 
-              onClick={exportToExcel} 
-              disabled={filteredLogs.length === 0 || isLoading}
-              className="gap-2 border-green-600/30 text-green-700 hover:bg-green-50"
-            >
-              <TableIcon className="h-4 w-4" />
-              Descargar Excel
-            </Button>
+            
+            <div className="flex items-center gap-2">
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button
+                    variant={"outline"}
+                    className={cn(
+                      "w-[240px] justify-start text-left font-normal border-primary/20",
+                      !selectedDate && "text-muted-foreground"
+                    )}
+                  >
+                    <CalendarIcon className="mr-2 h-4 w-4 text-primary" />
+                    {selectedDate ? format(selectedDate, "PPP", { locale: es }) : <span>Seleccionar fecha</span>}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0" align="end">
+                  <Calendar
+                    mode="single"
+                    selected={selectedDate}
+                    onSelect={(date) => date && setSelectedDate(date)}
+                    initialFocus
+                    locale={es}
+                  />
+                </PopoverContent>
+              </Popover>
+
+              <Button 
+                variant="outline" 
+                size="sm" 
+                onClick={exportToExcel} 
+                disabled={filteredLogs.length === 0 || isLoading}
+                className="gap-2 border-green-600/30 text-green-700 hover:bg-green-50"
+              >
+                <TableIcon className="h-4 w-4" />
+                Excel
+              </Button>
+            </div>
           </div>
         </DialogHeader>
 
         <div className="flex-1 overflow-hidden px-6 py-4">
-          {isLoading || !todayIso ? (
+          {isLoading ? (
             <div className="flex flex-col items-center justify-center py-20 gap-3">
               <Loader2 className="h-10 w-10 animate-spin text-primary opacity-50" />
               <p className="text-sm text-muted-foreground font-medium">Sincronizando con la nube...</p>
@@ -134,7 +179,6 @@ export function StockLogDialog({ open, onOpenChange, typeFilter }: StockLogDialo
               <Table>
                 <TableHeader className="bg-muted/80 sticky top-0 z-10">
                   <TableRow>
-                    <TableHead className="w-[110px]">Fecha</TableHead>
                     <TableHead className="w-[100px]">Hora</TableHead>
                     <TableHead className="w-[120px]">Tipo</TableHead>
                     <TableHead>Producto</TableHead>
@@ -146,20 +190,17 @@ export function StockLogDialog({ open, onOpenChange, typeFilter }: StockLogDialo
                 <TableBody>
                   {filteredLogs.map((log) => (
                     <TableRow key={log.id} className="hover:bg-muted/30 transition-colors animate-in fade-in slide-in-from-left-2 duration-300">
-                      <TableCell className="text-xs font-semibold text-muted-foreground">
-                        {new Date(log.date).toLocaleDateString()}
-                      </TableCell>
-                      <TableCell className="text-xs font-medium text-foreground">
-                        {new Date(log.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                      <TableCell className="text-xs font-bold text-primary">
+                        {format(new Date(log.date), 'HH:mm')}
                       </TableCell>
                       <TableCell>
                         {log.type === 'in' ? (
-                          <Badge variant="outline" className="text-green-700 bg-green-50 border-green-200 gap-1 font-bold">
-                            <ArrowDownLeft className="h-3 w-3" /> Entrada
+                          <Badge variant="outline" className="text-green-700 bg-green-50 border-green-200 gap-1 font-bold text-[10px]">
+                            <ArrowDownLeft className="h-3 w-3" /> ENTRADA
                           </Badge>
                         ) : (
-                          <Badge variant="outline" className="text-amber-700 bg-amber-50 border-amber-200 gap-1 font-bold">
-                            <ArrowUpRight className="h-3 w-3" /> Salida
+                          <Badge variant="outline" className="text-amber-700 bg-amber-50 border-amber-200 gap-1 font-bold text-[10px]">
+                            <ArrowUpRight className="h-3 w-3" /> SALIDA
                           </Badge>
                         )}
                       </TableCell>
@@ -189,11 +230,11 @@ export function StockLogDialog({ open, onOpenChange, typeFilter }: StockLogDialo
                   ))}
                   {filteredLogs.length === 0 && (
                     <TableRow>
-                      <TableCell colSpan={7} className="text-center py-24 text-muted-foreground">
+                      <TableCell colSpan={6} className="text-center py-24 text-muted-foreground">
                         <div className="flex flex-col items-center gap-2 opacity-50">
-                          <Calendar className="h-10 w-10 mb-2" />
-                          <p className="font-bold">Esperando movimientos hoy...</p>
-                          <p className="text-xs">Cualquier registro nuevo aparecerá aquí al instante.</p>
+                          <CalendarIcon className="h-10 w-10 mb-2" />
+                          <p className="font-bold">No se encontraron movimientos</p>
+                          <p className="text-xs">Para el día {format(selectedDate, "PPP", { locale: es })}</p>
                         </div>
                       </TableCell>
                     </TableRow>
