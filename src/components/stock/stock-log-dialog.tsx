@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { collection, query, where, orderBy } from 'firebase/firestore';
 import {
@@ -54,7 +54,7 @@ export function StockLogDialog({ open, onOpenChange, typeFilter }: StockLogDialo
     setMounted(true);
   }, []);
 
-  const dateRange = useMemoFirebase(() => {
+  const dateRange = useMemo(() => {
     if (!selectedDate) return null;
     return {
       start: startOfDay(selectedDate).toISOString(),
