@@ -25,14 +25,14 @@ function Calendar({
         month: "space-y-4",
         month_caption: "flex justify-center pt-1 relative items-center h-9 mb-2",
         caption_label: "text-sm font-bold text-primary px-10",
-        nav: "flex items-center",
+        nav: "flex items-center gap-1",
         button_previous: cn(
           buttonVariants({ variant: "ghost" }),
-          "h-7 w-7 bg-transparent p-0 opacity-80 hover:opacity-100 absolute left-8 z-10 transition-opacity"
+          "h-7 w-7 bg-transparent p-0 opacity-100 hover:opacity-80 absolute left-14 z-20 transition-opacity text-primary"
         ),
         button_next: cn(
           buttonVariants({ variant: "ghost" }),
-          "h-7 w-7 bg-transparent p-0 opacity-80 hover:opacity-100 absolute right-8 z-10 transition-opacity"
+          "h-7 w-7 bg-transparent p-0 opacity-100 hover:opacity-80 absolute right-14 z-20 transition-opacity text-primary"
         ),
         month_grid: "w-full border-collapse space-y-1",
         weekdays: "flex justify-center",
@@ -57,8 +57,8 @@ function Calendar({
       }}
       components={{
         Chevron: ({ orientation }) => {
-          if (orientation === "left") return <ChevronLeft className="h-5 w-5 text-primary" />
-          if (orientation === "right") return <ChevronRight className="h-5 w-5 text-primary" />
+          if (orientation === "left") return <ChevronLeft className="h-5 w-5 stroke-[3px]" />
+          if (orientation === "right") return <ChevronRight className="h-5 w-5 stroke-[3px]" />
           return null
         },
       }}
