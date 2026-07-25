@@ -28,11 +28,11 @@ function Calendar({
         nav: "flex items-center",
         button_previous: cn(
           buttonVariants({ variant: "outline" }),
-          "h-7 w-7 bg-transparent p-0 opacity-100 hover:opacity-70 text-primary absolute left-2 top-0 z-30 cursor-pointer"
+          "h-7 w-7 bg-transparent p-0 opacity-100 hover:opacity-70 text-primary absolute left-2 top-0 z-50 cursor-pointer flex items-center justify-center"
         ),
         button_next: cn(
           buttonVariants({ variant: "outline" }),
-          "h-7 w-7 bg-transparent p-0 opacity-100 hover:opacity-70 text-primary absolute right-2 top-0 z-30 cursor-pointer"
+          "h-7 w-7 bg-transparent p-0 opacity-100 hover:opacity-70 text-primary absolute right-2 top-0 z-50 cursor-pointer flex items-center justify-center"
         ),
         month_grid: "w-full border-collapse space-y-1",
         weekdays: "flex justify-between",
@@ -41,7 +41,7 @@ function Calendar({
         day: "h-9 w-9 text-center text-sm p-0 relative [&:has([aria-selected])]:bg-accent/20 first:[&:has([aria-selected])]:rounded-l-md last:[&:has([aria-selected])]:rounded-r-md focus-within:relative focus-within:z-20",
         day_button: cn(
           buttonVariants({ variant: "ghost" }),
-          "h-9 w-9 p-0 font-medium aria-selected:opacity-100 hover:bg-primary/10 rounded-full w-full h-full cursor-pointer"
+          "h-9 w-9 p-0 font-medium aria-selected:opacity-100 hover:bg-primary/10 rounded-full w-full h-full cursor-pointer flex items-center justify-center"
         ),
         selected: "bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground focus:bg-primary focus:text-primary-foreground font-black rounded-full",
         today: "bg-accent/20 text-accent-foreground font-bold border border-accent/30 rounded-full",
