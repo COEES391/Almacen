@@ -12,7 +12,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from '@/components/ui/form';
 import type { Product } from '@/lib/definitions';
-import { Barcode, PackageSearch, Loader2 } from 'lucide-react';
+import { Barcode, PackageSearch, Loader2, Ruler } from 'lucide-react';
 import { useFirestore, updateDocumentNonBlocking, addDocumentNonBlocking } from '@/firebase';
 import { doc, collection } from 'firebase/firestore';
 
@@ -20,6 +20,7 @@ const stockLogSchema = z.object({
   skuSearch: z.string().optional(),
   productId: z.string({ required_error: 'Se requiere seleccionar un producto.' }),
   quantity: z.coerce.number().min(1, 'La cantidad debe ser al menos 1.'),
+  unit: z.enum(['Pieza', 'Caja', 'Garrafa', 'Cubeta', 'Tambo'], { required_error: 'La unidad es obligatoria.' }),
   actor: z.string().min(1, 'Se requiere el nombre del proveedor.'),
   observations: z.string().optional(),
   warehouse: z.string().min(1, 'Seleccione un almacén.'),
@@ -41,6 +42,7 @@ export function StockInForm({ products }: StockInFormProps) {
       skuSearch: '',
       productId: '',
       quantity: 1,
+      unit: 'Pieza',
       actor: '',
       observations: '',
       warehouse: '',
@@ -55,6 +57,7 @@ export function StockInForm({ products }: StockInFormProps) {
         form.setValue('productId', matchedProduct.id);
         if (matchedProduct.locations.length > 0) {
             form.setValue('warehouse', matchedProduct.locations[0].warehouse);
+            form.setValue('unit', matchedProduct.locations[0].unit);
         }
         toast({
           title: "Producto detectado",
@@ -75,16 +78,18 @@ export function StockInForm({ products }: StockInFormProps) {
         const productRef = doc(db, 'inventory_items', selectedProduct.id);
         
         // Actualizamos el stock en la ubicación específica
+        let warehouseFound = false;
         const updatedLocations = selectedProduct.locations.map(loc => {
             if (loc.warehouse === values.warehouse) {
-                return { ...loc, quantity: loc.quantity + values.quantity };
+                warehouseFound = true;
+                return { ...loc, quantity: loc.quantity + values.quantity, unit: values.unit };
             }
             return loc;
         });
 
         // Si el almacén no existía, lo agregamos
-        if (!updatedLocations.find(l => l.warehouse === values.warehouse)) {
-            updatedLocations.push({ warehouse: values.warehouse, quantity: values.quantity });
+        if (!warehouseFound) {
+            updatedLocations.push({ warehouse: values.warehouse, quantity: values.quantity, unit: values.unit });
         }
 
         // Actualización no bloqueante en Firestore
@@ -93,7 +98,7 @@ export function StockInForm({ products }: StockInFormProps) {
             updatedAt: new Date().toISOString()
         });
 
-        // Registrar el log del movimiento para que aparezca en la bitácora reactiva
+        // Registrar el log del movimiento
         const logsRef = collection(db, 'stock_logs');
         addDocumentNonBlocking(logsRef, {
             productId: selectedProduct.id,
@@ -101,6 +106,7 @@ export function StockInForm({ products }: StockInFormProps) {
             sku: selectedProduct.sku,
             type: 'in',
             quantity: values.quantity,
+            unit: values.unit,
             date: new Date().toISOString(),
             actor: values.actor,
             observations: values.observations,
@@ -109,10 +115,18 @@ export function StockInForm({ products }: StockInFormProps) {
 
         toast({
             title: "Stock registrado",
-            description: `Se han añadido ${values.quantity} unidades a ${selectedProduct.name}.`,
+            description: `Se han añadido ${values.quantity} ${values.unit}(s) a ${selectedProduct.name}.`,
         });
 
-        form.reset();
+        form.reset({
+            skuSearch: '',
+            productId: '',
+            quantity: 1,
+            unit: 'Pieza',
+            actor: '',
+            observations: '',
+            warehouse: '',
+        });
         skuInputRef.current?.focus();
     } catch (error) {
         toast({
@@ -182,7 +196,7 @@ export function StockInForm({ products }: StockInFormProps) {
             />
         </div>
 
-        <div className="grid gap-6 md:grid-cols-3">
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
             <FormField
               control={form.control}
               name="warehouse"
@@ -214,6 +228,30 @@ export function StockInForm({ products }: StockInFormProps) {
                   <FormControl>
                     <Input type="number" {...field} />
                   </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="unit"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel className="flex items-center gap-2"><Ruler className="h-3 w-3" /> Unidad</FormLabel>
+                  <Select onValueChange={field.onChange} value={field.value}>
+                    <FormControl>
+                        <SelectTrigger>
+                            <SelectValue placeholder="Unidad" />
+                        </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                        <SelectItem value="Pieza">Pieza</SelectItem>
+                        <SelectItem value="Caja">Caja</SelectItem>
+                        <SelectItem value="Garrafa">Garrafa</SelectItem>
+                        <SelectItem value="Cubeta">Cubeta</SelectItem>
+                        <SelectItem value="Tambo">Tambo</SelectItem>
+                    </SelectContent>
+                  </Select>
                   <FormMessage />
                 </FormItem>
               )}
