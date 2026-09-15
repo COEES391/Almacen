@@ -14,8 +14,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useToast } from '@/hooks/use-toast';
-import { deleteProduct } from '@/app/actions';
-import { useFirestore, updateDocumentNonBlocking } from '@/firebase';
+import { useFirestore, updateDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase';
 import { doc } from 'firebase/firestore';
 
 type ProductsTableProps = {
@@ -39,16 +38,14 @@ export function ProductsTable({ products, onEdit, role = 'Admin' }: ProductsTabl
         setMounted(true);
     }, []);
 
-    const handleDelete = async (productId: string) => {
-        const formData = new FormData();
-        formData.append('id', productId);
-        
-        const result = await deleteProduct(formData);
-        if(result.success) {
-            toast({ title: "Éxito", description: result.message });
-        } else {
-            toast({ variant: "destructive", title: "Error", description: result.message });
-        }
+    const handleDelete = (productId: string) => {
+        if (!db) return;
+        const docRef = doc(db, 'inventory_items', productId);
+        deleteDocumentNonBlocking(docRef);
+        toast({ 
+            title: "Éxito", 
+            description: "Producto eliminado correctamente del catálogo." 
+        });
     };
 
     const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>, productId: string) => {

@@ -39,15 +39,16 @@ export default function DashboardPage() {
 
     const handleEditProduct = (product: Product) => {
         if (role === 'Empleado') return;
+        // Pequeño delay para asegurar limpieza de foco de menús
         setTimeout(() => {
             setSelectedProduct(product);
             setIsEditDialogOpen(true);
-        }, 50);
+        }, 10);
     };
 
     const handleCloseEditDialog = () => {
         setIsEditDialogOpen(false);
-        setTimeout(() => setSelectedProduct(null), 100);
+        setSelectedProduct(null);
     }
 
     if (isLoading) {

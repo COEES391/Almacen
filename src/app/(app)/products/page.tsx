@@ -49,14 +49,17 @@ export default function ProductsPage() {
     };
 
     const handleEditProduct = (product: Product) => {
-        setSelectedProduct(product);
-        setIsDialogOpen(true);
+        // Usamos un pequeño delay para asegurar que el DropdownMenu se cierre
+        // y libere el foco antes de abrir el diálogo.
+        setTimeout(() => {
+            setSelectedProduct(product);
+            setIsDialogOpen(true);
+        }, 10);
     };
 
     const handleCloseDialog = () => {
         setIsDialogOpen(false);
-        // La limpieza del producto seleccionado se hace al cerrar para que el formulario se desmonte
-        setTimeout(() => setSelectedProduct(null), 100);
+        setSelectedProduct(null);
     }
 
     const warehouses = useMemo(() => {
