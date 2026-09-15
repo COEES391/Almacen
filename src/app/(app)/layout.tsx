@@ -1,4 +1,3 @@
-
 'use client';
 
 import { SidebarProvider, Sidebar, SidebarInset, SidebarHeader, SidebarTrigger, SidebarContent, SidebarFooter } from "@/components/ui/sidebar"
@@ -29,7 +28,6 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     setMounted(true);
   }, []);
 
-  // Obtener la imagen correspondiente al rol actual del catálogo de LUBATOL
   const currentAvatar = role === 'Admin' 
     ? PlaceHolderImages.find(img => img.id === 'avatar-admin')
     : PlaceHolderImages.find(img => img.id === 'avatar-empleado');
@@ -42,7 +40,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             <Button variant="ghost" size="icon" className="h-10 w-10 shrink-0 text-sidebar-primary" asChild>
               <Link href="/dashboard"><Logo/></Link>
             </Button>
-            <CardTitle className="text-lg font-headline text-sidebar-foreground">StokTrack Pro</CardTitle>
+            <CardTitle className="text-lg font-headline text-sidebar-foreground">LUBATOL PRO</CardTitle>
           </div>
         </SidebarHeader>
         <SidebarContent>
@@ -57,7 +55,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                       <Avatar className="h-9 w-9 border border-sidebar-border shrink-0">
                         {currentAvatar && (
                           <AvatarImage 
-                            key={role} // Key para forzar re-render al cambiar de rol
+                            key={role}
                             src={currentAvatar.imageUrl} 
                             alt={`Avatar ${role}`} 
                             className="object-cover"

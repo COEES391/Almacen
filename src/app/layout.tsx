@@ -1,4 +1,3 @@
-
 import type { Metadata } from 'next';
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
@@ -6,7 +5,7 @@ import { RoleProvider } from '@/lib/role-context';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
 
 export const metadata: Metadata = {
-  title: 'StokTrack Pro',
+  title: 'LUBATOL PRO',
   description: 'Sistema de gestión de inventario',
 };
 

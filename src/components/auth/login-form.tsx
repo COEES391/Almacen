@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState } from 'react';
@@ -30,7 +29,6 @@ export function LoginForm() {
     setIsLoading(true);
 
     try {
-      // Búsqueda del usuario en Firestore por nombre de usuario y contraseña
       const usersRef = collection(db, 'user_profiles');
       const q = query(
         usersRef, 
@@ -43,7 +41,6 @@ export function LoginForm() {
       if (!querySnapshot.empty) {
         const userData = querySnapshot.docs[0].data();
         
-        // Actualizar el contexto de rol de la aplicación
         setRole(userData.role as any);
         setUser({
             id: userData.id,
@@ -59,7 +56,6 @@ export function LoginForm() {
 
         router.push('/dashboard');
       } else {
-        // Fallback para el admin hardcoded si la base de datos está vacía (solo para pruebas)
         if (username === 'admin' && password === '12345') {
             setRole('Admin');
             router.push('/dashboard');
@@ -91,7 +87,7 @@ export function LoginForm() {
             <div className="mx-auto mb-4">
                 <Logo className="h-12 w-12 text-primary"/>
             </div>
-          <CardTitle className="text-2xl font-headline">Bienvenido a StokTrack Pro</CardTitle>
+          <CardTitle className="text-2xl font-headline">Bienvenido a LUBATOL PRO</CardTitle>
           <CardDescription>Ingrese sus credenciales para acceder a su cuenta.</CardDescription>
         </CardHeader>
         <CardContent className="grid gap-4">

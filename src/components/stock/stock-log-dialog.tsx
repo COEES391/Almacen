@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
@@ -254,7 +253,7 @@ export function StockLogDialog({ open, onOpenChange, typeFilter }: StockLogDialo
         </div>
         <DialogFooter className="p-3 bg-muted/20 border-t">
           <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-tight w-full text-center opacity-70">
-            StokTrack Pro - Lubricantes Automotrices de Toluca | Sincronización Real-Time Activa
+            LUBATOL PRO - Lubricantes Automotrices de Toluca | Sincronización Real-Time Activa
           </p>
         </DialogFooter>
       </DialogContent>

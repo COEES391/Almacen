@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useParams } from 'next/navigation';
@@ -16,9 +15,6 @@ export default function TicketViewPage() {
     useEffect(() => {
         if (params.data) {
             try {
-                // Next.js useParams ya decodifica el componente de la URL, 
-                // pero a veces los espacios reemplazan a los '+'.
-                // Corregimos posibles errores de encoding de Base64.
                 const base64 = decodeURIComponent(params.data as string).replace(/ /g, '+');
                 const decoded = JSON.parse(decodeURIComponent(atob(base64)));
                 setTicketData(decoded);
@@ -127,7 +123,7 @@ export default function TicketViewPage() {
                     </div>
                 </CardContent>
             </Card>
-            <p className="mt-6 text-[11px] text-muted-foreground font-medium tracking-tight">StokTrack Pro - Sistema Integral de Control de Inventarios</p>
+            <p className="mt-6 text-[11px] text-muted-foreground font-medium tracking-tight">LUBATOL PRO - Sistema Integral de Control de Inventarios</p>
         </div>
     );
 }
