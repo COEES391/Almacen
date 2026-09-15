@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -12,7 +12,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from '@/components/ui/form';
 import type { Product } from '@/lib/definitions';
-import { Barcode, PackageSearch, Loader2, Ruler } from 'lucide-react';
+import { Barcode, PackageSearch, Loader2, Ruler, Warehouse } from 'lucide-react';
 import { useFirestore, updateDocumentNonBlocking, addDocumentNonBlocking } from '@/firebase';
 import { doc, collection } from 'firebase/firestore';
 
@@ -49,9 +49,22 @@ export function StockInForm({ products }: StockInFormProps) {
     },
   });
 
+  // Cálculo de todas las bodegas únicas registradas en los productos
+  const allRegisteredWarehouses = useMemo(() => {
+    const warehouses = new Set<string>();
+    products.forEach(p => {
+      p.locations?.forEach(loc => {
+        if (loc.warehouse) warehouses.add(loc.warehouse);
+      });
+    });
+    // Aseguramos que siempre haya al menos una opción
+    if (warehouses.size === 0) warehouses.add('Almacén Principal');
+    return Array.from(warehouses).sort();
+  }, [products]);
+
   const skuValue = form.watch('skuSearch');
   useEffect(() => {
-    if (skuValue) {
+    if (skuValue && skuValue.length >= 2) {
       const matchedProduct = products.find(p => p.sku.toLowerCase() === skuValue.toLowerCase());
       if (matchedProduct) {
         form.setValue('productId', matchedProduct.id);
@@ -77,7 +90,6 @@ export function StockInForm({ products }: StockInFormProps) {
     try {
         const productRef = doc(db, 'inventory_items', selectedProduct.id);
         
-        // Actualizamos el stock en la ubicación específica
         let warehouseFound = false;
         const updatedLocations = selectedProduct.locations.map(loc => {
             if (loc.warehouse === values.warehouse) {
@@ -87,18 +99,15 @@ export function StockInForm({ products }: StockInFormProps) {
             return loc;
         });
 
-        // Si el almacén no existía, lo agregamos
         if (!warehouseFound) {
             updatedLocations.push({ warehouse: values.warehouse, quantity: values.quantity, unit: values.unit });
         }
 
-        // Actualización no bloqueante en Firestore
         updateDocumentNonBlocking(productRef, {
             locations: updatedLocations,
             updatedAt: new Date().toISOString()
         });
 
-        // Registrar el log del movimiento
         const logsRef = collection(db, 'stock_logs');
         addDocumentNonBlocking(logsRef, {
             productId: selectedProduct.id,
@@ -115,7 +124,7 @@ export function StockInForm({ products }: StockInFormProps) {
 
         toast({
             title: "Stock registrado",
-            description: `Se han añadido ${values.quantity} ${values.unit}(s) a ${selectedProduct.name}.`,
+            description: `Se han añadido ${values.quantity} ${values.unit}(s) a ${selectedProduct.name} en ${values.warehouse}.`,
         });
 
         form.reset({
@@ -157,11 +166,11 @@ export function StockInForm({ products }: StockInFormProps) {
                         {...field} 
                         ref={skuInputRef}
                         placeholder="Escanee o escriba el SKU..." 
-                        className="bg-background"
+                        className="bg-background h-11 border-primary/20 focus-visible:ring-primary"
                         onKeyDown={(e) => { if (e.key === 'Enter') e.preventDefault(); }}
                     />
                   </FormControl>
-                  <FormDescription>Selección rápida por código.</FormDescription>
+                  <FormDescription>Selección rápida por código de barras.</FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
@@ -176,9 +185,16 @@ export function StockInForm({ products }: StockInFormProps) {
                     <PackageSearch className="h-4 w-4" />
                     Producto
                   </FormLabel>
-                  <Select onValueChange={field.onChange} value={field.value}>
+                  <Select onValueChange={(val) => {
+                      field.onChange(val);
+                      const prod = products.find(p => p.id === val);
+                      if (prod && prod.locations.length > 0) {
+                          form.setValue('warehouse', prod.locations[0].warehouse);
+                          form.setValue('unit', prod.locations[0].unit);
+                      }
+                  }} value={field.value}>
                     <FormControl>
-                      <SelectTrigger>
+                      <SelectTrigger className="h-11 border-primary/20">
                         <SelectValue placeholder="Seleccione producto" />
                       </SelectTrigger>
                     </FormControl>
@@ -202,17 +218,20 @@ export function StockInForm({ products }: StockInFormProps) {
               name="warehouse"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Almacén de Destino</FormLabel>
+                  <FormLabel className="flex items-center gap-2">
+                    <Warehouse className="h-3 w-3" />
+                    Almacén de Destino
+                  </FormLabel>
                   <Select onValueChange={field.onChange} value={field.value}>
                     <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Seleccione almacén" />
+                      <SelectTrigger className="h-11 border-primary/20">
+                        <SelectValue placeholder="Seleccione..." />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      {selectedProduct?.locations.map(loc => (
-                        <SelectItem key={loc.warehouse} value={loc.warehouse}>{loc.warehouse}</SelectItem>
-                      )) || <SelectItem value="Principal">Almacén Principal</SelectItem>}
+                      {allRegisteredWarehouses.map(w => (
+                        <SelectItem key={w} value={w}>{w}</SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                   <FormMessage />
@@ -226,7 +245,7 @@ export function StockInForm({ products }: StockInFormProps) {
                 <FormItem>
                   <FormLabel>Cantidad</FormLabel>
                   <FormControl>
-                    <Input type="number" {...field} />
+                    <Input type="number" {...field} className="h-11 border-primary/20" />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -240,7 +259,7 @@ export function StockInForm({ products }: StockInFormProps) {
                   <FormLabel className="flex items-center gap-2"><Ruler className="h-3 w-3" /> Unidad</FormLabel>
                   <Select onValueChange={field.onChange} value={field.value}>
                     <FormControl>
-                        <SelectTrigger>
+                        <SelectTrigger className="h-11 border-primary/20">
                             <SelectValue placeholder="Unidad" />
                         </SelectTrigger>
                     </FormControl>
@@ -263,7 +282,7 @@ export function StockInForm({ products }: StockInFormProps) {
                 <FormItem>
                   <FormLabel>Proveedor</FormLabel>
                   <FormControl>
-                    <Input placeholder="p. ej., Lubricantes Toluca" {...field} />
+                    <Input placeholder="p. ej., Lubricantes Toluca" {...field} className="h-11 border-primary/20" />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -276,16 +295,20 @@ export function StockInForm({ products }: StockInFormProps) {
           name="observations"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Observaciones</FormLabel>
+              <FormLabel>Notas Adicionales</FormLabel>
               <FormControl>
-                <Textarea placeholder="Notas adicionales..." {...field} />
+                <Textarea 
+                    placeholder="Detalles sobre el envío, estado del paquete, etc." 
+                    {...field} 
+                    className="min-h-[100px] border-primary/20 focus-visible:ring-primary"
+                />
               </FormControl>
               <FormMessage />
             </FormItem>
           )}
         />
-        <Button type="submit" className="w-full bg-accent text-accent-foreground hover:bg-accent/90" disabled={isSubmitting}>
-            {isSubmitting ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Procesando...</> : 'Registrar entrada de stock'}
+        <Button type="submit" className="w-full bg-primary text-primary-foreground hover:bg-primary/90 h-12 text-lg font-headline shadow-lg transition-all" disabled={isSubmitting}>
+            {isSubmitting ? <><Loader2 className="mr-2 h-5 w-5 animate-spin" /> Procesando Sincronización...</> : 'Registrar Entrada en Nube'}
         </Button>
       </form>
     </Form>
