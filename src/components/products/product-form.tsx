@@ -8,6 +8,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import type { Product } from '@/lib/definitions';
 import { Save, PlusCircle, Trash2 } from 'lucide-react';
 import { useFirestore, setDocumentNonBlocking } from '@/firebase';
@@ -17,6 +18,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 const locationSchema = z.object({
   warehouse: z.string().min(1, { message: 'El almacén es obligatorio.' }),
   quantity: z.coerce.number().min(0, 'La cantidad no puede ser negativa.'),
+  unit: z.enum(['Pieza', 'Caja', 'Garrafa', 'Cubeta', 'Tambo'], { required_error: 'La unidad es obligatoria.' }),
 });
 
 const productSchema = z.object({
@@ -47,7 +49,7 @@ export function ProductForm({ product, onSuccess }: ProductFormProps) {
       sku: product?.sku || '',
       supplier: product?.supplier || '',
       imageUrl: product?.imageUrl || '',
-      locations: product?.locations || [{ warehouse: '', quantity: 0 }],
+      locations: product?.locations || [{ warehouse: '', quantity: 0, unit: 'Pieza' }],
       minStockThreshold: product?.minStockThreshold || 0,
       maxStockThreshold: product?.maxStockThreshold || 0,
     },
@@ -66,7 +68,7 @@ export function ProductForm({ product, onSuccess }: ProductFormProps) {
         sku: product.sku,
         supplier: product.supplier,
         imageUrl: product.imageUrl || '',
-        locations: product.locations?.length ? product.locations : [{ warehouse: '', quantity: 0 }],
+        locations: product.locations?.length ? product.locations : [{ warehouse: '', quantity: 0, unit: 'Pieza' }],
         minStockThreshold: product.minStockThreshold || 0,
         maxStockThreshold: product.maxStockThreshold || 0,
       });
@@ -77,7 +79,7 @@ export function ProductForm({ product, onSuccess }: ProductFormProps) {
         sku: '',
         supplier: '',
         imageUrl: '',
-        locations: [{ warehouse: '', quantity: 0 }],
+        locations: [{ warehouse: '', quantity: 0, unit: 'Pieza' }],
         minStockThreshold: 0,
         maxStockThreshold: 0,
       });
@@ -156,8 +158,8 @@ export function ProductForm({ product, onSuccess }: ProductFormProps) {
               <FormLabel>Ubicaciones y Stock</FormLabel>
               <div className="space-y-4 pt-1">
                 {fields.map((field, index) => (
-                  <div key={field.id} className="flex items-end gap-2 p-3 border rounded-md bg-muted/20">
-                    <div className='flex-1 grid grid-cols-2 gap-2'>
+                  <div key={field.id} className="flex flex-col gap-2 p-3 border rounded-md bg-muted/20">
+                    <div className='grid grid-cols-1 sm:grid-cols-2 gap-2'>
                         <FormField
                         control={form.control}
                         name={`locations.${index}.warehouse`}
@@ -171,29 +173,56 @@ export function ProductForm({ product, onSuccess }: ProductFormProps) {
                             </FormItem>
                         )}
                         />
-                        <FormField
-                        control={form.control}
-                        name={`locations.${index}.quantity`}
-                        render={({ field }) => (
-                            <FormItem>
-                            <FormLabel className="text-xs">Cantidad</FormLabel>
-                            <FormControl>
-                                <Input type="number" {...field} />
-                            </FormControl>
-                            <FormMessage />
-                            </FormItem>
-                        )}
-                        />
+                        <div className="grid grid-cols-2 gap-2">
+                            <FormField
+                            control={form.control}
+                            name={`locations.${index}.quantity`}
+                            render={({ field }) => (
+                                <FormItem>
+                                <FormLabel className="text-xs">Cantidad</FormLabel>
+                                <FormControl>
+                                    <Input type="number" {...field} />
+                                </FormControl>
+                                <FormMessage />
+                                </FormItem>
+                            )}
+                            />
+                            <FormField
+                            control={form.control}
+                            name={`locations.${index}.unit`}
+                            render={({ field }) => (
+                                <FormItem>
+                                <FormLabel className="text-xs">Unidad</FormLabel>
+                                <Select onValueChange={field.onChange} value={field.value}>
+                                    <FormControl>
+                                        <SelectTrigger>
+                                            <SelectValue placeholder="Unidad" />
+                                        </SelectTrigger>
+                                    </FormControl>
+                                    <SelectContent>
+                                        <SelectItem value="Pieza">Pieza</SelectItem>
+                                        <SelectItem value="Caja">Caja</SelectItem>
+                                        <SelectItem value="Garrafa">Garrafa</SelectItem>
+                                        <SelectItem value="Cubeta">Cubeta</SelectItem>
+                                        <SelectItem value="Tambo">Tambo</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                                <FormMessage />
+                                </FormItem>
+                            )}
+                            />
+                        </div>
                     </div>
                     <Button
                       type="button"
                       variant="destructive"
-                      size="icon"
-                      className="h-9 w-9"
+                      size="sm"
+                      className="w-full mt-1"
                       onClick={() => remove(index)}
                       disabled={fields.length <= 1}
                     >
-                      <Trash2 className="h-4 w-4" />
+                      <Trash2 className="mr-2 h-4 w-4" />
+                      Eliminar Ubicación
                     </Button>
                   </div>
                 ))}
@@ -203,7 +232,7 @@ export function ProductForm({ product, onSuccess }: ProductFormProps) {
                 variant="outline"
                 size="sm"
                 className="mt-2 w-full"
-                onClick={() => append({ warehouse: '', quantity: 0 })}
+                onClick={() => append({ warehouse: '', quantity: 0, unit: 'Pieza' })}
               >
                 <PlusCircle className="mr-2 h-4 w-4" />
                 Agregar Ubicación

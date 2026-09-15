@@ -105,6 +105,7 @@ export function StockTable({ products, onEdit, role = 'Admin' }: StockTableProps
             Proveedor: row.supplier,
             Almacén: row.location.warehouse,
             Cantidad: row.location.quantity,
+            Unidad: row.location.unit,
             Estado: getStatus(row.location.quantity, row.minStockThreshold).text
         }));
 
@@ -126,7 +127,7 @@ export function StockTable({ products, onEdit, role = 'Admin' }: StockTableProps
             row.sku,
             row.supplier,
             row.location.warehouse,
-            row.location.quantity.toString(),
+            `${row.location.quantity} ${row.location.unit}`,
             getStatus(row.location.quantity, row.minStockThreshold).text
         ]);
 
@@ -217,7 +218,9 @@ export function StockTable({ products, onEdit, role = 'Admin' }: StockTableProps
                                         </>
                                     )}
                                     <TableCell>{row.location.warehouse}</TableCell>
-                                    <TableCell className="text-right">{row.location.quantity}</TableCell>
+                                    <TableCell className="text-right font-bold">
+                                      {row.location.quantity} {row.location.unit}
+                                    </TableCell>
                                     <TableCell>
                                         <Badge variant={status.variant} className={status.variant === 'secondary' ? 'bg-amber-500 text-white' : ''}>
                                             {status.text}

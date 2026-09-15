@@ -142,7 +142,9 @@ export function ProductsTable({ products, onEdit, role = 'Admin' }: ProductsTabl
                                 </>
                             )}
                             <TableCell>{row.location.warehouse}</TableCell>
-                            <TableCell className="text-right">{row.location.quantity}</TableCell>
+                            <TableCell className="text-right font-bold">
+                              {row.location.quantity} {row.location.unit}
+                            </TableCell>
                             {row.isFirst && role === 'Admin' && (
                                 <TableCell className="text-right align-top" rowSpan={row.rowSpan}>
                                     {mounted && (

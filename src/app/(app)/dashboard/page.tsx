@@ -39,16 +39,15 @@ export default function DashboardPage() {
 
     const handleEditProduct = (product: Product) => {
         if (role === 'Empleado') return;
-        // Retraso para evitar conflictos con el DropdownMenu
         setTimeout(() => {
             setSelectedProduct(product);
             setIsEditDialogOpen(true);
-        }, 100);
+        }, 50);
     };
 
     const handleCloseEditDialog = () => {
         setIsEditDialogOpen(false);
-        setSelectedProduct(null);
+        setTimeout(() => setSelectedProduct(null), 100);
     }
 
     if (isLoading) {
@@ -61,7 +60,6 @@ export default function DashboardPage() {
 
     const products = productsData || [];
     
-    // Artículos con poco stock
     const lowStockProducts = products.filter(p => {
         const totalStock = p.locations.reduce((sum, l) => sum + l.quantity, 0);
         const threshold = p.minStockThreshold !== undefined ? p.minStockThreshold : 20;
@@ -69,7 +67,6 @@ export default function DashboardPage() {
         return totalStock <= threshold && totalStock > criticalThreshold;
     });
 
-    // Alertas Activas
     const activeAlerts = products.filter(p => {
         const totalStock = p.locations.reduce((sum, l) => sum + l.quantity, 0);
         const threshold = p.minStockThreshold !== undefined ? p.minStockThreshold : 10;
@@ -113,7 +110,6 @@ export default function DashboardPage() {
                 </Card>
             </div>
 
-             {/* Dialog para Editar Producto */}
              <Dialog open={isEditDialogOpen} onOpenChange={(open) => {
                  if (!open) handleCloseEditDialog();
              }}>
@@ -134,7 +130,6 @@ export default function DashboardPage() {
                 </DialogContent>
             </Dialog>
 
-            {/* Dialog para ver Artículos con Poco Stock */}
             <Dialog open={isLowStockDialogOpen} onOpenChange={setIsLowStockDialogOpen}>
                 <DialogContent className="sm:max-w-lg">
                     <DialogHeader>
@@ -150,6 +145,7 @@ export default function DashboardPage() {
                         <div className="space-y-4 py-4">
                             {lowStockProducts.map(product => {
                                 const totalStock = product.locations.reduce((sum, l) => sum + l.quantity, 0);
+                                const firstUnit = product.locations[0]?.unit || 'unidades';
                                 return (
                                     <div key={product.id} className="flex items-center justify-between p-4 border rounded-lg bg-amber-500/5 border-amber-500/20">
                                         <div className="space-y-1">
@@ -158,7 +154,7 @@ export default function DashboardPage() {
                                         </div>
                                         <div className="text-right">
                                             <Badge variant="secondary" className="mb-1 bg-amber-500 text-white hover:bg-amber-600">
-                                                {totalStock} unidades
+                                                {totalStock} {firstUnit}
                                             </Badge>
                                             <p className="text-[10px] text-muted-foreground uppercase font-bold">
                                                 Advertencia: {product.minStockThreshold ? product.minStockThreshold : 20}
@@ -172,7 +168,6 @@ export default function DashboardPage() {
                 </DialogContent>
             </Dialog>
 
-            {/* Dialog para ver Alertas Activas */}
             <Dialog open={isAlertsDialogOpen} onOpenChange={setIsAlertsDialogOpen}>
                 <DialogContent className="sm:max-w-lg">
                     <DialogHeader>
@@ -188,6 +183,7 @@ export default function DashboardPage() {
                         <div className="space-y-4 py-4">
                             {activeAlerts.map(product => {
                                 const totalStock = product.locations.reduce((sum, l) => sum + l.quantity, 0);
+                                const firstUnit = product.locations[0]?.unit || 'unidades';
                                 return (
                                     <div key={product.id} className="flex items-center justify-between p-4 border rounded-lg bg-destructive/5 border-destructive/20">
                                         <div className="space-y-1">
@@ -196,7 +192,7 @@ export default function DashboardPage() {
                                         </div>
                                         <div className="text-right">
                                             <Badge variant="destructive" className="mb-1">
-                                                {totalStock} unidades
+                                                {totalStock} {firstUnit}
                                             </Badge>
                                             <p className="text-[10px] text-muted-foreground uppercase font-bold">
                                                 Mínimo: {product.minStockThreshold ?? 10}

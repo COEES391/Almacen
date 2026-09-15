@@ -2,6 +2,7 @@
 export type ProductLocation = {
   warehouse: string;
   quantity: number;
+  unit: 'Pieza' | 'Caja' | 'Garrafa' | 'Cubeta' | 'Tambo';
 };
 
 export type Product = {
@@ -23,6 +24,7 @@ export type StockLog = {
   productName: string;
   type: 'in' | 'out';
   quantity: number;
+  unit?: string;
   date: string;
   actor: string; // Supplier for 'in', Destination for 'out'
   observations?: string;
@@ -30,6 +32,8 @@ export type StockLog = {
   orderNumber?: string;
   unitPrice?: number;
   totalPrice?: number;
+  warehouse?: string;
+  sku?: string;
 };
 
 export type User = {

@@ -26,10 +26,8 @@ export default function AlertsPage() {
         );
     }
 
-    // Calculamos alertas basadas en el stock total vs umbral mínimo
     const activeAlerts = products?.filter(p => {
         const totalStock = p.locations?.reduce((sum, l) => sum + l.quantity, 0) || 0;
-        // Si no hay umbral definido, usamos 10 por defecto para la alerta
         const threshold = p.minStockThreshold !== undefined ? p.minStockThreshold : 10;
         return totalStock <= threshold;
     }) || [];
@@ -50,6 +48,7 @@ export default function AlertsPage() {
                     {activeAlerts.length > 0 ? (
                         activeAlerts.map(alert => {
                             const totalStock = alert.locations.reduce((sum, l) => sum + l.quantity, 0);
+                            const firstUnit = alert.locations[0]?.unit || 'unidades';
                             return (
                                 <div key={alert.id} className="flex items-center justify-between p-3 border rounded-lg bg-destructive/5 border-destructive/20">
                                     <div>
@@ -58,7 +57,7 @@ export default function AlertsPage() {
                                     </div>
                                     <div className="text-right">
                                         <Badge variant="destructive" className="mb-1">
-                                            {totalStock} unidades
+                                            {totalStock} {firstUnit}
                                         </Badge>
                                         <p className="text-[10px] text-muted-foreground uppercase font-bold">
                                             Mínimo: {alert.minStockThreshold ?? 10}
