@@ -86,6 +86,7 @@ export function StockLogDialog({ open, onOpenChange, typeFilter }: StockLogDialo
       Producto: log.productName,
       SKU: log.sku || 'N/A',
       Cantidad: log.quantity,
+      Unidad: log.unit || 'Pieza',
       Referencia: log.actor,
       Orden: log.orderNumber || 'N/A',
       Vehículo: log.vehicle || 'N/A',
@@ -224,7 +225,7 @@ export function StockLogDialog({ open, onOpenChange, typeFilter }: StockLogDialo
                       </TableCell>
                       <TableCell className="text-right">
                         <span className="text-lg font-black text-primary tabular-nums">
-                          {log.quantity}
+                          {log.quantity} <span className="text-[10px] text-muted-foreground uppercase">{log.unit || 'Pieza'}</span>
                         </span>
                       </TableCell>
                       <TableCell className="text-xs font-medium text-muted-foreground">

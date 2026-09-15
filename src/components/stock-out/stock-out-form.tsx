@@ -12,7 +12,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from '@/components/ui/form';
 import type { Product, StockLog } from '@/lib/definitions';
-import { Barcode, PackageSearch, Printer, Car, Hash, CircleDollarSign, Loader2, FileText, CheckCircle2, Search } from 'lucide-react';
+import { Barcode, PackageSearch, Printer, Car, Hash, CircleDollarSign, Loader2, FileText, CheckCircle2, Search, Ruler } from 'lucide-react';
 import { useFirestore, updateDocumentNonBlocking, addDocumentNonBlocking } from '@/firebase';
 import { doc, collection } from 'firebase/firestore';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
@@ -23,6 +23,7 @@ const stockLogSchema = z.object({
   skuSearch: z.string().optional(),
   productId: z.string({ required_error: 'Se requiere seleccionar un producto.' }),
   quantity: z.coerce.number().min(1, 'La cantidad debe ser al menos 1.'),
+  unit: z.enum(['Pieza', 'Caja', 'Garrafa', 'Cubeta', 'Tambo'], { required_error: 'La unidad es obligatoria.' }),
   actor: z.string().min(1, 'Se requiere destino.'),
   observations: z.string().optional(),
   vehicle: z.string().optional(),
@@ -60,6 +61,7 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
       skuSearch: '',
       productId: '',
       quantity: 1,
+      unit: 'Pieza',
       actor: '',
       observations: '',
       vehicle: '',
@@ -83,7 +85,6 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
   const skuValue = form.watch('skuSearch');
   useEffect(() => {
     if (skuValue && skuValue.length >= 3) {
-      // Buscamos coincidencia exacta por SKU o parcial por Nombre
       const matchedProduct = products.find(p => 
         p.sku.toLowerCase() === skuValue.toLowerCase() || 
         p.name.toLowerCase().includes(skuValue.toLowerCase())
@@ -93,6 +94,7 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
         form.setValue('productId', matchedProduct.id);
         if (matchedProduct.locations.length > 0) {
             form.setValue('warehouse', matchedProduct.locations[0].warehouse);
+            form.setValue('unit', matchedProduct.locations[0].unit);
         }
       }
     }
@@ -104,7 +106,6 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
   async function onSubmit(values: z.infer<typeof stockLogSchema>) {
     if (!db || !selectedProduct) return;
     
-    // Validar stock disponible
     const sourceLoc = selectedProduct.locations.find(l => l.warehouse === values.warehouse);
     if (!sourceLoc || sourceLoc.quantity < values.quantity) {
         toast({
@@ -137,17 +138,19 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
             productName: selectedProduct.name,
             type: 'out',
             date: new Date().toISOString(),
+            sku: selectedProduct.sku,
         });
 
         toast({
             title: "Salida registrada",
-            description: `Se han retirado ${values.quantity} unidades de ${selectedProduct.name}.`,
+            description: `Se han retirado ${values.quantity} ${values.unit}(s) de ${selectedProduct.name}.`,
         });
 
         form.reset({
             skuSearch: '',
             productId: '',
             quantity: 1,
+            unit: 'Pieza',
             actor: '',
             observations: '',
             vehicle: '',
@@ -221,7 +224,14 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
                     <PackageSearch className="h-4 w-4" />
                     Producto seleccionado
                   </FormLabel>
-                  <Select onValueChange={field.onChange} value={field.value}>
+                  <Select onValueChange={(val) => {
+                      field.onChange(val);
+                      const prod = products.find(p => p.id === val);
+                      if (prod && prod.locations.length > 0) {
+                          form.setValue('warehouse', prod.locations[0].warehouse);
+                          form.setValue('unit', prod.locations[0].unit);
+                      }
+                  }} value={field.value}>
                     <FormControl>
                       <SelectTrigger>
                         <SelectValue placeholder="Seleccione producto" />
@@ -266,14 +276,18 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
             />
         </div>
 
-        <div className="grid gap-6 md:grid-cols-4">
+        <div className="grid gap-6 md:grid-cols-5">
              <FormField
               control={form.control}
               name="warehouse"
               render={({ field }) => (
-                <FormItem>
+                <FormItem className="col-span-2 md:col-span-1">
                   <FormLabel>Origen</FormLabel>
-                  <Select onValueChange={field.onChange} value={field.value}>
+                  <Select onValueChange={(val) => {
+                      field.onChange(val);
+                      const loc = selectedProduct?.locations.find(l => l.warehouse === val);
+                      if (loc) form.setValue('unit', loc.unit);
+                  }} value={field.value}>
                     <FormControl>
                       <SelectTrigger><SelectValue placeholder="Origen" /></SelectTrigger>
                     </FormControl>
@@ -294,6 +308,30 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
                 <FormItem>
                   <FormLabel>Cant.</FormLabel>
                   <FormControl><Input type="number" {...field} /></FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="unit"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel className="flex items-center gap-2"><Ruler className="h-3 w-3" /> Unidad</FormLabel>
+                  <Select onValueChange={field.onChange} value={field.value}>
+                    <FormControl>
+                        <SelectTrigger>
+                            <SelectValue placeholder="Unidad" />
+                        </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                        <SelectItem value="Pieza">Pieza</SelectItem>
+                        <SelectItem value="Caja">Caja</SelectItem>
+                        <SelectItem value="Garrafa">Garrafa</SelectItem>
+                        <SelectItem value="Cubeta">Cubeta</SelectItem>
+                        <SelectItem value="Tambo">Tambo</SelectItem>
+                    </SelectContent>
+                  </Select>
                   <FormMessage />
                 </FormItem>
               )}
@@ -395,7 +433,7 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
                         </div>
                         <div className="space-y-1 text-right">
                             <p className="text-muted-foreground uppercase font-bold text-[10px]">Cantidad Solicitada</p>
-                            <p className="text-3xl font-black text-primary">{form.getValues('quantity')}</p>
+                            <p className="text-3xl font-black text-primary">{form.getValues('quantity')} {form.getValues('unit')}</p>
                         </div>
                     </div>
 

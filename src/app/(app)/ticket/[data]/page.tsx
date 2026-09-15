@@ -86,7 +86,7 @@ export default function TicketViewPage() {
                         </div>
                         <div className="flex flex-col md:text-right">
                             <span className="font-bold text-[10px] text-muted-foreground uppercase mb-1">Cantidad Solicitada</span>
-                            <span className="text-2xl font-black text-primary">{ticketData.quantity}</span>
+                            <span className="text-2xl font-black text-primary">{ticketData.quantity} {ticketData.unit}</span>
                         </div>
                         <div className="flex flex-col">
                             <span className="font-bold text-[10px] text-muted-foreground uppercase mb-1">SKU de Control</span>
