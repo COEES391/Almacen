@@ -7,16 +7,16 @@ import { z } from 'zod';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Save, Plus, Trash2 } from 'lucide-react';
 import type { Product } from '@/lib/definitions';
-import { Save, PlusCircle, Trash2 } from 'lucide-react';
 import { useFirestore, setDocumentNonBlocking } from '@/firebase';
 import { doc, collection } from 'firebase/firestore';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
 const locationSchema = z.object({
-  warehouse: z.string().min(1, { message: 'El almacén es obligatorio.' }),
+  warehouse: z.string().min(1, 'El nombre del almacén es obligatorio.'),
   quantity: z.coerce.number().min(0, 'La cantidad no puede ser negativa.'),
   unit: z.enum(['Pieza', 'Caja', 'Garrafa', 'Cubeta', 'Tambo'], { required_error: 'La unidad es obligatoria.' }),
 });
@@ -49,7 +49,7 @@ export function ProductForm({ product, onSuccess }: ProductFormProps) {
       sku: product?.sku || '',
       supplier: product?.supplier || '',
       imageUrl: product?.imageUrl || '',
-      locations: product?.locations || [{ warehouse: '', quantity: 0, unit: 'Pieza' }],
+      locations: product?.locations?.length ? product.locations : [{ warehouse: '', quantity: 0, unit: 'Pieza' }],
       minStockThreshold: product?.minStockThreshold || 0,
       maxStockThreshold: product?.maxStockThreshold || 0,
     },
@@ -57,7 +57,7 @@ export function ProductForm({ product, onSuccess }: ProductFormProps) {
 
   const { fields, append, remove } = useFieldArray({
     control: form.control,
-    name: "locations"
+    name: 'locations',
   });
 
   useEffect(() => {
@@ -107,12 +107,13 @@ export function ProductForm({ product, onSuccess }: ProductFormProps) {
     });
     
     onSuccess();
+    form.reset(); // Limpiar el formulario tras éxito
   }
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(handleSubmit)} className="flex flex-col gap-4">
-        <ScrollArea className="max-h-[60vh] pr-4 -mr-4">
+      <form onSubmit={form.handleSubmit(handleSubmit)} className="flex flex-col h-[70vh]">
+        <ScrollArea className="flex-1 pr-4">
           <div className="space-y-4 py-2">
             <FormField
               control={form.control}
@@ -121,55 +122,67 @@ export function ProductForm({ product, onSuccess }: ProductFormProps) {
                 <FormItem>
                   <FormLabel>Nombre del producto</FormLabel>
                   <FormControl>
-                    <Input placeholder="p. ej., Aceite de Motor 5W-30" {...field} />
+                    <Input placeholder="p. ej., Aceite 5W-30 Sintético" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
-            <FormField
-              control={form.control}
-              name="sku"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>SKU</FormLabel>
-                  <FormControl>
-                    <Input placeholder="p. ej., SYNTH-5W30-5L" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="supplier"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Proveedor</FormLabel>
-                  <FormControl>
-                    <Input placeholder="p. ej., Lubri-World" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            <div className="grid grid-cols-2 gap-4">
+                <FormField
+                control={form.control}
+                name="sku"
+                render={({ field }) => (
+                    <FormItem>
+                    <FormLabel>SKU</FormLabel>
+                    <FormControl>
+                        <Input placeholder="p. ej., SYNTH-001" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                    </FormItem>
+                )}
+                />
+                <FormField
+                control={form.control}
+                name="supplier"
+                render={({ field }) => (
+                    <FormItem>
+                    <FormLabel>Proveedor</FormLabel>
+                    <FormControl>
+                        <Input placeholder="p. ej., Lubri-World" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                    </FormItem>
+                )}
+                />
+            </div>
             
             <div className="space-y-2">
-              <FormLabel>Ubicaciones y Stock</FormLabel>
-              <div className="space-y-4 pt-1">
+              <div className="flex items-center justify-between">
+                <FormLabel>Ubicaciones y Unidades</FormLabel>
+                <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="h-7 text-[10px] uppercase font-bold"
+                    onClick={() => append({ warehouse: '', quantity: 0, unit: 'Pieza' })}
+                >
+                    <Plus className="mr-1 h-3 w-3" /> Añadir Bodega
+                </Button>
+              </div>
+              <div className="space-y-3 pt-1">
                 {fields.map((field, index) => (
-                  <div key={field.id} className="flex flex-col gap-2 p-3 border rounded-md bg-muted/20">
+                  <div key={field.id} className="flex flex-col gap-2 p-3 border rounded-md bg-muted/10 relative">
                     <div className='grid grid-cols-1 sm:grid-cols-2 gap-2'>
                         <FormField
                         control={form.control}
                         name={`locations.${index}.warehouse`}
                         render={({ field }) => (
                             <FormItem>
-                            <FormLabel className="text-xs">Almacén</FormLabel>
+                            <FormLabel className="text-[10px] uppercase font-black text-muted-foreground">Almacén</FormLabel>
                             <FormControl>
-                                <Input placeholder="p. ej., Almacén Principal" {...field} />
+                                <Input placeholder="Nombre bodega" {...field} className="h-8 text-xs" />
                             </FormControl>
-                            <FormMessage />
                             </FormItem>
                         )}
                         />
@@ -179,11 +192,10 @@ export function ProductForm({ product, onSuccess }: ProductFormProps) {
                             name={`locations.${index}.quantity`}
                             render={({ field }) => (
                                 <FormItem>
-                                <FormLabel className="text-xs">Cantidad</FormLabel>
+                                <FormLabel className="text-[10px] uppercase font-black text-muted-foreground">Stock</FormLabel>
                                 <FormControl>
-                                    <Input type="number" {...field} />
+                                    <Input type="number" {...field} className="h-8 text-xs" />
                                 </FormControl>
-                                <FormMessage />
                                 </FormItem>
                             )}
                             />
@@ -192,11 +204,11 @@ export function ProductForm({ product, onSuccess }: ProductFormProps) {
                             name={`locations.${index}.unit`}
                             render={({ field }) => (
                                 <FormItem>
-                                <FormLabel className="text-xs">Unidad</FormLabel>
+                                <FormLabel className="text-[10px] uppercase font-black text-muted-foreground">Unidad</FormLabel>
                                 <Select onValueChange={field.onChange} value={field.value}>
                                     <FormControl>
-                                        <SelectTrigger>
-                                            <SelectValue placeholder="Unidad" />
+                                        <SelectTrigger className="h-8 text-xs">
+                                            <SelectValue />
                                         </SelectTrigger>
                                     </FormControl>
                                     <SelectContent>
@@ -207,49 +219,37 @@ export function ProductForm({ product, onSuccess }: ProductFormProps) {
                                         <SelectItem value="Tambo">Tambo</SelectItem>
                                     </SelectContent>
                                 </Select>
-                                <FormMessage />
                                 </FormItem>
                             )}
                             />
                         </div>
                     </div>
-                    <Button
-                      type="button"
-                      variant="destructive"
-                      size="sm"
-                      className="w-full mt-1"
-                      onClick={() => remove(index)}
-                      disabled={fields.length <= 1}
-                    >
-                      <Trash2 className="mr-2 h-4 w-4" />
-                      Eliminar Ubicación
-                    </Button>
+                    {fields.length > 1 && (
+                        <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            className="absolute -right-2 -top-2 h-6 w-6 rounded-full bg-destructive text-white hover:bg-destructive/90"
+                            onClick={() => remove(index)}
+                        >
+                            <Trash2 className="h-3 w-3" />
+                        </Button>
+                    )}
                   </div>
                 ))}
               </div>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                className="mt-2 w-full"
-                onClick={() => append({ warehouse: '', quantity: 0, unit: 'Pieza' })}
-              >
-                <PlusCircle className="mr-2 h-4 w-4" />
-                Agregar Ubicación
-              </Button>
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
-               <FormField
+            <div className="grid grid-cols-2 gap-4 border-t pt-4">
+                <FormField
                   control={form.control}
                   name="minStockThreshold"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Umbral Mínimo</FormLabel>
+                      <FormLabel>Mínimo Crítico</FormLabel>
                       <FormControl>
                         <Input type="number" {...field} />
                       </FormControl>
-                      <FormMessage />
                     </FormItem>
                   )}
                 />
@@ -262,7 +262,6 @@ export function ProductForm({ product, onSuccess }: ProductFormProps) {
                       <FormControl>
                         <Input type="number" {...field} />
                       </FormControl>
-                      <FormMessage />
                     </FormItem>
                   )}
                 />
@@ -273,9 +272,9 @@ export function ProductForm({ product, onSuccess }: ProductFormProps) {
               name="imageUrl"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>URL de la imagen</FormLabel>
+                  <FormLabel>Referencia Visual (URL)</FormLabel>
                   <FormControl>
-                    <Input placeholder="https://example.com/imagen.jpg" {...field} />
+                    <Input placeholder="https://..." {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -286,7 +285,7 @@ export function ProductForm({ product, onSuccess }: ProductFormProps) {
         <div className="pt-4 mt-auto border-t">
           <Button type="submit" className="w-full bg-primary text-primary-foreground hover:bg-primary/90" disabled={form.formState.isSubmitting}>
               <Save className="mr-2 h-4 w-4" />
-              {form.formState.isSubmitting ? 'Guardando...' : 'Guardar Producto'}
+              {form.formState.isSubmitting ? 'Sincronizando...' : 'Guardar Producto en Nube'}
           </Button>
         </div>
       </form>

@@ -2,18 +2,19 @@
 'use client';
 import { useState, useEffect } from 'react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { MoreHorizontal, Pencil, Trash2, ImagePlus, Loader2 } from "lucide-react";
 import type { Product, ProductLocation, User } from "@/lib/definitions";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
-import { MoreHorizontal, Pencil, Trash2, ImagePlus } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { deleteProduct } from "@/lib/actions";
-import { useToast } from "@/hooks/use-toast";
+import { useToast } from '@/hooks/use-toast';
+import { deleteProduct } from '@/app/actions';
 import { useFirestore, updateDocumentNonBlocking } from '@/firebase';
 import { doc } from 'firebase/firestore';
 
@@ -28,7 +29,6 @@ type DisplayRow = Product & {
     isFirst: boolean;
     rowSpan: number;
 }
-
 
 export function ProductsTable({ products, onEdit, role = 'Admin' }: ProductsTableProps) {
     const { toast } = useToast();
@@ -58,8 +58,8 @@ export function ProductsTable({ products, onEdit, role = 'Admin' }: ProductsTabl
         if (!file.type.startsWith('image/')) {
             toast({
                 variant: "destructive",
-                title: "Error de formato",
-                description: "Por favor, seleccione un archivo de imagen válido (JPG o PNG).",
+                title: "Error de archivo",
+                description: "Por favor, seleccione una imagen válida.",
             });
             return;
         }
@@ -94,20 +94,20 @@ export function ProductsTable({ products, onEdit, role = 'Admin' }: ProductsTabl
     return (
         <div className="rounded-md border">
             <Table>
-                <TableHeader>
+                <TableHeader className="bg-muted/30">
                     <TableRow>
-                        <TableHead className="w-[80px]">Imagen</TableHead>
+                        <TableHead className="w-[80px]">Ref.</TableHead>
                         <TableHead>Producto</TableHead>
                         <TableHead>SKU</TableHead>
                         <TableHead>Proveedor</TableHead>
-                        <TableHead>Almacén</TableHead>
-                        <TableHead className="text-right">Cantidad</TableHead>
+                        <TableHead>Bodega</TableHead>
+                        <TableHead className="text-right">Stock</TableHead>
                         {role === 'Admin' && <TableHead className="w-[100px] text-right">Acciones</TableHead>}
                     </TableRow>
                 </TableHeader>
                 <TableBody>
                     {displayRows.map((row) => (
-                        <TableRow key={`${row.id}-${row.location.warehouse}`}>
+                        <TableRow key={`${row.id}-${row.location.warehouse}`} className="hover:bg-muted/10 transition-colors">
                             {row.isFirst && (
                                 <>
                                     <TableCell rowSpan={row.rowSpan}>
@@ -115,9 +115,9 @@ export function ProductsTable({ products, onEdit, role = 'Admin' }: ProductsTabl
                                             className={`relative group ${role === 'Admin' ? 'cursor-pointer' : ''}`}
                                             onClick={() => role === 'Admin' && document.getElementById(`file-upload-${row.id}`)?.click()}
                                         >
-                                            <Avatar className="h-10 w-10 rounded-md transition-all group-hover:ring-2 group-hover:ring-primary/50">
-                                                {row.imageUrl && <AvatarImage src={row.imageUrl} alt={row.name} className="object-cover" data-ai-hint={row.imageHint || 'product image'} />}
-                                                <AvatarFallback className="rounded-md">{row.name.charAt(0)}</AvatarFallback>
+                                            <Avatar className="h-10 w-10 rounded-md border border-muted shadow-sm transition-all group-hover:ring-2 group-hover:ring-primary/30">
+                                                {row.imageUrl && <AvatarImage src={row.imageUrl} alt={row.name} className="object-cover" data-ai-hint={row.imageHint || 'product'} />}
+                                                <AvatarFallback className="rounded-md bg-muted/50">{row.name.charAt(0)}</AvatarFallback>
                                             </Avatar>
                                             
                                             {role === 'Admin' && (
@@ -126,7 +126,7 @@ export function ProductsTable({ products, onEdit, role = 'Admin' }: ProductsTabl
                                                         type="file"
                                                         id={`file-upload-${row.id}`}
                                                         className="hidden"
-                                                        accept="image/png, image/jpeg"
+                                                        accept="image/*"
                                                         onChange={(e) => handleImageUpload(e, row.id)}
                                                     />
                                                     <div className="absolute inset-0 flex items-center justify-center bg-black/40 rounded-md opacity-0 group-hover:opacity-100 transition-opacity">
@@ -136,31 +136,34 @@ export function ProductsTable({ products, onEdit, role = 'Admin' }: ProductsTabl
                                             )}
                                         </div>
                                     </TableCell>
-                                    <TableCell className="font-medium" rowSpan={row.rowSpan}>{row.name}</TableCell>
-                                    <TableCell rowSpan={row.rowSpan}>{row.sku}</TableCell>
+                                    <TableCell className="font-semibold" rowSpan={row.rowSpan}>{row.name}</TableCell>
+                                    <TableCell className="font-mono text-xs" rowSpan={row.rowSpan}>{row.sku}</TableCell>
                                     <TableCell rowSpan={row.rowSpan}>{row.supplier}</TableCell>
                                 </>
                             )}
-                            <TableCell>{row.location.warehouse}</TableCell>
-                            <TableCell className="text-right font-bold">
-                              {row.location.quantity} {row.location.unit}
+                            <TableCell className="text-muted-foreground">{row.location.warehouse}</TableCell>
+                            <TableCell className="text-right">
+                                <span className="font-black text-primary">{row.location.quantity}</span>{' '}
+                                <span className="text-[10px] text-muted-foreground uppercase font-bold">{row.location.unit}</span>
                             </TableCell>
                             {row.isFirst && role === 'Admin' && (
                                 <TableCell className="text-right align-top" rowSpan={row.rowSpan}>
                                     {mounted && (
                                         <DropdownMenu>
                                             <DropdownMenuTrigger asChild>
-                                                <Button variant="ghost" size="icon">
+                                                <Button variant="ghost" size="icon" className="h-8 w-8 hover:bg-primary/10">
                                                     <MoreHorizontal className="h-4 w-4" />
-                                                    <span className="sr-only">Más acciones</span>
                                                 </Button>
                                             </DropdownMenuTrigger>
-                                            <DropdownMenuContent align="end">
-                                                <DropdownMenuItem onClick={() => onEdit(row)}>
+                                            <DropdownMenuContent align="end" className="w-[160px]">
+                                                <DropdownMenuItem onSelect={(e) => { e.preventDefault(); onEdit(row); }}>
                                                     <Pencil className="mr-2 h-4 w-4" />
-                                                    Editar
+                                                    Editar Ficha
                                                 </DropdownMenuItem>
-                                                <DropdownMenuItem onClick={() => handleDelete(row.id)} className="text-destructive">
+                                                <DropdownMenuItem 
+                                                    onSelect={(e) => { e.preventDefault(); handleDelete(row.id); }}
+                                                    className="text-destructive focus:bg-destructive/10 focus:text-destructive"
+                                                >
                                                     <Trash2 className="mr-2 h-4 w-4" />
                                                     Eliminar
                                                 </DropdownMenuItem>
@@ -171,10 +174,13 @@ export function ProductsTable({ products, onEdit, role = 'Admin' }: ProductsTabl
                             )}
                         </TableRow>
                     ))}
-                    {displayRows.length === 0 && (
+                    {products.length === 0 && (
                         <TableRow>
-                            <TableCell colSpan={role === 'Admin' ? 7 : 6} className="text-center py-8 text-muted-foreground">
-                                No hay productos en el inventario.
+                            <TableCell colSpan={role === 'Admin' ? 7 : 6} className="text-center py-12 text-muted-foreground">
+                                <div className="flex flex-col items-center gap-2 opacity-40">
+                                    <Loader2 className="h-8 w-8 animate-spin" />
+                                    <p>Sincronizando catálogo...</p>
+                                </div>
                             </TableCell>
                         </TableRow>
                     )}

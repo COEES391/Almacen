@@ -1,5 +1,6 @@
 
 'use client';
+
 import { useState, useMemo } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -9,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { collection } from 'firebase/firestore';
 import type { Product } from "@/lib/definitions";
-import { PlusCircle, Barcode, X, Loader2, Warehouse } from "lucide-react";
+import { PlusCircle, Barcode, X, Loader2 } from "lucide-react";
 import { useRole } from "@/lib/role-context";
 import {
   Dialog,
@@ -48,22 +49,16 @@ export default function ProductsPage() {
     };
 
     const handleEditProduct = (product: Product) => {
-        if (role === 'Empleado') return;
-        // Pequeño retardo para asegurar que el menú se cierre antes de abrir el diálogo
-        // Esto evita bloqueos de foco en Radix UI que impiden ediciones sucesivas.
-        setTimeout(() => {
-            setSelectedProduct(product);
-            setIsDialogOpen(true);
-        }, 50);
+        setSelectedProduct(product);
+        setIsDialogOpen(true);
     };
 
     const handleCloseDialog = () => {
         setIsDialogOpen(false);
-        // Limpiamos el producto seleccionado al cerrar para permitir la siguiente edición
+        // La limpieza del producto seleccionado se hace al cerrar para que el formulario se desmonte
         setTimeout(() => setSelectedProduct(null), 100);
     }
 
-    // Extraer lista única de almacenes para el filtro
     const warehouses = useMemo(() => {
         if (!productsList) return [];
         const allWarehouses = productsList.flatMap(p => p.locations?.map(l => l.warehouse) || []);
@@ -73,7 +68,6 @@ export default function ProductsPage() {
     const filteredProducts = useMemo(() => {
         let products = productsList || [];
         
-        // 1. Filtro por término de búsqueda
         if (searchTerm) {
             const term = searchTerm.toLowerCase();
             products = products.filter(p => 
@@ -83,7 +77,6 @@ export default function ProductsPage() {
             );
         }
 
-        // 2. Filtro por almacén
         if (warehouseFilter !== 'all') {
             products = products.map(p => {
                 const filteredLocations = p.locations.filter(l => l.warehouse === warehouseFilter);
@@ -99,7 +92,7 @@ export default function ProductsPage() {
 
     if (isLoading) {
         return (
-            <div className="flex items-center justify-center h-[60vh]">
+            <div className="flex items-center justify-center min-h-[60vh]">
                 <Loader2 className="h-8 w-8 animate-spin text-primary" />
             </div>
         );
@@ -107,23 +100,23 @@ export default function ProductsPage() {
 
     return (
         <div className="flex flex-col gap-6">
-            <div className="flex flex-col md:flex-row gap-4 items-start md:items-center justify-between">
+            <div className="flex items-center justify-between">
                 <div>
-                    <h1 className="text-3xl font-bold tracking-tight">Gestión de Productos</h1>
-                    <p className="text-muted-foreground">Administre su catálogo completo sincronizado con la nube.</p>
+                    <h1 className="text-3xl font-headline tracking-tight">Gestión de Productos</h1>
+                    <p className="text-muted-foreground">Administre su catálogo completo sincronizado en tiempo real.</p>
                 </div>
                 {role === 'Admin' && (
                     <Button onClick={handleAddProduct} className="bg-primary hover:bg-primary/90 shadow-sm">
                         <PlusCircle className="mr-2 h-4 w-4" />
-                        Agregar nuevo producto
+                        Nuevo Producto
                     </Button>
                 )}
             </div>
 
             <Card className="border-none shadow-md overflow-hidden">
                 <CardHeader className="pb-3 bg-muted/20">
-                    <CardTitle className="text-lg">Filtros y Búsqueda</CardTitle>
-                    <CardDescription>Busque productos por nombre, SKU, proveedor o almacén.</CardDescription>
+                    <CardTitle className="text-lg">Filtros Inteligentes</CardTitle>
+                    <CardDescription>Busque productos por nombre, SKU o filtre por almacén específico.</CardDescription>
                 </CardHeader>
                 <CardContent className="pt-6">
                     <div className="flex flex-col md:flex-row gap-4">
@@ -141,24 +134,20 @@ export default function ProductsPage() {
                                 <Button 
                                     variant="ghost" 
                                     size="icon" 
-                                    className="absolute inset-y-0 right-0 h-full px-3 text-muted-foreground hover:bg-transparent"
+                                    className="absolute inset-y-0 right-0 h-full px-3 text-muted-foreground hover:text-foreground"
                                     onClick={() => setSearchTerm('')}
                                 >
                                     <X className="h-4 w-4" />
                                 </Button>
                             )}
                         </div>
-                        
-                        <div className="w-full md:w-64">
+                        <div className="w-full md:w-[240px]">
                             <Select value={warehouseFilter} onValueChange={setWarehouseFilter}>
                                 <SelectTrigger className="h-11 border-primary/20">
-                                    <div className="flex items-center gap-2">
-                                        <Warehouse className="h-4 w-4 text-primary" />
-                                        <SelectValue placeholder="Filtrar por Almacén" />
-                                    </div>
+                                    <SelectValue placeholder="Almacén de filtrado" />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem value="all">Todos los Almacenes</SelectItem>
+                                    <SelectItem value="all">Todas las Bodegas</SelectItem>
                                     {warehouses.map(w => (
                                         <SelectItem key={w} value={w}>{w}</SelectItem>
                                     ))}
@@ -178,16 +167,16 @@ export default function ProductsPage() {
             <Dialog open={isDialogOpen} onOpenChange={(open) => {
                 if (!open) handleCloseDialog();
             }}>
-                <DialogContent className="sm:max-w-md">
+                <DialogContent className="sm:max-w-[500px]">
                     <DialogHeader>
-                        <DialogTitle>{selectedProduct ? 'Editar Producto' : 'Agregar Nuevo Producto'}</DialogTitle>
+                        <DialogTitle>{selectedProduct ? 'Editar Producto' : 'Crear Producto'}</DialogTitle>
                         <DialogDescription>
-                           Los cambios realizados aquí se sincronizarán inmediatamente con la base de datos central.
+                           Complete la información técnica. Los cambios se reflejarán instantáneamente en todo el sistema.
                         </DialogDescription>
                     </DialogHeader>
                     {isDialogOpen && (
                       <ProductForm 
-                          key={selectedProduct?.id || 'new-product-form'}
+                          key={selectedProduct?.id || 'new'}
                           product={selectedProduct} 
                           onSuccess={handleCloseDialog} 
                       />
