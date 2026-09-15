@@ -50,7 +50,7 @@ export default function ProductsPage() {
 
     const handleEditProduct = (product: Product) => {
         // Usamos un pequeño delay para asegurar que el DropdownMenu se cierre
-        // y libere el foco antes de abrir el diálogo.
+        // y libere el foco antes de abrir el diálogo, evitando bloqueos de Radix.
         setTimeout(() => {
             setSelectedProduct(product);
             setIsDialogOpen(true);
@@ -59,7 +59,8 @@ export default function ProductsPage() {
 
     const handleCloseDialog = () => {
         setIsDialogOpen(false);
-        setSelectedProduct(null);
+        // Limpiamos la selección después de un pequeño respiro para que el diálogo se cierre
+        setTimeout(() => setSelectedProduct(null), 150);
     }
 
     const warehouses = useMemo(() => {
