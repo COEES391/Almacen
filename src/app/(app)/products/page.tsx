@@ -49,19 +49,16 @@ export default function ProductsPage() {
     };
 
     const handleEditProduct = (product: Product) => {
-        // Usamos un pequeño delay para asegurar que el DropdownMenu se cierre
-        // y libere el foco antes de abrir el diálogo, evitando bloqueos de Radix.
-        setTimeout(() => {
-            setSelectedProduct(product);
-            setIsDialogOpen(true);
-        }, 10);
+        setSelectedProduct(product);
+        setIsDialogOpen(true);
     };
 
-    const handleCloseDialog = () => {
-        setIsDialogOpen(false);
-        // Limpiamos la selección después de un pequeño respiro para que el diálogo se cierre
-        setTimeout(() => setSelectedProduct(null), 150);
-    }
+    const handleOpenChange = (open: boolean) => {
+        setIsDialogOpen(open);
+        if (!open) {
+            setSelectedProduct(null);
+        }
+    };
 
     const warehouses = useMemo(() => {
         if (!productsList) return [];
@@ -168,9 +165,7 @@ export default function ProductsPage() {
                 </CardContent>
             </Card>
 
-            <Dialog open={isDialogOpen} onOpenChange={(open) => {
-                if (!open) handleCloseDialog();
-            }}>
+            <Dialog open={isDialogOpen} onOpenChange={handleOpenChange}>
                 <DialogContent className="sm:max-w-[500px]">
                     <DialogHeader>
                         <DialogTitle>{selectedProduct ? 'Editar Producto' : 'Crear Producto'}</DialogTitle>
@@ -180,9 +175,9 @@ export default function ProductsPage() {
                     </DialogHeader>
                     {isDialogOpen && (
                       <ProductForm 
-                          key={selectedProduct?.id || 'new'}
+                          key={selectedProduct?.id || 'new-product-form'}
                           product={selectedProduct} 
-                          onSuccess={handleCloseDialog} 
+                          onSuccess={() => handleOpenChange(false)} 
                       />
                     )}
                 </DialogContent>

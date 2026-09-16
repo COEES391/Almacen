@@ -38,18 +38,16 @@ export default function DashboardPage() {
     const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
 
     const handleEditProduct = (product: Product) => {
-        if (role === 'Empleado') return;
-        // Pequeño delay para asegurar limpieza de foco de menús
-        setTimeout(() => {
-            setSelectedProduct(product);
-            setIsEditDialogOpen(true);
-        }, 10);
+        setSelectedProduct(product);
+        setIsEditDialogOpen(true);
     };
 
-    const handleCloseEditDialog = () => {
-        setIsEditDialogOpen(false);
-        setSelectedProduct(null);
-    }
+    const handleOpenEditChange = (open: boolean) => {
+        setIsEditDialogOpen(open);
+        if (!open) {
+            setSelectedProduct(null);
+        }
+    };
 
     if (isLoading) {
         return (
@@ -111,9 +109,7 @@ export default function DashboardPage() {
                 </Card>
             </div>
 
-             <Dialog open={isEditDialogOpen} onOpenChange={(open) => {
-                 if (!open) handleCloseEditDialog();
-             }}>
+             <Dialog open={isEditDialogOpen} onOpenChange={handleOpenEditChange}>
                 <DialogContent className="sm:max-w-md">
                     <DialogHeader>
                         <DialogTitle>Editar Producto</DialogTitle>
@@ -123,9 +119,9 @@ export default function DashboardPage() {
                     </DialogHeader>
                     {isEditDialogOpen && (
                       <ProductForm 
-                          key={selectedProduct?.id || 'dash-edit-form'}
+                          key={selectedProduct?.id || 'dashboard-edit-form'}
                           product={selectedProduct} 
-                          onSuccess={handleCloseEditDialog} 
+                          onSuccess={() => handleOpenEditChange(false)} 
                       />
                     )}
                 </DialogContent>
