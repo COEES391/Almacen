@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useMemo } from "react";
@@ -19,7 +18,6 @@ export default function WarehousesPage() {
     const db = useFirestore();
     const { toast } = useToast();
 
-    // Estado para el sistema de intercambio/transferencia
     const [selectedProductId, setSelectedProductId] = useState("");
     const [sourceWarehouse, setSourceWarehouse] = useState("");
     const [targetWarehouse, setTargetWarehouse] = useState("");
@@ -38,7 +36,6 @@ export default function WarehousesPage() {
         return products?.find(p => p.id === selectedProductId) || null;
     }, [selectedProductId, products]);
 
-    // Al seleccionar producto, rellenar almacén origen con el que tenga más stock y su unidad
     const handleProductChange = (id: string) => {
         setSelectedProductId(id);
         const prod = products?.find(p => p.id === id);
@@ -53,12 +50,10 @@ export default function WarehousesPage() {
         }
     };
 
-    // Obtener las bodegas disponibles en el origen para el producto seleccionado
     const availableSourceWarehouses = useMemo(() => {
         return selectedProduct?.locations || [];
     }, [selectedProduct]);
 
-    // Todas las bodegas únicas registradas en el sistema para el destino
     const allRegisteredWarehouses = useMemo(() => {
         const warehouses = new Set<string>();
         products?.forEach(p => {
@@ -78,7 +73,6 @@ export default function WarehousesPage() {
         );
     }
 
-    // Agrupar datos por bodega para los paneles informativos
     const warehouseData = products?.reduce((acc, product) => {
         product.locations?.forEach(loc => {
             if (!loc.warehouse) return;
@@ -127,7 +121,6 @@ export default function WarehousesPage() {
         try {
             const productRef = doc(db, 'inventory_items', selectedProduct.id);
             
-            // Actualizar stock de ubicaciones de forma atómica en memoria
             let targetFound = false;
             let updatedLocations = selectedProduct.locations.map(loc => {
                 if (loc.warehouse === sourceWarehouse) {
@@ -144,16 +137,13 @@ export default function WarehousesPage() {
                 updatedLocations.push({ warehouse: targetWarehouse, quantity: quantity, unit: unit });
             }
 
-            // Eliminar ubicaciones con cantidad 0 si aplica para limpieza de estructura limpia
             updatedLocations = updatedLocations.filter(loc => loc.quantity >= 0);
 
-            // Escribir cambios no bloqueantes en Firestore
             updateDocumentNonBlocking(productRef, {
                 locations: updatedLocations,
                 updatedAt: new Date().toISOString()
             });
 
-            // Registrar log histórico de salida del origen
             const logsRef = collection(db, 'stock_logs');
             addDocumentNonBlocking(logsRef, {
                 productId: selectedProduct.id,
@@ -168,7 +158,6 @@ export default function WarehousesPage() {
                 warehouse: sourceWarehouse
             });
 
-            // Registrar log histórico de entrada al destino
             addDocumentNonBlocking(logsRef, {
                 productId: selectedProduct.id,
                 productName: selectedProduct.name,
@@ -187,7 +176,6 @@ export default function WarehousesPage() {
                 description: `Se transfirieron ${quantity} ${unit}(s) de ${selectedProduct.name} con éxito.`,
             });
 
-            // Limpieza de estado
             setSelectedProductId("");
             setSourceWarehouse("");
             setTargetWarehouse("");
@@ -208,7 +196,6 @@ export default function WarehousesPage() {
                 </div>
             </div>
 
-            {/* Panel de Intercambio de Productos */}
             <Card className="border-2 border-primary/20 shadow-md">
                 <CardHeader className="bg-primary/5">
                     <CardTitle className="text-xl font-headline flex items-center gap-2 text-primary">
@@ -227,7 +214,7 @@ export default function WarehousesPage() {
                                 <SelectTrigger className="border-primary/20 h-11">
                                     <SelectValue placeholder="Elija un producto..." />
                                 </SelectTrigger>
-                                <SelectContent className="max-h-[400px] overflow-y-auto">
+                                <SelectContent className="max-h-[300px] overflow-y-auto">
                                     {products?.map(p => (
                                         <SelectItem key={p.id} value={p.id}>{p.name} ({p.sku})</SelectItem>
                                     ))}
@@ -291,7 +278,6 @@ export default function WarehousesPage() {
                 </CardContent>
             </Card>
 
-            {/* Listado de Bodegas y su Contenido Consolidados */}
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                 {warehouses.map((wh) => (
                     <Card key={wh.name} className="overflow-hidden border-none shadow-md hover:shadow-lg transition-shadow">
