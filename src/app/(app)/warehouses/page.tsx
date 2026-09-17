@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useMemo } from "react";
@@ -382,13 +381,13 @@ export default function WarehousesPage() {
 
                     <div className="flex-1 overflow-hidden p-6 bg-card">
                         <ScrollArea className="h-[65vh] border rounded-lg shadow-inner bg-white">
-                            <Table>
-                                <TableHeader className="bg-muted/50 sticky top-0 z-10 shadow-sm">
+                            <Table className="border-collapse">
+                                <TableHeader className="bg-muted/80 sticky top-0 z-20 shadow-md">
                                     <TableRow className="hover:bg-transparent">
-                                        <TableHead className="font-black text-primary/70 uppercase text-[11px]">Producto</TableHead>
-                                        <TableHead className="font-black text-primary/70 uppercase text-[11px]">SKU</TableHead>
-                                        <TableHead className="text-right font-black text-primary/70 uppercase text-[11px]">Cantidad</TableHead>
-                                        <TableHead className="font-black text-primary/70 uppercase text-[11px]">Unidad</TableHead>
+                                        <TableHead className="font-black text-primary/70 uppercase text-[11px] h-10">Producto</TableHead>
+                                        <TableHead className="font-black text-primary/70 uppercase text-[11px] h-10">SKU</TableHead>
+                                        <TableHead className="text-right font-black text-primary/70 uppercase text-[11px] h-10">Cantidad</TableHead>
+                                        <TableHead className="font-black text-primary/70 uppercase text-[11px] h-10">Unidad</TableHead>
                                     </TableRow>
                                 </TableHeader>
                                 <TableBody>
