@@ -5,7 +5,7 @@ import { useCollection, useFirestore, useMemoFirebase } from "@/firebase";
 import { collection, doc } from "firebase/firestore";
 import type { Product } from "@/lib/definitions";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Loader2, Warehouse, Package, ArrowRight, RefreshCw, CheckCircle2 } from "lucide-react";
+import { Loader2, Warehouse, Package, ArrowRight, RefreshCw } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -41,10 +41,12 @@ export default function WarehousesPage() {
     const handleProductChange = (id: string) => {
         setSelectedProductId(id);
         const prod = products?.find(p => p.id === id);
-        if (prod && prod.locations.length > 0) {
+        if (prod && prod.locations && prod.locations.length > 0) {
             const bestLoc = [...prod.locations].sort((a, b) => b.quantity - a.quantity)[0];
             setSourceWarehouse(bestLoc.warehouse);
-            setUnit(bestLoc.unit);
+            if (bestLoc.unit) {
+                setUnit(bestLoc.unit);
+            }
         } else {
             setSourceWarehouse("");
         }
@@ -77,7 +79,8 @@ export default function WarehousesPage() {
 
     // Agrupar datos por bodega para los paneles informativos
     const warehouseData = products?.reduce((acc, product) => {
-        product.locations.forEach(loc => {
+        product.locations?.forEach(loc => {
+            if (!loc.warehouse) return;
             if (!acc[loc.warehouse]) {
                 acc[loc.warehouse] = {
                     name: loc.warehouse,
@@ -88,7 +91,9 @@ export default function WarehousesPage() {
             }
             acc[loc.warehouse].productCount += 1;
             acc[loc.warehouse].totalItems += loc.quantity;
-            acc[loc.warehouse].units.add(loc.unit);
+            if (loc.unit) {
+                acc[loc.warehouse].units.add(loc.unit);
+            }
         });
         return acc;
     }, {} as Record<string, { name: string, productCount: number, totalItems: number, units: Set<string> }>) || {};
@@ -206,7 +211,7 @@ export default function WarehousesPage() {
             <Card className="border-2 border-primary/20 shadow-md">
                 <CardHeader className="bg-primary/5">
                     <CardTitle className="text-xl font-headline flex items-center gap-2 text-primary">
-                        <RefreshCw className="h-5 w-5 animate-spin-slow" />
+                        <RefreshCw className="h-5 w-5" />
                         Sistema de Intercambio / Transferencia de Productos
                     </CardTitle>
                     <CardDescription>
@@ -234,7 +239,7 @@ export default function WarehousesPage() {
                             <Select value={sourceWarehouse} onValueChange={(val) => {
                                 setSourceWarehouse(val);
                                 const currentLoc = selectedProduct?.locations.find(l => l.warehouse === val);
-                                if (currentLoc) setUnit(currentLoc.unit);
+                                if (currentLoc && currentLoc.unit) setUnit(currentLoc.unit);
                             }}>
                                 <SelectTrigger className="border-primary/20 h-11">
                                     <SelectValue placeholder="Origen..." />
@@ -242,7 +247,7 @@ export default function WarehousesPage() {
                                 <SelectContent>
                                     {availableSourceWarehouses.map(loc => (
                                         <SelectItem key={loc.warehouse} value={loc.warehouse}>
-                                            {loc.warehouse} ({loc.quantity} {loc.unit})
+                                            {loc.warehouse} ({loc.quantity} {loc.unit || 'Pieza'})
                                         </SelectItem>
                                     ))}
                                 </SelectContent>
@@ -315,10 +320,12 @@ export default function WarehousesPage() {
                             <div className="pt-2">
                                 <span className="text-[10px] font-black uppercase text-muted-foreground block mb-2">Unidades Manejadas</span>
                                 <div className="flex flex-wrap gap-1">
-                                    {Array.from(wh.units).map(unit => (
-                                        <Badge key={unit} variant="secondary" className="text-[9px] bg-primary/10 text-primary border-none">
-                                            {unit.toUpperCase()}
-                                        </Badge>
+                                    {Array.from(wh.units).map(unitItem => (
+                                        unitItem && (
+                                            <Badge key={unitItem} variant="secondary" className="text-[9px] bg-primary/10 text-primary border-none">
+                                                {unitItem.toUpperCase()}
+                                            </Badge>
+                                        )
                                     ))}
                                 </div>
                             </div>
