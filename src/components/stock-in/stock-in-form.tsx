@@ -198,7 +198,7 @@ export function StockInForm({ products }: StockInFormProps) {
                         <SelectValue placeholder="Seleccione producto" />
                       </SelectTrigger>
                     </FormControl>
-                    <SelectContent>
+                    <SelectContent className="max-h-[400px] overflow-y-auto">
                       {products.map(product => (
                         <SelectItem key={product.id} value={product.id}>
                             {product.name} ({product.sku})
@@ -228,7 +228,7 @@ export function StockInForm({ products }: StockInFormProps) {
                         <SelectValue placeholder="Seleccione..." />
                       </SelectTrigger>
                     </FormControl>
-                    <SelectContent>
+                    <SelectContent className="max-h-[300px] overflow-y-auto">
                       {allRegisteredWarehouses.map(w => (
                         <SelectItem key={w} value={w}>{w}</SelectItem>
                       ))}

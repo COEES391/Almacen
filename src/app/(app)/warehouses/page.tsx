@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useMemo } from "react";
@@ -226,7 +227,7 @@ export default function WarehousesPage() {
                                 <SelectTrigger className="border-primary/20 h-11">
                                     <SelectValue placeholder="Elija un producto..." />
                                 </SelectTrigger>
-                                <SelectContent className="max-h-[400px]">
+                                <SelectContent className="max-h-[400px] overflow-y-auto">
                                     {products?.map(p => (
                                         <SelectItem key={p.id} value={p.id}>{p.name} ({p.sku})</SelectItem>
                                     ))}
@@ -244,7 +245,7 @@ export default function WarehousesPage() {
                                 <SelectTrigger className="border-primary/20 h-11">
                                     <SelectValue placeholder="Origen..." />
                                 </SelectTrigger>
-                                <SelectContent className="max-h-[300px]">
+                                <SelectContent className="max-h-[300px] overflow-y-auto">
                                     {availableSourceWarehouses.map(loc => (
                                         <SelectItem key={loc.warehouse} value={loc.warehouse}>
                                             {loc.warehouse} ({loc.quantity} {loc.unit || 'Pieza'})
@@ -260,7 +261,7 @@ export default function WarehousesPage() {
                                 <SelectTrigger className="border-primary/20 h-11">
                                     <SelectValue placeholder="Destino..." />
                                 </SelectTrigger>
-                                <SelectContent className="max-h-[300px]">
+                                <SelectContent className="max-h-[300px] overflow-y-auto">
                                     {allRegisteredWarehouses.map(w => (
                                         <SelectItem key={w} value={w}>{w}</SelectItem>
                                     ))}
