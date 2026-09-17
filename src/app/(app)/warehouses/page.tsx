@@ -36,7 +36,6 @@ export default function WarehousesPage() {
     const [unit, setUnit] = useState<'Pieza' | 'Caja' | 'Garrafa' | 'Cubeta' | 'Tambo'>('Pieza');
     const [isTransferring, setIsTransferring] = useState(false);
     
-    // Estado para la ventana emergente de inventario detallado
     const [viewingWarehouse, setViewingWarehouse] = useState<string | null>(null);
 
     const productsQuery = useMemoFirebase(() => {
@@ -79,7 +78,6 @@ export default function WarehousesPage() {
         return Array.from(warehouses).sort();
     }, [products]);
 
-    // Filtrar productos para la ventana emergente de detalle
     const warehouseProductsDetail = useMemo(() => {
         if (!viewingWarehouse || !products) return [];
         return products.filter(p => 
@@ -366,7 +364,6 @@ export default function WarehousesPage() {
                 )}
             </div>
 
-            {/* Ventana Emergente de Inventario Detallado */}
             <Dialog open={!!viewingWarehouse} onOpenChange={(open) => !open && setViewingWarehouse(null)}>
                 <DialogContent className="sm:max-w-4xl max-h-[95vh] flex flex-col p-0 overflow-hidden shadow-2xl border-primary/20">
                     <DialogHeader className="p-6 border-b bg-primary/5">
@@ -381,7 +378,7 @@ export default function WarehousesPage() {
                     </DialogHeader>
 
                     <div className="flex-1 overflow-hidden p-6 bg-card">
-                        <ScrollArea type="always" className="h-[75vh] border rounded-lg shadow-inner bg-white pr-8">
+                        <ScrollArea type="always" className="h-[65vh] border rounded-lg shadow-inner bg-white pr-8">
                             <Table className="border-collapse">
                                 <TableHeader className="bg-muted/80 sticky top-0 z-20 shadow-md">
                                     <TableRow className="hover:bg-transparent">
