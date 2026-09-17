@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useMemo } from "react";
@@ -6,7 +5,7 @@ import { useCollection, useFirestore, useMemoFirebase } from "@/firebase";
 import { collection, doc } from "firebase/firestore";
 import type { Product } from "@/lib/definitions";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Loader2, Warehouse, Package, ArrowRight, RefreshCw, Box, ClipboardList, Search } from "lucide-react";
+import { Loader2, Warehouse, Package, ArrowRight, RefreshCw, Box, ClipboardList, Search, FileDown, Table as TableIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -24,6 +23,9 @@ import {
 } from "@/components/ui/dialog";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import * as XLSX from 'xlsx';
+import { jsPDF } from 'jspdf';
+import autoTable from 'jspdf-autotable';
 
 export default function WarehousesPage() {
     const db = useFirestore();
@@ -87,6 +89,63 @@ export default function WarehousesPage() {
             currentLoc: p.locations.find(loc => loc.warehouse === viewingWarehouse)
         }));
     }, [viewingWarehouse, products]);
+
+    const exportWarehouseExcel = () => {
+        if (!viewingWarehouse || warehouseProductsDetail.length === 0) return;
+        
+        const dataToExport = warehouseProductsDetail.map(p => ({
+            Producto: p.name,
+            SKU: p.sku,
+            Bodega: viewingWarehouse,
+            Cantidad: p.currentLoc?.quantity || 0,
+            Unidad: p.currentLoc?.unit || 'Pieza',
+            'Última Actualización': p.lastUpdated || 'N/A'
+        }));
+
+        const worksheet = XLSX.utils.json_to_sheet(dataToExport);
+        const workbook = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(workbook, worksheet, "Inventario");
+        XLSX.writeFile(workbook, `Inventario_${viewingWarehouse.replace(/\s+/g, '_')}.xlsx`);
+        
+        toast({
+            title: "Excel generado",
+            description: `Inventario de ${viewingWarehouse} descargado con éxito.`,
+        });
+    };
+
+    const exportWarehousePDF = () => {
+        if (!viewingWarehouse || warehouseProductsDetail.length === 0) return;
+        
+        const doc = new jsPDF();
+        const tableData = warehouseProductsDetail.map(p => [
+            p.name,
+            p.sku,
+            p.currentLoc?.quantity.toString() || '0',
+            p.currentLoc?.unit || 'Pieza'
+        ]);
+
+        doc.setFontSize(18);
+        doc.text(`Inventario Detallado: ${viewingWarehouse}`, 14, 22);
+        doc.setFontSize(11);
+        doc.setTextColor(100);
+        doc.text(`Generado el: ${new Date().toLocaleString()}`, 14, 30);
+        doc.text(`LUBATOL PRO - Control de Almacenes`, 14, 35);
+
+        autoTable(doc, {
+            startY: 40,
+            head: [['Producto', 'SKU', 'Cantidad', 'Unidad']],
+            body: tableData,
+            theme: 'striped',
+            headStyles: { fillColor: [0, 102, 102] },
+        });
+
+        doc.save(`Inventario_${viewingWarehouse.replace(/\s+/g, '_')}.pdf`);
+        
+        toast({
+            title: "PDF generado",
+            description: `Reporte de ${viewingWarehouse} descargado con éxito.`,
+        });
+    };
 
     if (isLoading) {
         return (
@@ -418,14 +477,25 @@ export default function WarehousesPage() {
                         </ScrollArea>
                     </div>
 
-                    <DialogFooter className="p-4 border-t bg-muted/20 gap-3">
-                        <Button variant="outline" onClick={() => setViewingWarehouse(null)} className="w-full sm:w-auto uppercase font-bold border-primary/20 hover:bg-primary/5">
+                    <DialogFooter className="p-4 border-t bg-muted/20 flex flex-wrap gap-2 sm:justify-end">
+                        <Button variant="outline" onClick={() => setViewingWarehouse(null)} className="flex-1 sm:flex-none uppercase font-bold border-primary/20 hover:bg-primary/5">
                             Cerrar Inventario
                         </Button>
-                        <Button asChild className="w-full sm:w-auto bg-primary text-primary-foreground font-bold uppercase shadow-lg">
-                            <Link href={`/products?warehouse=${encodeURIComponent(viewingWarehouse || '')}`}>
-                                Ir a Gestión Completa
-                            </Link>
+                        <Button 
+                            variant="outline" 
+                            onClick={exportWarehouseExcel}
+                            className="flex-1 sm:flex-none gap-2 border-green-600/30 text-green-700 hover:bg-green-50 font-bold uppercase"
+                        >
+                            <TableIcon className="h-4 w-4" />
+                            Excel
+                        </Button>
+                        <Button 
+                            variant="outline" 
+                            onClick={exportWarehousePDF}
+                            className="flex-1 sm:flex-none gap-2 border-red-600/30 text-red-700 hover:bg-red-50 font-bold uppercase"
+                        >
+                            <FileDown className="h-4 w-4" />
+                            PDF
                         </Button>
                     </DialogFooter>
                 </DialogContent>
