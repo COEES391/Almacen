@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useMemo } from "react";
@@ -5,7 +6,7 @@ import { useCollection, useFirestore, useMemoFirebase } from "@/firebase";
 import { collection, doc } from "firebase/firestore";
 import type { Product } from "@/lib/definitions";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Loader2, Warehouse, Package, ArrowRight, RefreshCw } from "lucide-react";
+import { Loader2, Warehouse, Package, ArrowRight, RefreshCw, Box, ClipboardList, Search } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -13,6 +14,16 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { updateDocumentNonBlocking, addDocumentNonBlocking } from "@/firebase";
+import {
+    Dialog,
+    DialogContent,
+    DialogHeader,
+    DialogTitle,
+    DialogDescription,
+    DialogFooter,
+} from "@/components/ui/dialog";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 export default function WarehousesPage() {
     const db = useFirestore();
@@ -24,6 +35,9 @@ export default function WarehousesPage() {
     const [quantity, setQuantity] = useState(1);
     const [unit, setUnit] = useState<'Pieza' | 'Caja' | 'Garrafa' | 'Cubeta' | 'Tambo'>('Pieza');
     const [isTransferring, setIsTransferring] = useState(false);
+    
+    // Estado para la ventana emergente de inventario detallado
+    const [viewingWarehouse, setViewingWarehouse] = useState<string | null>(null);
 
     const productsQuery = useMemoFirebase(() => {
         if (!db) return null;
@@ -64,6 +78,17 @@ export default function WarehousesPage() {
         if (warehouses.size === 0) warehouses.add('Almacén Principal');
         return Array.from(warehouses).sort();
     }, [products]);
+
+    // Filtrar productos para la ventana emergente de detalle
+    const warehouseProductsDetail = useMemo(() => {
+        if (!viewingWarehouse || !products) return [];
+        return products.filter(p => 
+            p.locations.some(loc => loc.warehouse === viewingWarehouse && loc.quantity > 0)
+        ).map(p => ({
+            ...p,
+            currentLoc: p.locations.find(loc => loc.warehouse === viewingWarehouse)
+        }));
+    }, [viewingWarehouse, products]);
 
     if (isLoading) {
         return (
@@ -191,7 +216,7 @@ export default function WarehousesPage() {
         <div className="flex flex-col gap-6">
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                 <div>
-                    <h1 className="text-3xl font-headline tracking-tight text-primary">Control e Intercambio de Bodegas</h1>
+                    <h1 className="text-3xl font-headline tracking-tight text-primary uppercase">Control e Intercambio de Bodegas</h1>
                     <p className="text-muted-foreground">Resumen global de existencias y sistema de intercambio de insumos en tiempo real.</p>
                 </div>
             </div>
@@ -317,11 +342,14 @@ export default function WarehousesPage() {
                                 </div>
                             </div>
 
-                            <Button variant="outline" size="sm" className="w-full mt-4 group" asChild>
-                                <Link href={`/products?warehouse=${encodeURIComponent(wh.name)}`}>
-                                    Ver Inventario Detallado
-                                    <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
-                                </Link>
+                            <Button 
+                                variant="outline" 
+                                size="sm" 
+                                className="w-full mt-4 group bg-primary/5 hover:bg-primary/10 border-primary/20 text-primary font-bold"
+                                onClick={() => setViewingWarehouse(wh.name)}
+                            >
+                                Ver Inventario Detallado
+                                <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
                             </Button>
                         </CardContent>
                     </Card>
@@ -337,6 +365,72 @@ export default function WarehousesPage() {
                     </Card>
                 )}
             </div>
+
+            {/* Ventana Emergente de Inventario Detallado */}
+            <Dialog open={!!viewingWarehouse} onOpenChange={(open) => !open && setViewingWarehouse(null)}>
+                <DialogContent className="sm:max-w-3xl max-h-[85vh] flex flex-col p-0 overflow-hidden">
+                    <DialogHeader className="p-6 border-b bg-primary/5">
+                        <DialogTitle className="flex items-center gap-2 text-2xl font-headline text-primary uppercase">
+                            <Box className="h-6 w-6" />
+                            Inventario: {viewingWarehouse}
+                        </DialogTitle>
+                        <DialogDescription className="font-bold flex items-center gap-2">
+                            <ClipboardList className="h-4 w-4 text-muted-foreground" />
+                            Mostrando {warehouseProductsDetail.length} productos con existencia activa.
+                        </DialogDescription>
+                    </DialogHeader>
+
+                    <div className="flex-1 overflow-hidden p-6">
+                        <ScrollArea className="h-[50vh] border rounded-md">
+                            <Table>
+                                <TableHeader className="bg-muted/50 sticky top-0 z-10">
+                                    <TableRow>
+                                        <TableHead>Producto</TableHead>
+                                        <TableHead>SKU</TableHead>
+                                        <TableHead className="text-right">Cantidad</TableHead>
+                                        <TableHead>Unidad</TableHead>
+                                    </TableRow>
+                                </TableHeader>
+                                <TableBody>
+                                    {warehouseProductsDetail.map((prod) => (
+                                        <TableRow key={prod.id} className="hover:bg-primary/5">
+                                            <TableCell className="font-bold text-sm">{prod.name}</TableCell>
+                                            <TableCell className="font-mono text-xs text-muted-foreground">{prod.sku}</TableCell>
+                                            <TableCell className="text-right font-black text-primary text-lg">
+                                                {prod.currentLoc?.quantity}
+                                            </TableCell>
+                                            <TableCell>
+                                                <Badge variant="outline" className="text-[10px] uppercase font-bold border-primary/30 text-primary">
+                                                    {prod.currentLoc?.unit || 'Pieza'}
+                                                </Badge>
+                                            </TableCell>
+                                        </TableRow>
+                                    ))}
+                                    {warehouseProductsDetail.length === 0 && (
+                                        <TableRow>
+                                            <TableCell colSpan={4} className="text-center py-10 opacity-50">
+                                                No hay productos con stock en esta bodega.
+                                            </TableCell>
+                                        </TableRow>
+                                    )}
+                                </TableBody>
+                            </Table>
+                        </ScrollArea>
+                    </div>
+
+                    <DialogFooter className="p-4 border-t bg-muted/20">
+                        <Button variant="outline" onClick={() => setViewingWarehouse(null)} className="w-full sm:w-auto uppercase font-bold">
+                            Cerrar Inventario
+                        </Button>
+                        <Button asChild className="w-full sm:w-auto bg-primary text-primary-foreground font-bold uppercase">
+                            <Link href={`/products?warehouse=${encodeURIComponent(viewingWarehouse || '')}`}>
+                                Ir a Gestión Completa
+                            </Link>
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
         </div>
     );
 }
+
