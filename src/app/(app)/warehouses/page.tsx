@@ -381,7 +381,7 @@ export default function WarehousesPage() {
                     </DialogHeader>
 
                     <div className="flex-1 overflow-hidden p-6 bg-card">
-                        <ScrollArea className="h-[65vh] border rounded-lg shadow-inner bg-white pr-4">
+                        <ScrollArea type="always" className="h-[65vh] border rounded-lg shadow-inner bg-white pr-6">
                             <Table className="border-collapse">
                                 <TableHeader className="bg-muted/80 sticky top-0 z-20 shadow-md">
                                     <TableRow className="hover:bg-transparent">
