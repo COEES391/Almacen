@@ -368,7 +368,7 @@ export default function WarehousesPage() {
 
             {/* Ventana Emergente de Inventario Detallado */}
             <Dialog open={!!viewingWarehouse} onOpenChange={(open) => !open && setViewingWarehouse(null)}>
-                <DialogContent className="sm:max-w-4xl max-h-[90vh] flex flex-col p-0 overflow-hidden shadow-2xl border-primary/20">
+                <DialogContent className="sm:max-w-4xl max-h-[95vh] flex flex-col p-0 overflow-hidden shadow-2xl border-primary/20">
                     <DialogHeader className="p-6 border-b bg-primary/5">
                         <DialogTitle className="flex items-center gap-2 text-2xl font-headline text-primary uppercase">
                             <Box className="h-6 w-6" />
@@ -381,7 +381,7 @@ export default function WarehousesPage() {
                     </DialogHeader>
 
                     <div className="flex-1 overflow-hidden p-6 bg-card">
-                        <ScrollArea type="always" className="h-[65vh] border rounded-lg shadow-inner bg-white pr-6">
+                        <ScrollArea type="always" className="h-[75vh] border rounded-lg shadow-inner bg-white pr-8">
                             <Table className="border-collapse">
                                 <TableHeader className="bg-muted/80 sticky top-0 z-20 shadow-md">
                                     <TableRow className="hover:bg-transparent">
