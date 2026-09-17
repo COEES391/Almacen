@@ -368,39 +368,39 @@ export default function WarehousesPage() {
 
             {/* Ventana Emergente de Inventario Detallado */}
             <Dialog open={!!viewingWarehouse} onOpenChange={(open) => !open && setViewingWarehouse(null)}>
-                <DialogContent className="sm:max-w-3xl max-h-[85vh] flex flex-col p-0 overflow-hidden">
+                <DialogContent className="sm:max-w-4xl max-h-[90vh] flex flex-col p-0 overflow-hidden shadow-2xl border-primary/20">
                     <DialogHeader className="p-6 border-b bg-primary/5">
                         <DialogTitle className="flex items-center gap-2 text-2xl font-headline text-primary uppercase">
                             <Box className="h-6 w-6" />
-                            Inventario: {viewingWarehouse}
+                            INVENTARIO: {viewingWarehouse}
                         </DialogTitle>
-                        <DialogDescription className="font-bold flex items-center gap-2">
-                            <ClipboardList className="h-4 w-4 text-muted-foreground" />
-                            Mostrando {warehouseProductsDetail.length} productos con existencia activa.
+                        <DialogDescription className="font-bold flex items-center gap-2 text-muted-foreground">
+                            <ClipboardList className="h-4 w-4" />
+                            Mostrando {warehouseProductsDetail.length} productos con existencia activa en esta bodega.
                         </DialogDescription>
                     </DialogHeader>
 
-                    <div className="flex-1 overflow-hidden p-6">
-                        <ScrollArea className="h-[50vh] border rounded-md">
+                    <div className="flex-1 overflow-hidden p-6 bg-card">
+                        <ScrollArea className="h-[65vh] border rounded-lg shadow-inner bg-white">
                             <Table>
-                                <TableHeader className="bg-muted/50 sticky top-0 z-10">
-                                    <TableRow>
-                                        <TableHead>Producto</TableHead>
-                                        <TableHead>SKU</TableHead>
-                                        <TableHead className="text-right">Cantidad</TableHead>
-                                        <TableHead>Unidad</TableHead>
+                                <TableHeader className="bg-muted/50 sticky top-0 z-10 shadow-sm">
+                                    <TableRow className="hover:bg-transparent">
+                                        <TableHead className="font-black text-primary/70 uppercase text-[11px]">Producto</TableHead>
+                                        <TableHead className="font-black text-primary/70 uppercase text-[11px]">SKU</TableHead>
+                                        <TableHead className="text-right font-black text-primary/70 uppercase text-[11px]">Cantidad</TableHead>
+                                        <TableHead className="font-black text-primary/70 uppercase text-[11px]">Unidad</TableHead>
                                     </TableRow>
                                 </TableHeader>
                                 <TableBody>
                                     {warehouseProductsDetail.map((prod) => (
-                                        <TableRow key={prod.id} className="hover:bg-primary/5">
-                                            <TableCell className="font-bold text-sm">{prod.name}</TableCell>
+                                        <TableRow key={prod.id} className="hover:bg-primary/5 transition-colors border-b border-muted/50">
+                                            <TableCell className="font-bold text-sm py-4">{prod.name}</TableCell>
                                             <TableCell className="font-mono text-xs text-muted-foreground">{prod.sku}</TableCell>
-                                            <TableCell className="text-right font-black text-primary text-lg">
+                                            <TableCell className="text-right font-black text-primary text-xl tabular-nums">
                                                 {prod.currentLoc?.quantity}
                                             </TableCell>
                                             <TableCell>
-                                                <Badge variant="outline" className="text-[10px] uppercase font-bold border-primary/30 text-primary">
+                                                <Badge variant="outline" className="text-[10px] uppercase font-bold border-primary/30 text-primary bg-primary/5">
                                                     {prod.currentLoc?.unit || 'Pieza'}
                                                 </Badge>
                                             </TableCell>
@@ -408,8 +408,11 @@ export default function WarehousesPage() {
                                     ))}
                                     {warehouseProductsDetail.length === 0 && (
                                         <TableRow>
-                                            <TableCell colSpan={4} className="text-center py-10 opacity-50">
-                                                No hay productos con stock en esta bodega.
+                                            <TableCell colSpan={4} className="text-center py-20 opacity-50">
+                                                <div className="flex flex-col items-center gap-2">
+                                                    <Box className="h-10 w-10 text-muted-foreground/30" />
+                                                    <p className="font-bold">No hay productos con stock en esta bodega.</p>
+                                                </div>
                                             </TableCell>
                                         </TableRow>
                                     )}
@@ -418,11 +421,11 @@ export default function WarehousesPage() {
                         </ScrollArea>
                     </div>
 
-                    <DialogFooter className="p-4 border-t bg-muted/20">
-                        <Button variant="outline" onClick={() => setViewingWarehouse(null)} className="w-full sm:w-auto uppercase font-bold">
+                    <DialogFooter className="p-4 border-t bg-muted/20 gap-3">
+                        <Button variant="outline" onClick={() => setViewingWarehouse(null)} className="w-full sm:w-auto uppercase font-bold border-primary/20 hover:bg-primary/5">
                             Cerrar Inventario
                         </Button>
-                        <Button asChild className="w-full sm:w-auto bg-primary text-primary-foreground font-bold uppercase">
+                        <Button asChild className="w-full sm:w-auto bg-primary text-primary-foreground font-bold uppercase shadow-lg">
                             <Link href={`/products?warehouse=${encodeURIComponent(viewingWarehouse || '')}`}>
                                 Ir a Gestión Completa
                             </Link>
@@ -433,4 +436,3 @@ export default function WarehousesPage() {
         </div>
     );
 }
-
