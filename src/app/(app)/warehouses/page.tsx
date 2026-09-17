@@ -226,7 +226,7 @@ export default function WarehousesPage() {
                                 <SelectTrigger className="border-primary/20 h-11">
                                     <SelectValue placeholder="Elija un producto..." />
                                 </SelectTrigger>
-                                <SelectContent>
+                                <SelectContent className="max-h-[400px]">
                                     {products?.map(p => (
                                         <SelectItem key={p.id} value={p.id}>{p.name} ({p.sku})</SelectItem>
                                     ))}
@@ -244,7 +244,7 @@ export default function WarehousesPage() {
                                 <SelectTrigger className="border-primary/20 h-11">
                                     <SelectValue placeholder="Origen..." />
                                 </SelectTrigger>
-                                <SelectContent>
+                                <SelectContent className="max-h-[300px]">
                                     {availableSourceWarehouses.map(loc => (
                                         <SelectItem key={loc.warehouse} value={loc.warehouse}>
                                             {loc.warehouse} ({loc.quantity} {loc.unit || 'Pieza'})
@@ -260,7 +260,7 @@ export default function WarehousesPage() {
                                 <SelectTrigger className="border-primary/20 h-11">
                                     <SelectValue placeholder="Destino..." />
                                 </SelectTrigger>
-                                <SelectContent>
+                                <SelectContent className="max-h-[300px]">
                                     {allRegisteredWarehouses.map(w => (
                                         <SelectItem key={w} value={w}>{w}</SelectItem>
                                     ))}
@@ -323,7 +323,7 @@ export default function WarehousesPage() {
                                     {Array.from(wh.units).map(unitItem => (
                                         unitItem && (
                                             <Badge key={unitItem} variant="secondary" className="text-[9px] bg-primary/10 text-primary border-none">
-                                                {unitItem.toUpperCase()}
+                                                {String(unitItem).toUpperCase()}
                                             </Badge>
                                         )
                                     ))}
