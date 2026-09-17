@@ -4,7 +4,7 @@
 import { usePathname } from 'next/navigation'
 import Link from 'next/link'
 import { SidebarMenu, SidebarMenuItem, SidebarMenuButton } from '@/components/ui/sidebar'
-import { Home, ArrowDownLeft, ArrowUpRight, Bell, Package, Users } from 'lucide-react'
+import { Home, ArrowDownLeft, ArrowUpRight, Bell, Package, Users, Warehouse } from 'lucide-react'
 import type { User } from '@/lib/definitions'
 
 const allNavItems = [
@@ -12,6 +12,7 @@ const allNavItems = [
   { href: '/products', icon: Package, label: 'Productos', roles: ['Admin'] },
   { href: '/stock-in', icon: ArrowDownLeft, label: 'Entrada de stock', roles: ['Admin'] },
   { href: '/stock-out', icon: ArrowUpRight, label: 'Salida de stock', roles: ['Admin', 'Empleado'] },
+  { href: '/warehouses', icon: Warehouse, label: 'Bodegas', roles: ['Admin', 'Empleado'] },
   { href: '/alerts', icon: Bell, label: 'Alertas', roles: ['Admin'] },
   { href: '/users', icon: Users, label: 'Usuarios', roles: ['Admin'] },
 ];

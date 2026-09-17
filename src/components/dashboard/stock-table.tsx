@@ -112,7 +112,7 @@ export function StockTable({ products, onEdit, role = 'Admin' }: StockTableProps
         const worksheet = XLSX.utils.json_to_sheet(dataToExport);
         const workbook = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(workbook, worksheet, "Inventario");
-        XLSX.writeFile(workbook, "Inventario_StokTrack_Pro.xlsx");
+        XLSX.writeFile(workbook, "Inventario_LUBATOL_PRO.xlsx");
         
         toast({
             title: "Excel generado",
@@ -132,7 +132,7 @@ export function StockTable({ products, onEdit, role = 'Admin' }: StockTableProps
         ]);
 
         doc.setFontSize(18);
-        doc.text("Reporte de Inventario Actual - StokTrack Pro", 14, 22);
+        doc.text("Reporte de Inventario Actual - LUBATOL PRO", 14, 22);
         doc.setFontSize(11);
         doc.setTextColor(100);
         doc.text(`Generado el: ${new Date().toLocaleString()}`, 14, 30);
@@ -145,7 +145,7 @@ export function StockTable({ products, onEdit, role = 'Admin' }: StockTableProps
             headStyles: { fillColor: [0, 102, 102] },
         });
 
-        doc.save("Inventario_StokTrack_Pro.pdf");
+        doc.save("Inventario_LUBATOL_PRO.pdf");
 
         toast({
             title: "PDF generado",
