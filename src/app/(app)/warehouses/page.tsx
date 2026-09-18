@@ -5,7 +5,7 @@ import { useCollection, useFirestore, useMemoFirebase } from "@/firebase";
 import { collection, doc } from "firebase/firestore";
 import type { Product } from "@/lib/definitions";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Loader2, Warehouse, Package, ArrowRight, RefreshCw, Box, ClipboardList, Search, FileDown, Table as TableIcon } from "lucide-react";
+import { Loader2, Warehouse, Package, ArrowRight, RefreshCw, Box, ClipboardList, Search, FileDown, Table as TableIcon, History } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -23,6 +23,7 @@ import {
 } from "@/components/ui/dialog";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { StockLogDialog } from "@/components/stock/stock-log-dialog";
 import * as XLSX from 'xlsx';
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
@@ -39,6 +40,7 @@ export default function WarehousesPage() {
     const [isTransferring, setIsTransferring] = useState(false);
     
     const [viewingWarehouse, setViewingWarehouse] = useState<string | null>(null);
+    const [isBitacoraOpen, setIsBitacoraOpen] = useState(false);
 
     const productsQuery = useMemoFirebase(() => {
         if (!db) return null;
@@ -276,6 +278,16 @@ export default function WarehousesPage() {
                     <h1 className="text-3xl font-headline tracking-tight text-primary uppercase">Control e Intercambio de Bodegas</h1>
                     <p className="text-muted-foreground">Resumen global de existencias y sistema de intercambio de insumos en tiempo real.</p>
                 </div>
+                <div className="w-full md:w-auto flex justify-end">
+                    <Button 
+                        variant="outline" 
+                        className="gap-2 border-primary/20 hover:bg-primary/5"
+                        onClick={() => setIsBitacoraOpen(true)}
+                    >
+                        <History className="h-4 w-4 text-primary" />
+                        Ver Bitácora de Movimientos
+                    </Button>
+                </div>
             </div>
 
             <Card className="border-2 border-primary/20 shadow-md">
@@ -500,6 +512,11 @@ export default function WarehousesPage() {
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
+
+            <StockLogDialog 
+                open={isBitacoraOpen} 
+                onOpenChange={setIsBitacoraOpen} 
+            />
         </div>
     );
 }
