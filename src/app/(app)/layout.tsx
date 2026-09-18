@@ -1,6 +1,6 @@
 'use client';
 
-import { SidebarProvider, Sidebar, SidebarInset, SidebarHeader, SidebarContent, SidebarFooter } from "@/components/ui/sidebar"
+import { SidebarProvider, Sidebar, SidebarInset, SidebarHeader, SidebarContent, SidebarFooter, SidebarTrigger } from "@/components/ui/sidebar"
 import { SideNav } from "@/components/nav/side-nav"
 import { Button } from "@/components/ui/button"
 import { Logo } from "@/components/icons"
@@ -15,6 +15,18 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     setMounted(true);
+    
+    // SISTEMA GLOBAL DE DESBLOQUEO DE INTERFAZ
+    // Esta función fuerza al navegador a restaurar la interactividad cada vez que se detecta un cambio
+    // Ayuda a prevenir que Radix UI deje bloqueada la página (pointer-events: none)
+    const restoreInteraction = () => {
+      document.body.style.pointerEvents = 'auto';
+    };
+
+    const observer = new MutationObserver(restoreInteraction);
+    observer.observe(document.body, { attributes: true, attributeFilter: ['style'] });
+
+    return () => observer.disconnect();
   }, []);
 
   return (
@@ -39,8 +51,16 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       </Sidebar>
       <SidebarInset>
         <header className="flex h-16 items-center gap-4 border-b bg-card px-4 sm:px-6">
-          <div className="flex-1">
-             {/* Header limpio sin SidebarTrigger según solicitud visual */}
+          {/* SidebarTrigger visible SOLO en móviles para navegación responsiva */}
+          <div className="flex md:hidden">
+            <SidebarTrigger className="h-10 w-10 text-primary border border-primary/20 hover:bg-primary/5" />
+          </div>
+          <div className="flex-1 flex items-center justify-between">
+            <div className="md:hidden flex items-center gap-2">
+               <Logo className="h-6 w-6 text-primary" />
+               <span className="font-headline font-bold text-primary tracking-tighter">LUBATOL</span>
+            </div>
+            {/* Header limpio en PC según solicitud */}
           </div>
         </header>
         <main className="flex-1 overflow-auto p-4 sm:p-6 bg-background">

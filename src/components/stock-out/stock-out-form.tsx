@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useEffect, useRef, useState, useMemo } from 'react';
@@ -43,7 +42,6 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   
-  // Cálculo de todas las bodegas únicas registradas en los productos
   const allRegisteredWarehouses = useMemo(() => {
     const warehouses = new Set<string>();
     products.forEach(p => {
@@ -86,7 +84,6 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
         p.sku.toLowerCase() === skuValue.toLowerCase() || 
         p.name.toLowerCase().includes(skuValue.toLowerCase())
       );
-      
       if (matchedProduct) {
         form.setValue('productId', matchedProduct.id);
         if (matchedProduct.locations.length > 0) {
@@ -109,7 +106,7 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
         toast({
             variant: "destructive",
             title: "Stock insuficiente",
-            description: `Solo hay ${sourceLoc?.quantity || 0} unidades disponibles de ${selectedProduct.name} en ${values.warehouse}.`,
+            description: `Stock: ${sourceLoc?.quantity || 0} en ${values.warehouse}.`,
         });
         return;
     }
@@ -148,7 +145,7 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
 
         toast({
             title: "Salida registrada",
-            description: `Se han retirado ${values.quantity} ${values.unit}(s) de ${selectedProduct.name}.`,
+            description: `Retirado ${values.quantity} ${values.unit}(s).`,
         });
 
         form.reset({
@@ -162,9 +159,8 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
             orderNumber: getNextOrderNumber(),
             warehouse: '',
         });
-        skuInputRef.current?.focus();
     } catch (error) {
-        toast({ variant: "destructive", title: "Error", description: "No se pudo procesar la salida." });
+        toast({ variant: "destructive", title: "Error", description: "No se pudo procesar." });
     } finally {
         setIsSubmitting(false);
     }
@@ -172,7 +168,7 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
 
   const handleOpenPreview = () => {
     if (!selectedProduct) {
-      toast({ variant: "destructive", title: "Error", description: "Seleccione un producto para previsualizar." });
+      toast({ variant: "destructive", title: "Error", description: "Elija un producto." });
       return;
     }
     setIsPreviewOpen(true);
@@ -194,23 +190,16 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-        <div className="grid gap-6 md:grid-cols-2">
+        <div className="grid gap-4 grid-cols-1 md:grid-cols-2">
             <FormField
               control={form.control}
               name="skuSearch"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Escanear SKU o escribir nombre</FormLabel>
+                  <FormLabel className="text-xs uppercase font-black">Escaneo Rápido</FormLabel>
                   <FormControl>
-                    <Input 
-                        {...field} 
-                        ref={skuInputRef}
-                        placeholder="Busque por SKU o nombre de producto..." 
-                        className="h-11 border-primary/20 focus-visible:ring-primary"
-                        onKeyDown={(e) => { if (e.key === 'Enter') e.preventDefault(); }}
-                    />
+                    <Input {...field} ref={skuInputRef} placeholder="SKU o Nombre..." className="h-10 border-primary/20" />
                   </FormControl>
-                  <FormDescription>Detección inteligente de insumos.</FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
@@ -221,10 +210,7 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
               name="productId"
               render={({ field }) => (
                 <FormItem className="flex flex-col justify-end">
-                  <FormLabel className="flex items-center gap-2">
-                    <PackageSearch className="h-4 w-4" />
-                    Producto confirmado
-                  </FormLabel>
+                  <FormLabel className="text-xs uppercase font-black">Producto</FormLabel>
                   <Select onValueChange={(val) => {
                       field.onChange(val);
                       const prod = products.find(p => p.id === val);
@@ -235,14 +221,14 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
                       }
                   }} value={field.value}>
                     <FormControl>
-                      <SelectTrigger className="h-11 border-primary/20">
-                        <SelectValue placeholder="Seleccione producto" />
+                      <SelectTrigger className="h-10 border-primary/20">
+                        <SelectValue placeholder="Elegir..." />
                       </SelectTrigger>
                     </FormControl>
-                    <SelectContent className="max-h-[400px] overflow-y-auto">
+                    <SelectContent>
                       {products.map(product => (
                         <SelectItem key={product.id} value={product.id}>
-                            {product.name} ({product.sku})
+                            {product.name}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -253,14 +239,14 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
             />
         </div>
 
-        <div className="grid gap-6 md:grid-cols-3">
+        <div className="grid gap-4 grid-cols-1 sm:grid-cols-3">
             <FormField
               control={form.control}
               name="actor"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Destino / Solicitante</FormLabel>
-                  <FormControl><Input placeholder="p. ej., Taller MEC-1" {...field} className="h-11 border-primary/20" /></FormControl>
+                  <FormLabel className="text-[10px] uppercase font-bold">Destino</FormLabel>
+                  <FormControl><Input placeholder="..." {...field} className="h-10 border-primary/20" /></FormControl>
                   <FormMessage />
                 </FormItem>
               )}
@@ -270,8 +256,8 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
               name="vehicle"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="flex items-center gap-2"><Car className="h-4 w-4" />Vehículo</FormLabel>
-                  <FormControl><Input placeholder="p. ej., Placas ABC-123" {...field} className="h-11 border-primary/20" /></FormControl>
+                  <FormLabel className="text-[10px] uppercase font-bold">Vehículo</FormLabel>
+                  <FormControl><Input placeholder="..." {...field} className="h-10 border-primary/20" /></FormControl>
                   <FormMessage />
                 </FormItem>
               )}
@@ -281,26 +267,21 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
               name="warehouse"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="flex items-center gap-2"><Warehouse className="h-4 w-4" /> Almacén de Origen</FormLabel>
+                  <FormLabel className="text-[10px] uppercase font-bold">Origen</FormLabel>
                   <Select onValueChange={(val) => {
                       field.onChange(val);
                       const loc = selectedProduct?.locations.find(l => l.warehouse === val);
                       if (loc) form.setValue('unit', loc.unit);
                   }} value={field.value}>
                     <FormControl>
-                      <SelectTrigger className="h-11 border-primary/20">
-                        <SelectValue placeholder="Seleccione origen..." />
+                      <SelectTrigger className="h-10 border-primary/20">
+                        <SelectValue placeholder="Bodega..." />
                       </SelectTrigger>
                     </FormControl>
-                    <SelectContent className="max-h-[300px] overflow-y-auto">
-                      {allRegisteredWarehouses.map(w => {
-                        const productInLoc = selectedProduct?.locations.find(l => l.warehouse === w);
-                        return (
-                          <SelectItem key={w} value={w}>
-                            {w} {productInLoc ? `(${productInLoc.quantity} ${productInLoc.unit})` : '(0 unidades)'}
-                          </SelectItem>
-                        );
-                      })}
+                    <SelectContent>
+                      {allRegisteredWarehouses.map(w => (
+                        <SelectItem key={w} value={w}>{w}</SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                   <FormMessage />
@@ -309,14 +290,14 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
             />
         </div>
 
-        <div className="grid gap-6 md:grid-cols-3">
+        <div className="grid gap-4 grid-cols-2 sm:grid-cols-3">
             <FormField
               control={form.control}
               name="quantity"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Cantidad a retirar</FormLabel>
-                  <FormControl><Input type="number" {...field} className="h-11 border-primary/20" /></FormControl>
+                  <FormLabel className="text-[10px] uppercase font-bold">Cant.</FormLabel>
+                  <FormControl><Input type="number" {...field} className="h-10 border-primary/20" /></FormControl>
                   <FormMessage />
                 </FormItem>
               )}
@@ -326,11 +307,11 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
               name="unit"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="flex items-center gap-2"><Ruler className="h-3 w-3" /> Unidad</FormLabel>
+                  <FormLabel className="text-[10px] uppercase font-bold">Unidad</FormLabel>
                   <Select onValueChange={field.onChange} value={field.value}>
                     <FormControl>
-                        <SelectTrigger className="h-11 border-primary/20">
-                            <SelectValue placeholder="Unidad" />
+                        <SelectTrigger className="h-10 border-primary/20">
+                            <SelectValue />
                         </SelectTrigger>
                     </FormControl>
                     <SelectContent>
@@ -349,102 +330,50 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
               control={form.control}
               name="orderNumber"
               render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Número de Folio</FormLabel>
-                  <FormControl><Input placeholder="Generado automáticamente" {...field} className="h-11 border-primary/20" /></FormControl>
+                <FormItem className="col-span-2 sm:col-span-1">
+                  <FormLabel className="text-[10px] uppercase font-bold">Folio</FormLabel>
+                  <FormControl><Input {...field} className="h-10 border-primary/20" /></FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
         </div>
 
-        <FormField
-          control={form.control}
-          name="observations"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Observaciones adicionales</FormLabel>
-              <FormControl><Textarea className="resize-none border-primary/20" placeholder="Uso interno, mantenimiento preventivo..." {...field} /></FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-
-        <div className="flex flex-col md:flex-row gap-4">
-          <Button type="submit" className="flex-1 bg-accent text-accent-foreground hover:bg-accent/90 h-12 text-lg font-headline" disabled={isSubmitting}>
-              {isSubmitting ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Procesando...</> : 'Registrar despacho'}
+        <div className="flex flex-col gap-3">
+          <Button type="submit" className="w-full bg-accent text-accent-foreground h-12 text-md font-black uppercase" disabled={isSubmitting}>
+              {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Registrar Despacho'}
           </Button>
-          <Button type="button" variant="outline" onClick={handleOpenPreview} className="gap-2 h-12 border-primary/20">
-            <Printer className="h-4 w-4" /> Previsualizar Orden
+          <Button type="button" variant="outline" onClick={handleOpenPreview} className="gap-2 h-10 border-primary/20 text-xs font-bold">
+            <Printer className="h-4 w-4" /> Previsualizar
           </Button>
         </div>
 
         <Dialog open={isPreviewOpen} onOpenChange={setIsPreviewOpen}>
-            <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto">
+            <DialogContent className="w-[95vw] sm:max-w-2xl max-h-[90vh] overflow-y-auto">
                 <DialogHeader className="border-b pb-4">
-                    <DialogTitle className="flex items-center gap-2">
-                        <FileText className="h-5 w-5 text-primary" />
-                        Vista Previa de Despacho
-                    </DialogTitle>
-                    <DialogDescription>
-                        Confirme los datos antes de imprimir la orden oficial de LUBATOL.
-                    </DialogDescription>
+                    <DialogTitle className="text-primary uppercase font-black">Vista Previa</DialogTitle>
                 </DialogHeader>
 
-                <div className="py-2 space-y-6">
+                <div className="py-2 space-y-4 text-xs sm:text-sm">
                     <div className="flex flex-col items-center text-center space-y-1">
-                        <Logo className="h-10 w-10 text-primary" />
-                        <h2 className="font-headline text-lg uppercase">Lubricantes Automotrices de Toluca</h2>
-                        <p className="text-[10px] text-muted-foreground uppercase font-bold">Orden de Salida de Almacén</p>
+                        <Logo className="h-8 w-8 text-primary" />
+                        <h2 className="font-headline font-bold uppercase">LUBATOL</h2>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-8 bg-muted/30 p-4 rounded-lg">
-                        <div className="space-y-1">
-                            <p className="text-muted-foreground uppercase font-bold text-[10px]">Producto / Insumo</p>
-                            <p className="font-bold text-sm">{selectedProduct?.name}</p>
-                            <p className="text-xs text-muted-foreground font-mono">SKU: {selectedProduct?.sku}</p>
-                        </div>
-                        <div className="space-y-1 text-right">
-                            <p className="text-muted-foreground uppercase font-bold text-[10px]">Cantidad Total</p>
-                            <p className="text-2xl font-black text-primary">{form.getValues('quantity')} {form.getValues('unit')}</p>
-                        </div>
+                    <div className="bg-muted/30 p-3 rounded-lg flex justify-between items-center">
+                        <div className="font-black text-primary">{selectedProduct?.name}</div>
+                        <div className="font-black text-lg">{form.getValues('quantity')} {form.getValues('unit')}</div>
                     </div>
 
-                    <div className="grid grid-cols-3 gap-4 text-xs">
-                        <div className="space-y-1">
-                            <p className="text-muted-foreground uppercase font-bold text-[10px]">Destino</p>
-                            <p className="font-medium">{form.getValues('actor')}</p>
-                        </div>
-                        <div className="space-y-1">
-                            <p className="text-muted-foreground uppercase font-bold text-[10px]">Vehículo</p>
-                            <p className="font-medium">{form.getValues('vehicle') || 'N/A'}</p>
-                        </div>
-                        <div className="space-y-1">
-                            <p className="text-muted-foreground uppercase font-bold text-[10px]">Folio</p>
-                            <p className="font-medium">{form.getValues('orderNumber') || 'AUTO'}</p>
-                        </div>
-                    </div>
-
-                    <Separator />
-
-                    <div className="pt-8 grid grid-cols-2 gap-12 text-center pb-4">
-                        <div className="space-y-1">
-                            <div className="border-t border-muted-foreground/30 pt-1"></div>
-                            <p className="text-[9px] uppercase font-bold text-muted-foreground">Responsable Almacén</p>
-                        </div>
-                        <div className="space-y-1">
-                            <div className="border-t border-muted-foreground/30 pt-1"></div>
-                            <p className="text-[9px] uppercase font-bold text-muted-foreground">Firma Recibido</p>
-                        </div>
+                    <div className="grid grid-cols-2 gap-2 text-[10px] uppercase font-bold">
+                        <div>Destino: {form.getValues('actor')}</div>
+                        <div className="text-right">Folio: {form.getValues('orderNumber')}</div>
                     </div>
                 </div>
 
-                <DialogFooter className="border-t pt-4">
-                    <Button variant="ghost" onClick={() => setIsPreviewOpen(false)}>Cancelar</Button>
-                    <Button onClick={handlePrintFinal} className="gap-2 bg-primary">
-                        <CheckCircle2 className="h-4 w-4" />
-                        Confirmar e Imprimir
-                    </Button>
+                <DialogFooter className="flex flex-col sm:flex-row gap-2 pt-4">
+                    <Button variant="ghost" className="w-full sm:w-auto" onClick={() => setIsPreviewOpen(false)}>Cancelar</Button>
+                    <Button onClick={handlePrintFinal} className="w-full sm:w-auto bg-primary">Confirmar</Button>
                 </DialogFooter>
             </DialogContent>
         </Dialog>

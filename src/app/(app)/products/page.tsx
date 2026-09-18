@@ -42,14 +42,10 @@ export default function ProductsPage() {
     const [searchTerm, setSearchTerm] = useState('');
     const [warehouseFilter, setWarehouseFilter] = useState('all');
 
-    // Force pointer-events restoration when dialog closes
+    // Restauración de interactividad para permitir múltiples ediciones consecutivas
     useEffect(() => {
         if (!isDialogOpen) {
             document.body.style.pointerEvents = 'auto';
-            const timer = setTimeout(() => {
-                document.body.style.pointerEvents = 'auto';
-            }, 100);
-            return () => clearTimeout(timer);
         }
     }, [isDialogOpen]);
 
@@ -112,13 +108,13 @@ export default function ProductsPage() {
 
     return (
         <div className="flex flex-col gap-6">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div>
-                    <h1 className="text-3xl font-headline tracking-tight text-primary uppercase">Gestión de Productos</h1>
-                    <p className="text-muted-foreground">Administre su catálogo completo sincronizado en tiempo real.</p>
+                    <h1 className="text-2xl sm:text-3xl font-headline tracking-tight text-primary uppercase">Gestión de Productos</h1>
+                    <p className="text-xs sm:text-sm text-muted-foreground">Catálogo completo sincronizado en la nube.</p>
                 </div>
                 {role === 'Admin' && (
-                    <Button onClick={handleAddProduct} className="bg-primary hover:bg-primary/90 shadow-sm">
+                    <Button onClick={handleAddProduct} className="w-full sm:w-auto bg-primary hover:bg-primary/90 shadow-sm">
                         <PlusCircle className="mr-2 h-4 w-4" />
                         Nuevo Producto
                     </Button>
@@ -127,8 +123,7 @@ export default function ProductsPage() {
 
             <Card className="border-none shadow-md overflow-hidden">
                 <CardHeader className="pb-3 bg-muted/20">
-                    <CardTitle className="text-lg">Filtros Inteligentes</CardTitle>
-                    <CardDescription>Busque productos por nombre, SKU o filtre por almacén específico.</CardDescription>
+                    <CardTitle className="text-base sm:text-lg">Filtros Rápidos</CardTitle>
                 </CardHeader>
                 <CardContent className="pt-6">
                     <div className="flex flex-col md:flex-row gap-4">
@@ -137,8 +132,8 @@ export default function ProductsPage() {
                                 <Barcode className="h-4 w-4 text-primary" />
                             </div>
                             <Input
-                                placeholder="Escanear SKU o buscar..."
-                                className="pl-10 h-11 border-primary/20 focus-visible:ring-primary"
+                                placeholder="SKU o nombre..."
+                                className="pl-10 h-11 border-primary/20"
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
                             />
@@ -146,7 +141,7 @@ export default function ProductsPage() {
                                 <Button 
                                     variant="ghost" 
                                     size="icon" 
-                                    className="absolute inset-y-0 right-0 h-full px-3 text-muted-foreground hover:text-foreground"
+                                    className="absolute inset-y-0 right-0 h-full px-3"
                                     onClick={() => setSearchTerm('')}
                                 >
                                     <X className="h-4 w-4" />
@@ -156,7 +151,7 @@ export default function ProductsPage() {
                         <div className="w-full md:w-[240px]">
                             <Select value={warehouseFilter} onValueChange={setWarehouseFilter}>
                                 <SelectTrigger className="h-11 border-primary/20">
-                                    <SelectValue placeholder="Almacén de filtrado" />
+                                    <SelectValue placeholder="Bodega" />
                                 </SelectTrigger>
                                 <SelectContent>
                                     <SelectItem value="all">Todas las Bodegas</SelectItem>
@@ -170,23 +165,23 @@ export default function ProductsPage() {
                 </CardContent>
             </Card>
 
-            <Card className="shadow-lg border-none">
-                <CardContent className="p-0">
+            <Card className="shadow-lg border-none overflow-hidden">
+                <CardContent className="p-0 overflow-x-auto">
                     <ProductsTable products={filteredProducts} onEdit={handleEditProduct} role={role} />
                 </CardContent>
             </Card>
 
             <Dialog open={isDialogOpen} onOpenChange={handleOpenChange}>
-                <DialogContent className="sm:max-w-[500px]">
+                <DialogContent className="w-[95vw] sm:max-w-[500px] max-h-[90vh] overflow-y-auto">
                     <DialogHeader>
-                        <DialogTitle>{selectedProduct ? 'Editar Producto' : 'Crear Producto'}</DialogTitle>
+                        <DialogTitle>{selectedProduct ? 'Editar Ficha' : 'Nuevo Producto'}</DialogTitle>
                         <DialogDescription>
-                           Complete la información técnica. Los cambios se reflejarán instantáneamente en todo el sistema.
+                           Sincronización instantánea con la nube.
                         </DialogDescription>
                     </DialogHeader>
                     {isDialogOpen && (
                       <ProductForm 
-                          key={selectedProduct?.id || 'new-product-form'}
+                          key={selectedProduct?.id || 'new-form'}
                           product={selectedProduct} 
                           onSuccess={() => handleOpenChange(false)} 
                       />

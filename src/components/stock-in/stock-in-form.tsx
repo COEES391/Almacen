@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useEffect, useRef, useState, useMemo } from 'react';
@@ -49,7 +48,6 @@ export function StockInForm({ products }: StockInFormProps) {
     },
   });
 
-  // Cálculo de todas las bodegas únicas registradas en los productos
   const allRegisteredWarehouses = useMemo(() => {
     const warehouses = new Set<string>();
     products.forEach(p => {
@@ -57,7 +55,6 @@ export function StockInForm({ products }: StockInFormProps) {
         if (loc.warehouse) warehouses.add(loc.warehouse);
       });
     });
-    // Aseguramos que siempre haya al menos una opción
     if (warehouses.size === 0) warehouses.add('Almacén Principal');
     return Array.from(warehouses).sort();
   }, [products]);
@@ -72,13 +69,9 @@ export function StockInForm({ products }: StockInFormProps) {
             form.setValue('warehouse', matchedProduct.locations[0].warehouse);
             form.setValue('unit', matchedProduct.locations[0].unit);
         }
-        toast({
-          title: "Producto detectado",
-          description: `Se ha seleccionado: ${matchedProduct.name}`,
-        });
       }
     }
-  }, [skuValue, products, form, toast]);
+  }, [skuValue, products, form]);
 
   const selectedProductId = form.watch('productId');
   const selectedProduct = products.find(p => p.id === selectedProductId);
@@ -124,7 +117,7 @@ export function StockInForm({ products }: StockInFormProps) {
 
         toast({
             title: "Stock registrado",
-            description: `Se han añadido ${values.quantity} ${values.unit}(s) a ${selectedProduct.name} en ${values.warehouse}.`,
+            description: `Añadido ${values.quantity} ${values.unit}(s) a ${selectedProduct.name}.`,
         });
 
         form.reset({
@@ -136,7 +129,6 @@ export function StockInForm({ products }: StockInFormProps) {
             observations: '',
             warehouse: '',
         });
-        skuInputRef.current?.focus();
     } catch (error) {
         toast({
             variant: "destructive",
@@ -151,26 +143,24 @@ export function StockInForm({ products }: StockInFormProps) {
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-        <div className="grid gap-6 md:grid-cols-2">
+        <div className="grid gap-4 grid-cols-1 md:grid-cols-2">
             <FormField
               control={form.control}
               name="skuSearch"
               render={({ field }) => (
                 <FormItem className="bg-muted/30 p-4 rounded-lg border-2 border-dashed border-primary/20">
-                  <FormLabel className="flex items-center gap-2">
-                    <Barcode className="h-4 w-4" />
+                  <FormLabel className="flex items-center gap-2 text-xs uppercase font-black">
+                    <Barcode className="h-3 w-3" />
                     Escanear SKU
                   </FormLabel>
                   <FormControl>
                     <Input 
                         {...field} 
                         ref={skuInputRef}
-                        placeholder="Escanee o escriba el SKU..." 
-                        className="bg-background h-11 border-primary/20 focus-visible:ring-primary"
-                        onKeyDown={(e) => { if (e.key === 'Enter') e.preventDefault(); }}
+                        placeholder="SKU o Código..." 
+                        className="bg-background h-10 border-primary/20"
                     />
                   </FormControl>
-                  <FormDescription>Selección rápida por código de barras.</FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
@@ -181,8 +171,8 @@ export function StockInForm({ products }: StockInFormProps) {
               name="productId"
               render={({ field }) => (
                 <FormItem className="flex flex-col justify-end">
-                  <FormLabel className="flex items-center gap-2">
-                    <PackageSearch className="h-4 w-4" />
+                  <FormLabel className="flex items-center gap-2 text-xs uppercase font-black">
+                    <PackageSearch className="h-3 w-3" />
                     Producto
                   </FormLabel>
                   <Select onValueChange={(val) => {
@@ -194,14 +184,14 @@ export function StockInForm({ products }: StockInFormProps) {
                       }
                   }} value={field.value}>
                     <FormControl>
-                      <SelectTrigger className="h-11 border-primary/20">
-                        <SelectValue placeholder="Seleccione producto" />
+                      <SelectTrigger className="h-10 border-primary/20">
+                        <SelectValue placeholder="Elegir..." />
                       </SelectTrigger>
                     </FormControl>
-                    <SelectContent className="max-h-[400px] overflow-y-auto">
+                    <SelectContent>
                       {products.map(product => (
                         <SelectItem key={product.id} value={product.id}>
-                            {product.name} ({product.sku})
+                            {product.name}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -212,23 +202,23 @@ export function StockInForm({ products }: StockInFormProps) {
             />
         </div>
 
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
             <FormField
               control={form.control}
               name="warehouse"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="flex items-center gap-2">
+                  <FormLabel className="flex items-center gap-2 text-[10px] uppercase font-bold text-muted-foreground">
                     <Warehouse className="h-3 w-3" />
-                    Almacén de Destino
+                    Destino
                   </FormLabel>
                   <Select onValueChange={field.onChange} value={field.value}>
                     <FormControl>
-                      <SelectTrigger className="h-11 border-primary/20">
-                        <SelectValue placeholder="Seleccione..." />
+                      <SelectTrigger className="h-10 border-primary/20">
+                        <SelectValue placeholder="Bodega..." />
                       </SelectTrigger>
                     </FormControl>
-                    <SelectContent className="max-h-[300px] overflow-y-auto">
+                    <SelectContent>
                       {allRegisteredWarehouses.map(w => (
                         <SelectItem key={w} value={w}>{w}</SelectItem>
                       ))}
@@ -243,9 +233,9 @@ export function StockInForm({ products }: StockInFormProps) {
               name="quantity"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Cantidad</FormLabel>
+                  <FormLabel className="text-[10px] uppercase font-bold text-muted-foreground">Cantidad</FormLabel>
                   <FormControl>
-                    <Input type="number" {...field} className="h-11 border-primary/20" />
+                    <Input type="number" {...field} className="h-10 border-primary/20" />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -256,11 +246,11 @@ export function StockInForm({ products }: StockInFormProps) {
               name="unit"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="flex items-center gap-2"><Ruler className="h-3 w-3" /> Unidad</FormLabel>
+                  <FormLabel className="text-[10px] uppercase font-bold text-muted-foreground">Unidad</FormLabel>
                   <Select onValueChange={field.onChange} value={field.value}>
                     <FormControl>
-                        <SelectTrigger className="h-11 border-primary/20">
-                            <SelectValue placeholder="Unidad" />
+                        <SelectTrigger className="h-10 border-primary/20">
+                            <SelectValue />
                         </SelectTrigger>
                     </FormControl>
                     <SelectContent>
@@ -280,9 +270,9 @@ export function StockInForm({ products }: StockInFormProps) {
               name="actor"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Proveedor</FormLabel>
+                  <FormLabel className="text-[10px] uppercase font-bold text-muted-foreground">Proveedor</FormLabel>
                   <FormControl>
-                    <Input placeholder="p. ej., Lubricantes Toluca" {...field} className="h-11 border-primary/20" />
+                    <Input placeholder="Nombre..." {...field} className="h-10 border-primary/20" />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -295,20 +285,16 @@ export function StockInForm({ products }: StockInFormProps) {
           name="observations"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Notas Adicionales</FormLabel>
+              <FormLabel className="text-[10px] uppercase font-bold text-muted-foreground">Notas</FormLabel>
               <FormControl>
-                <Textarea 
-                    placeholder="Detalles sobre el envío, estado del paquete, etc." 
-                    {...field} 
-                    className="min-h-[100px] border-primary/20 focus-visible:ring-primary"
-                />
+                <Textarea placeholder="..." {...field} className="min-h-[80px] border-primary/20" />
               </FormControl>
               <FormMessage />
             </FormItem>
           )}
         />
-        <Button type="submit" className="w-full bg-primary text-primary-foreground hover:bg-primary/90 h-12 text-lg font-headline shadow-lg transition-all" disabled={isSubmitting}>
-            {isSubmitting ? <><Loader2 className="mr-2 h-5 w-5 animate-spin" /> Procesando Sincronización...</> : 'Registrar Entrada en Nube'}
+        <Button type="submit" className="w-full bg-primary text-primary-foreground h-12 text-md font-black uppercase shadow-lg" disabled={isSubmitting}>
+            {isSubmitting ? <Loader2 className="h-5 w-5 animate-spin" /> : 'Sincronizar Entrada'}
         </Button>
       </form>
     </Form>

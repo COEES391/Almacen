@@ -36,15 +36,12 @@ export default function DashboardPage() {
     const [isLowStockDialogOpen, setIsLowStockDialogOpen] = useState(false);
     const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
 
-    // Force pointer-events restoration when edit dialog closes
+    // Sistema de restauración de interactividad al cerrar diálogos
     useEffect(() => {
-        if (!isEditDialogOpen) {
-            const timer = setTimeout(() => {
-                document.body.style.pointerEvents = 'auto';
-            }, 50);
-            return () => clearTimeout(timer);
+        if (!isEditDialogOpen && !isAlertsDialogOpen && !isLowStockDialogOpen) {
+            document.body.style.pointerEvents = 'auto';
         }
-    }, [isEditDialogOpen]);
+    }, [isEditDialogOpen, isAlertsDialogOpen, isLowStockDialogOpen]);
 
     const handleEditProduct = (product: Product) => {
         setSelectedProduct(product);
@@ -54,6 +51,7 @@ export default function DashboardPage() {
     const handleOpenEditChange = (open: boolean) => {
         setIsEditDialogOpen(open);
         if (!open) {
+            // Reinicio inmediato de estado
             setSelectedProduct(null);
             document.body.style.pointerEvents = 'auto';
         }
@@ -84,7 +82,7 @@ export default function DashboardPage() {
     
     return (
         <div className="flex flex-col gap-6">
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
                 <StatsCard 
                     title="Productos totales" 
                     value={products.length.toString()} 
@@ -94,42 +92,42 @@ export default function DashboardPage() {
                     title="Artículos con poco stock" 
                     value={lowStockProducts.length.toString()} 
                     icon={PackageMinus} 
-                    description="Basado en umbrales de advertencia" 
+                    description="Basado en umbrales" 
                     onClick={() => lowStockProducts.length > 0 && setIsLowStockDialogOpen(true)}
                 />
                 <StatsCard 
                     title="Alertas Activas" 
                     value={activeAlerts.length.toString()} 
                     icon={AlertTriangle} 
-                    description="Requieren atención inmediata"
+                    description="Atención inmediata"
                     urgent={activeAlerts.length > 0}
                     onClick={() => activeAlerts.length > 0 && setIsAlertsDialogOpen(true)}
                 />
             </div>
 
             <div className="grid gap-6">
-                <Card>
+                <Card className="overflow-hidden">
                     <CardHeader>
                         <CardTitle>Inventario actual</CardTitle>
-                        <CardDescription>Una lista de todos los productos sincronizados desde Firestore.</CardDescription>
+                        <CardDescription className="text-xs sm:text-sm">Lista sincronizada en tiempo real desde Firestore.</CardDescription>
                     </CardHeader>
-                    <CardContent>
+                    <CardContent className="px-0 sm:px-6">
                         <StockTable products={products} onEdit={handleEditProduct} role={role} />
                     </CardContent>
                 </Card>
             </div>
 
              <Dialog open={isEditDialogOpen} onOpenChange={handleOpenEditChange}>
-                <DialogContent className="sm:max-w-md">
+                <DialogContent className="w-[95vw] sm:max-w-md max-h-[90vh] overflow-y-auto">
                     <DialogHeader>
                         <DialogTitle>Editar Producto</DialogTitle>
                         <DialogDescription>
-                           Modifique los detalles de su producto. Los cambios se guardarán en la nube.
+                           Modifique los detalles. Sincronización automática activa.
                         </DialogDescription>
                     </DialogHeader>
                     {isEditDialogOpen && (
                       <ProductForm 
-                          key={selectedProduct?.id || 'dashboard-edit-form'}
+                          key={selectedProduct?.id || 'edit-form'}
                           product={selectedProduct} 
                           onSuccess={() => handleOpenEditChange(false)} 
                       />
@@ -138,14 +136,14 @@ export default function DashboardPage() {
             </Dialog>
 
             <Dialog open={isLowStockDialogOpen} onOpenChange={setIsLowStockDialogOpen}>
-                <DialogContent className="sm:max-w-lg">
+                <DialogContent className="w-[95vw] sm:max-w-lg">
                     <DialogHeader>
                         <DialogTitle className="flex items-center gap-2 text-amber-600">
                             <Info className="h-5 w-5" />
-                            Artículos con Poco Stock
+                            Poco Stock
                         </DialogTitle>
                         <DialogDescription>
-                            Productos que están próximos a alcanzar niveles críticos.
+                            Productos próximos a niveles críticos.
                         </DialogDescription>
                     </DialogHeader>
                     <ScrollArea className="max-h-[60vh] pr-4">
@@ -156,16 +154,13 @@ export default function DashboardPage() {
                                 return (
                                     <div key={product.id} className="flex items-center justify-between p-4 border rounded-lg bg-amber-500/5 border-amber-500/20">
                                         <div className="space-y-1">
-                                            <p className="font-bold text-sm">{product.name}</p>
-                                            <p className="text-xs text-muted-foreground font-mono">SKU: {product.sku}</p>
+                                            <p className="font-bold text-sm truncate max-w-[150px] sm:max-w-none">{product.name}</p>
+                                            <p className="text-[10px] text-muted-foreground font-mono">SKU: {product.sku}</p>
                                         </div>
                                         <div className="text-right">
-                                            <Badge variant="secondary" className="mb-1 bg-amber-500 text-white hover:bg-amber-600">
+                                            <Badge variant="secondary" className="mb-1 bg-amber-500 text-white hover:bg-amber-600 text-[10px]">
                                                 {totalStock} {firstUnit}
                                             </Badge>
-                                            <p className="text-[10px] text-muted-foreground uppercase font-bold">
-                                                Advertencia: {product.minStockThreshold ? product.minStockThreshold : 20}
-                                            </p>
                                         </div>
                                     </div>
                                 );
@@ -176,14 +171,14 @@ export default function DashboardPage() {
             </Dialog>
 
             <Dialog open={isAlertsDialogOpen} onOpenChange={setIsAlertsDialogOpen}>
-                <DialogContent className="sm:max-w-lg">
+                <DialogContent className="w-[95vw] sm:max-w-lg">
                     <DialogHeader>
                         <DialogTitle className="flex items-center gap-2 text-destructive">
                             <AlertCircle className="h-5 w-5" />
-                            Alertas de Stock Crítico
+                            Stock Crítico
                         </DialogTitle>
                         <DialogDescription>
-                            Los siguientes productos están por debajo del nivel mínimo configurado.
+                            Productos por debajo del nivel mínimo.
                         </DialogDescription>
                     </DialogHeader>
                     <ScrollArea className="max-h-[60vh] pr-4">
@@ -194,16 +189,13 @@ export default function DashboardPage() {
                                 return (
                                     <div key={product.id} className="flex items-center justify-between p-4 border rounded-lg bg-destructive/5 border-destructive/20">
                                         <div className="space-y-1">
-                                            <p className="font-bold text-sm">{product.name}</p>
-                                            <p className="text-xs text-muted-foreground font-mono">SKU: {product.sku}</p>
+                                            <p className="font-bold text-sm truncate max-w-[150px] sm:max-w-none">{product.name}</p>
+                                            <p className="text-[10px] text-muted-foreground font-mono">SKU: {product.sku}</p>
                                         </div>
                                         <div className="text-right">
-                                            <Badge variant="destructive" className="mb-1">
+                                            <Badge variant="destructive" className="mb-1 text-[10px]">
                                                 {totalStock} {firstUnit}
                                             </Badge>
-                                            <p className="text-[10px] text-muted-foreground uppercase font-bold">
-                                                Mínimo: {product.minStockThreshold ?? 10}
-                                            </p>
                                         </div>
                                     </div>
                                 );
