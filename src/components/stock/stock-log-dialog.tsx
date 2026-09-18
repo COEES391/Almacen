@@ -40,9 +40,10 @@ interface StockLogDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   typeFilter?: 'in' | 'out';
+  filterTransfers?: boolean;
 }
 
-export function StockLogDialog({ open, onOpenChange, typeFilter }: StockLogDialogProps) {
+export function StockLogDialog({ open, onOpenChange, typeFilter, filterTransfers }: StockLogDialogProps) {
   const db = useFirestore();
   const { toast } = useToast();
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
@@ -73,7 +74,14 @@ export function StockLogDialog({ open, onOpenChange, typeFilter }: StockLogDialo
 
   const { data: logs, isLoading } = useCollection<StockLog>(logsQuery);
 
-  const filteredLogs = logs?.filter(log => !typeFilter || log.type === typeFilter) || [];
+  const filteredLogs = useMemo(() => {
+    if (!logs) return [];
+    return logs.filter(log => {
+      const passesType = !typeFilter || log.type === typeFilter;
+      const passesTransfer = !filterTransfers || log.observations === 'Intercambio interno de stock';
+      return passesType && passesTransfer;
+    });
+  }, [logs, typeFilter, filterTransfers]);
 
   const exportToExcel = () => {
     if (filteredLogs.length === 0) return;
@@ -97,12 +105,12 @@ export function StockLogDialog({ open, onOpenChange, typeFilter }: StockLogDialo
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, "Bitácora");
     
-    const fileName = `Bitacora_LUBATOL_${typeFilter === 'in' ? 'Entradas' : typeFilter === 'out' ? 'Salidas' : 'General'}_${format(selectedDate, 'yyyy-MM-dd')}.xlsx`;
+    const fileName = `Bitacora_LUBATOL_${filterTransfers ? 'Bodegas' : typeFilter === 'in' ? 'Entradas' : typeFilter === 'out' ? 'Salidas' : 'General'}_${format(selectedDate, 'yyyy-MM-dd')}.xlsx`;
     XLSX.writeFile(workbook, fileName);
     
     toast({
       title: "Excel generado",
-      description: `La bitácora del día ${format(selectedDate, 'dd/MM/yyyy')} se ha descargado correctamente.`,
+      description: `La bitácora se ha descargado correctamente.`,
     });
   };
 
@@ -118,14 +126,14 @@ export function StockLogDialog({ open, onOpenChange, typeFilter }: StockLogDialo
             <div className="space-y-1">
               <DialogTitle className="flex items-center gap-2 text-xl font-headline text-primary">
                 <History className="h-6 w-6" />
-                Bitácora de Movimientos
+                Bitácora de {filterTransfers ? 'Intercambios' : 'Movimientos'}
                 <Badge variant="secondary" className="ml-2 bg-primary/10 text-primary border-none text-xs font-black">
                   {filteredLogs.length} REGISTROS
                 </Badge>
               </DialogTitle>
               <div className="text-sm text-muted-foreground flex items-center gap-2">
                 <CalendarIcon className="h-3 w-3" />
-                Consulta de registros históricos
+                {filterTransfers ? 'Registros de intercambios entre bodegas' : 'Consulta de registros históricos'}
                 {isToday && (
                   <Badge variant="outline" className="ml-2 text-[10px] bg-green-500/10 text-green-600 border-green-200 animate-pulse font-bold">
                     EN VIVO
@@ -185,9 +193,9 @@ export function StockLogDialog({ open, onOpenChange, typeFilter }: StockLogDialo
               <p className="text-sm text-muted-foreground font-medium">Sincronizando con la nube...</p>
             </div>
           ) : (
-            <ScrollArea className="h-full border rounded-lg bg-card shadow-sm border-primary/10">
+            <ScrollArea type="always" className="h-full border rounded-lg bg-card shadow-sm border-primary/10 pr-8">
               <Table>
-                <TableHeader className="bg-muted/80 sticky top-0 z-10">
+                <TableHeader className="bg-muted/80 sticky top-0 z-10 shadow-sm">
                   <TableRow className="hover:bg-transparent">
                     <TableHead className="w-[100px] font-bold text-primary/70">Hora</TableHead>
                     <TableHead className="w-[120px] font-bold text-primary/70">Tipo</TableHead>
@@ -199,7 +207,7 @@ export function StockLogDialog({ open, onOpenChange, typeFilter }: StockLogDialo
                 </TableHeader>
                 <TableBody>
                   {filteredLogs.map((log) => (
-                    <TableRow key={log.id} className="hover:bg-muted/30 transition-colors animate-in fade-in slide-in-from-left-2 duration-300">
+                    <TableRow key={log.id} className="hover:bg-muted/30 transition-colors">
                       <TableCell className="text-xs font-black text-primary">
                         {format(new Date(log.date), 'HH:mm')}
                       </TableCell>
@@ -243,8 +251,8 @@ export function StockLogDialog({ open, onOpenChange, typeFilter }: StockLogDialo
                       <TableCell colSpan={6} className="text-center py-24 text-muted-foreground">
                         <div className="flex flex-col items-center gap-2 opacity-40">
                           <CalendarIcon className="h-12 w-12 mb-2 text-primary/40" />
-                          <p className="font-bold text-lg">0 movimientos registrados</p>
-                          <p className="text-sm">No existen registros para el día seleccionado</p>
+                          <p className="font-bold text-lg">0 registros</p>
+                          <p className="text-sm">No hay actividad {filterTransfers ? 'de intercambios' : 'de stock'} para este día</p>
                         </div>
                       </TableCell>
                     </TableRow>

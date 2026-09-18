@@ -5,9 +5,8 @@ import { useCollection, useFirestore, useMemoFirebase } from "@/firebase";
 import { collection, doc } from "firebase/firestore";
 import type { Product } from "@/lib/definitions";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Loader2, Warehouse, Package, ArrowRight, RefreshCw, Box, ClipboardList, Search, FileDown, Table as TableIcon, History } from "lucide-react";
+import { Loader2, Warehouse, Box, ClipboardList, FileDown, Table as TableIcon, History, RefreshCw, ArrowRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -516,6 +515,7 @@ export default function WarehousesPage() {
             <StockLogDialog 
                 open={isBitacoraOpen} 
                 onOpenChange={setIsBitacoraOpen} 
+                filterTransfers={true}
             />
         </div>
     );

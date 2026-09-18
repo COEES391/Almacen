@@ -45,9 +45,10 @@ export default function ProductsPage() {
     // Force pointer-events restoration when dialog closes
     useEffect(() => {
         if (!isDialogOpen) {
+            document.body.style.pointerEvents = 'auto';
             const timer = setTimeout(() => {
                 document.body.style.pointerEvents = 'auto';
-            }, 50);
+            }, 100);
             return () => clearTimeout(timer);
         }
     }, [isDialogOpen]);
