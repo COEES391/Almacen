@@ -40,7 +40,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       <SidebarInset>
         <header className="flex h-16 items-center gap-4 border-b bg-card px-4 sm:px-6">
           <div className="flex-1">
-             {/* Header limpio sin SidebarTrigger según solicitud */}
+             {/* Header limpio sin SidebarTrigger según solicitud visual */}
           </div>
         </header>
         <main className="flex-1 overflow-auto p-4 sm:p-6 bg-background">

@@ -236,12 +236,12 @@ export function StockTable({ products, onEdit, role = 'Admin' }: StockTableProps
                                                         </Button>
                                                     </DropdownMenuTrigger>
                                                     <DropdownMenuContent align="end">
-                                                        <DropdownMenuItem onClick={() => onEdit(row)}>
+                                                        <DropdownMenuItem onSelect={(e) => { e.preventDefault(); onEdit(row); }}>
                                                             <Pencil className="mr-2 h-4 w-4" />
                                                             Editar
                                                         </DropdownMenuItem>
                                                         <DropdownMenuItem 
-                                                            onClick={() => handleDelete(row.id)}
+                                                            onSelect={(e) => { e.preventDefault(); handleDelete(row.id); }}
                                                             className="text-destructive"
                                                         >
                                                             <Trash2 className="mr-2 h-4 w-4" />

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { ProductsTable } from "@/components/products/products-table";
@@ -42,6 +42,16 @@ export default function ProductsPage() {
     const [searchTerm, setSearchTerm] = useState('');
     const [warehouseFilter, setWarehouseFilter] = useState('all');
 
+    // Force pointer-events restoration when dialog closes
+    useEffect(() => {
+        if (!isDialogOpen) {
+            const timer = setTimeout(() => {
+                document.body.style.pointerEvents = 'auto';
+            }, 50);
+            return () => clearTimeout(timer);
+        }
+    }, [isDialogOpen]);
+
     const handleAddProduct = () => {
         setSelectedProduct(null);
         setIsDialogOpen(true);
@@ -56,8 +66,6 @@ export default function ProductsPage() {
         setIsDialogOpen(open);
         if (!open) {
             setSelectedProduct(null);
-            // Nuclear fix: forzar la restauración de pointer-events en el body
-            // Esto resuelve el problema de no poder editar múltiples veces seguidas
             document.body.style.pointerEvents = 'auto';
         }
     };

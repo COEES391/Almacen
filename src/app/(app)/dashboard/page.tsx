@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { StatsCard } from '@/components/dashboard/stats-card';
 import { StockTable } from '@/components/dashboard/stock-table';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -36,6 +36,16 @@ export default function DashboardPage() {
     const [isLowStockDialogOpen, setIsLowStockDialogOpen] = useState(false);
     const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
 
+    // Force pointer-events restoration when edit dialog closes
+    useEffect(() => {
+        if (!isEditDialogOpen) {
+            const timer = setTimeout(() => {
+                document.body.style.pointerEvents = 'auto';
+            }, 50);
+            return () => clearTimeout(timer);
+        }
+    }, [isEditDialogOpen]);
+
     const handleEditProduct = (product: Product) => {
         setSelectedProduct(product);
         setIsEditDialogOpen(true);
@@ -45,7 +55,6 @@ export default function DashboardPage() {
         setIsEditDialogOpen(open);
         if (!open) {
             setSelectedProduct(null);
-            // Nuclear fix: forzar restauración de interactividad al cerrar
             document.body.style.pointerEvents = 'auto';
         }
     };
