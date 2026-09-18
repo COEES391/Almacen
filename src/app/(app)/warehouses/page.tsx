@@ -1,11 +1,11 @@
 'use client';
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useCollection, useFirestore, useMemoFirebase } from "@/firebase";
 import { collection, doc } from "firebase/firestore";
 import type { Product } from "@/lib/definitions";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Loader2, Warehouse, Box, ClipboardList, FileDown, Table as TableIcon, History, RefreshCw, ArrowRight } from "lucide-react";
+import { Loader2, Warehouse, Box, ClipboardList, FileDown, Table as TableIcon, History, RefreshCw, ArrowRight, Barcode } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -32,6 +32,7 @@ export default function WarehousesPage() {
     const { toast } = useToast();
 
     const [selectedProductId, setSelectedProductId] = useState("");
+    const [searchTerm, setSearchTerm] = useState("");
     const [sourceWarehouse, setSourceWarehouse] = useState("");
     const [targetWarehouse, setTargetWarehouse] = useState("");
     const [quantity, setQuantity] = useState(1);
@@ -48,9 +49,29 @@ export default function WarehousesPage() {
 
     const { data: products, isLoading } = useCollection<Product>(productsQuery);
 
+    const filteredProductsForSelect = useMemo(() => {
+        if (!products) return [];
+        if (!searchTerm) return products;
+        const term = searchTerm.toLowerCase();
+        return products.filter(p => 
+            p.name.toLowerCase().includes(term) || 
+            p.sku.toLowerCase().includes(term)
+        );
+    }, [products, searchTerm]);
+
     const selectedProduct = useMemo(() => {
         return products?.find(p => p.id === selectedProductId) || null;
     }, [selectedProductId, products]);
+
+    // Auto-select if SKU matches exactly
+    useEffect(() => {
+        if (searchTerm.length >= 3) {
+            const exactMatch = products?.find(p => p.sku.toLowerCase() === searchTerm.toLowerCase());
+            if (exactMatch && exactMatch.id !== selectedProductId) {
+                handleProductChange(exactMatch.id);
+            }
+        }
+    }, [searchTerm, products]);
 
     const handleProductChange = (id: string) => {
         setSelectedProductId(id);
@@ -260,6 +281,7 @@ export default function WarehousesPage() {
             });
 
             setSelectedProductId("");
+            setSearchTerm("");
             setSourceWarehouse("");
             setTargetWarehouse("");
             setQuantity(1);
@@ -302,17 +324,33 @@ export default function WarehousesPage() {
                 <CardContent className="pt-6">
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 items-end">
                         <div className="space-y-2">
-                            <label className="text-xs font-bold uppercase text-muted-foreground">Seleccionar Insumo</label>
-                            <Select value={selectedProductId} onValueChange={handleProductChange}>
-                                <SelectTrigger className="border-primary/20 h-11">
-                                    <SelectValue placeholder="Elija un producto..." />
-                                </SelectTrigger>
-                                <SelectContent className="max-h-[300px] overflow-y-auto">
-                                    {products?.map(p => (
-                                        <SelectItem key={p.id} value={p.id}>{p.name} ({p.sku})</SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
+                            <label className="text-xs font-bold uppercase text-muted-foreground">Seleccionar Insumo (Filtro SKU)</label>
+                            <div className="space-y-1">
+                                <div className="relative">
+                                    <Input 
+                                        placeholder="Buscar SKU o nombre..." 
+                                        value={searchTerm}
+                                        onChange={(e) => setSearchTerm(e.target.value)}
+                                        className="border-primary/20 h-8 text-[10px] pr-8"
+                                    />
+                                    <Barcode className="absolute right-2 top-2 h-4 w-4 text-muted-foreground" />
+                                </div>
+                                <Select value={selectedProductId} onValueChange={handleProductChange}>
+                                    <SelectTrigger className="border-primary/20 h-11">
+                                        <SelectValue placeholder={selectedProduct ? selectedProduct.name : "Elija un producto..."} />
+                                    </SelectTrigger>
+                                    <SelectContent className="max-h-[300px] overflow-y-auto">
+                                        {filteredProductsForSelect.map(p => (
+                                            <SelectItem key={p.id} value={p.id}>{p.name} ({p.sku})</SelectItem>
+                                        ))}
+                                        {filteredProductsForSelect.length === 0 && (
+                                            <div className="p-4 text-center text-xs text-muted-foreground">
+                                                No se encontraron coincidencias
+                                            </div>
+                                        )}
+                                    </SelectContent>
+                                </Select>
+                            </div>
                         </div>
 
                         <div className="space-y-2">
