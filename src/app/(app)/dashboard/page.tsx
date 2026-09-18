@@ -45,7 +45,7 @@ export default function DashboardPage() {
     const handleOpenEditChange = (open: boolean) => {
         setIsEditDialogOpen(open);
         if (!open) {
-            setSelectedProduct(null);
+            setTimeout(() => setSelectedProduct(null), 100);
         }
     };
 

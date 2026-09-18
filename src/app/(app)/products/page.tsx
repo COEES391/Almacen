@@ -56,7 +56,8 @@ export default function ProductsPage() {
     const handleOpenChange = (open: boolean) => {
         setIsDialogOpen(open);
         if (!open) {
-            setSelectedProduct(null);
+            // Se usa un pequeño retraso para asegurar que Radix limpie los eventos de puntero del body
+            setTimeout(() => setSelectedProduct(null), 100);
         }
     };
 
