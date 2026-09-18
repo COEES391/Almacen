@@ -1,37 +1,22 @@
 
 'use client';
 
-import { SidebarProvider, Sidebar, SidebarInset, SidebarHeader, SidebarTrigger, SidebarContent, SidebarFooter } from "@/components/ui/sidebar"
+import { SidebarProvider, Sidebar, SidebarInset, SidebarHeader, SidebarContent, SidebarFooter } from "@/components/ui/sidebar"
 import { SideNav } from "@/components/nav/side-nav"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
-import { LogOut, ShieldCheck, User as UserIcon } from "lucide-react"
 import { Logo } from "@/components/icons"
 import Link from 'next/link'
 import { CardTitle } from "@/components/ui/card"
 import { useRole } from "@/lib/role-context"
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
 import { useState, useEffect } from 'react'
-import { PlaceHolderImages } from '@/lib/placeholder-images'
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
-  const { user, role, setRole } = useRole();
+  const { role } = useRole();
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
     setMounted(true);
   }, []);
-
-  const currentAvatar = role === 'Admin' 
-    ? PlaceHolderImages.find(img => img.id === 'avatar-admin')
-    : PlaceHolderImages.find(img => img.id === 'avatar-empleado');
 
   return (
     <SidebarProvider>
@@ -48,74 +33,15 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           <SideNav role={role} />
         </SidebarContent>
         <SidebarFooter>
-           <div className="flex items-center gap-3 p-2">
-             {mounted ? (
-               <DropdownMenu>
-                 <DropdownMenuTrigger asChild>
-                   <Button variant="ghost" className="h-auto p-0 flex items-center gap-3 hover:bg-transparent focus-visible:ring-0">
-                      <Avatar className="h-9 w-9 border border-sidebar-border shrink-0">
-                        {currentAvatar && (
-                          <AvatarImage 
-                            key={role}
-                            src={currentAvatar.imageUrl} 
-                            alt={`Avatar ${role}`} 
-                            className="object-cover"
-                            data-ai-hint={currentAvatar.imageHint} 
-                          />
-                        )}
-                        <AvatarFallback className="bg-primary/20 text-primary-foreground">
-                          {user.name.charAt(0)}
-                        </AvatarFallback>
-                      </Avatar>
-                      <div className="flex flex-col text-sm text-left overflow-hidden">
-                        <span className="font-semibold text-sidebar-foreground truncate w-full">{user.name}</span>
-                        <span className="text-xs text-muted-foreground flex items-center gap-1">
-                          {role === 'Admin' ? <ShieldCheck className="h-3 w-3" /> : <UserIcon className="h-3 w-3" />}
-                          {role}
-                        </span>
-                      </div>
-                   </Button>
-                 </DropdownMenuTrigger>
-                 <DropdownMenuContent align="end" className="w-56" side="right" sideOffset={10}>
-                   <DropdownMenuLabel>Mi Cuenta</DropdownMenuLabel>
-                   <DropdownMenuSeparator />
-                   
-                   {user.role === 'Admin' && (
-                     <>
-                        <DropdownMenuLabel className="text-xs text-muted-foreground">Cambiar Vista (Demo)</DropdownMenuLabel>
-                        <DropdownMenuItem onClick={() => setRole('Admin')} className="gap-2">
-                          <ShieldCheck className="h-4 w-4" />
-                          Modo Administrador
-                          {role === 'Admin' && <span className="ml-auto text-[10px] bg-primary/20 px-1 rounded">ACTIVO</span>}
-                        </DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => setRole('Empleado')} className="gap-2">
-                          <UserIcon className="h-4 w-4" />
-                          Modo Empleado
-                          {role === 'Empleado' && <span className="ml-auto text-[10px] bg-primary/20 px-1 rounded">ACTIVO</span>}
-                        </DropdownMenuItem>
-                        <DropdownMenuSeparator />
-                     </>
-                   )}
-                   
-                   <DropdownMenuItem asChild>
-                      <Link href="/login" className="flex items-center gap-2 text-destructive">
-                        <LogOut className="h-4 w-4" />
-                        Cerrar Sesión
-                      </Link>
-                   </DropdownMenuItem>
-                 </DropdownMenuContent>
-               </DropdownMenu>
-             ) : (
-               <div className="h-12 w-full animate-pulse bg-sidebar-accent/20 rounded-md" />
-             )}
+           <div className="p-4 text-center">
+             <p className="text-[10px] text-sidebar-foreground/50 uppercase font-black tracking-tighter">LUBATOL PRO v1.0</p>
            </div>
         </SidebarFooter>
       </Sidebar>
       <SidebarInset>
         <header className="flex h-16 items-center gap-4 border-b bg-card px-4 sm:px-6">
-          <SidebarTrigger className="md:hidden" />
           <div className="flex-1">
-             {/* Indicador de vista removido a petición del usuario */}
+             {/* Header simplificado sin SidebarTrigger */}
           </div>
         </header>
         <main className="flex-1 overflow-auto p-4 sm:p-6 bg-background">

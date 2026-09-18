@@ -56,9 +56,7 @@ export default function ProductsPage() {
     const handleOpenChange = (open: boolean) => {
         setIsDialogOpen(open);
         if (!open) {
-            // Usamos un pequeño delay para asegurar que la animación de cierre termine
-            // y no interfiera con el estado del siguiente clic.
-            setTimeout(() => setSelectedProduct(null), 150);
+            setSelectedProduct(null);
         }
     };
 
