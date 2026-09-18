@@ -1,6 +1,7 @@
+
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useCallback } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { ProductsTable } from "@/components/products/products-table";
@@ -47,16 +48,18 @@ export default function ProductsPage() {
         setIsDialogOpen(true);
     };
 
-    const handleEditProduct = (product: Product) => {
+    const handleEditProduct = useCallback((product: Product) => {
         setSelectedProduct(product);
         setIsDialogOpen(true);
-    };
+    }, []);
 
     const handleOpenChange = (open: boolean) => {
-        if (!open) {
-            setSelectedProduct(null);
-        }
         setIsDialogOpen(open);
+        if (!open) {
+            // Usamos un pequeño delay para asegurar que la animación de cierre termine
+            // y no interfiera con el estado del siguiente clic.
+            setTimeout(() => setSelectedProduct(null), 150);
+        }
     };
 
     const warehouses = useMemo(() => {
