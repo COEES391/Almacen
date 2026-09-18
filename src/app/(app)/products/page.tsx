@@ -53,10 +53,10 @@ export default function ProductsPage() {
     };
 
     const handleOpenChange = (open: boolean) => {
-        setIsDialogOpen(open);
         if (!open) {
             setSelectedProduct(null);
         }
+        setIsDialogOpen(open);
     };
 
     const warehouses = useMemo(() => {

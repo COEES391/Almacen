@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState } from 'react';
@@ -43,10 +42,10 @@ export default function DashboardPage() {
     };
 
     const handleOpenEditChange = (open: boolean) => {
-        setIsEditDialogOpen(open);
         if (!open) {
             setSelectedProduct(null);
         }
+        setIsEditDialogOpen(open);
     };
 
     if (isLoading) {

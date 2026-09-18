@@ -4,7 +4,7 @@ import { SidebarProvider, Sidebar, SidebarInset, SidebarHeader, SidebarTrigger, 
 import { SideNav } from "@/components/nav/side-nav"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
-import { LogOut, ShieldCheck, User as UserIcon, RefreshCcw } from "lucide-react"
+import { LogOut, ShieldCheck, User as UserIcon } from "lucide-react"
 import { Logo } from "@/components/icons"
 import Link from 'next/link'
 import { CardTitle } from "@/components/ui/card"
@@ -114,10 +114,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         <header className="flex h-16 items-center gap-4 border-b bg-card px-4 sm:px-6">
           <SidebarTrigger className="md:hidden" />
           <div className="flex-1">
-             <div className="flex items-center gap-2 px-3 py-1 bg-primary/10 border border-primary/20 rounded-full w-fit text-xs font-bold text-primary">
-                <RefreshCcw className="h-3 w-3" />
-                VISTA: {role.toUpperCase()}
-             </div>
+             {/* Indicador de vista removido a petición del usuario */}
           </div>
         </header>
         <main className="flex-1 overflow-auto p-4 sm:p-6 bg-background">
