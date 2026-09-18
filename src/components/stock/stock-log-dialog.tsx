@@ -112,13 +112,16 @@ export function StockLogDialog({ open, onOpenChange, typeFilter }: StockLogDialo
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-5xl max-h-[90vh] flex flex-col p-0 overflow-hidden">
+      <DialogContent className="sm:max-w-5xl max-h-[90vh] flex flex-col p-0 overflow-hidden shadow-2xl border-primary/20">
         <DialogHeader className="p-6 pb-4 border-b bg-muted/10">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="space-y-1">
               <DialogTitle className="flex items-center gap-2 text-xl font-headline text-primary">
                 <History className="h-6 w-6" />
                 Bitácora de Movimientos
+                <Badge variant="secondary" className="ml-2 bg-primary/10 text-primary border-none text-xs font-black">
+                  {filteredLogs.length} REGISTROS
+                </Badge>
               </DialogTitle>
               <div className="text-sm text-muted-foreground flex items-center gap-2">
                 <CalendarIcon className="h-3 w-3" />
@@ -240,8 +243,8 @@ export function StockLogDialog({ open, onOpenChange, typeFilter }: StockLogDialo
                       <TableCell colSpan={6} className="text-center py-24 text-muted-foreground">
                         <div className="flex flex-col items-center gap-2 opacity-40">
                           <CalendarIcon className="h-12 w-12 mb-2 text-primary/40" />
-                          <p className="font-bold text-lg">No existen movimientos</p>
-                          <p className="text-sm">Para el día seleccionado</p>
+                          <p className="font-bold text-lg">0 movimientos registrados</p>
+                          <p className="text-sm">No existen registros para el día seleccionado</p>
                         </div>
                       </TableCell>
                     </TableRow>
