@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useMemo, useCallback } from 'react';
@@ -56,8 +55,10 @@ export default function ProductsPage() {
     const handleOpenChange = (open: boolean) => {
         setIsDialogOpen(open);
         if (!open) {
-            // Se usa un pequeño retraso para asegurar que Radix limpie los eventos de puntero del body
-            setTimeout(() => setSelectedProduct(null), 100);
+            setSelectedProduct(null);
+            // Nuclear fix: forzar la restauración de pointer-events en el body
+            // Esto resuelve el problema de no poder editar múltiples veces seguidas
+            document.body.style.pointerEvents = 'auto';
         }
     };
 

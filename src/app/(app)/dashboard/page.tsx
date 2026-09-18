@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState } from 'react';
@@ -45,7 +44,9 @@ export default function DashboardPage() {
     const handleOpenEditChange = (open: boolean) => {
         setIsEditDialogOpen(open);
         if (!open) {
-            setTimeout(() => setSelectedProduct(null), 100);
+            setSelectedProduct(null);
+            // Nuclear fix: forzar restauración de interactividad al cerrar
+            document.body.style.pointerEvents = 'auto';
         }
     };
 

@@ -1,4 +1,3 @@
-
 'use client';
 import { useState, useEffect } from 'react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -153,12 +152,12 @@ export function ProductsTable({ products, onEdit, role = 'Admin' }: ProductsTabl
                                                 </Button>
                                             </DropdownMenuTrigger>
                                             <DropdownMenuContent align="end" className="w-[160px]">
-                                                <DropdownMenuItem onSelect={(e) => { e.preventDefault(); onEdit(row); }}>
+                                                <DropdownMenuItem onClick={() => onEdit(row)}>
                                                     <Pencil className="mr-2 h-4 w-4" />
                                                     Editar Ficha
                                                 </DropdownMenuItem>
                                                 <DropdownMenuItem 
-                                                    onSelect={(e) => { e.preventDefault(); handleDelete(row.id); }}
+                                                    onClick={() => handleDelete(row.id)}
                                                     className="text-destructive focus:bg-destructive/10 focus:text-destructive"
                                                 >
                                                     <Trash2 className="mr-2 h-4 w-4" />
