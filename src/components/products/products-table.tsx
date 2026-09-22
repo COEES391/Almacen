@@ -12,6 +12,16 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { useToast } from '@/hooks/use-toast';
 import { useFirestore, updateDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase';
 import { doc } from 'firebase/firestore';
@@ -32,15 +42,17 @@ export function ProductsTable({ products, onEdit, role = 'Admin' }: ProductsTabl
     const { toast } = useToast();
     const [mounted, setMounted] = useState(false);
     const db = useFirestore();
+    const [productToDelete, setProductToDelete] = useState<string | null>(null);
 
     useEffect(() => {
         setMounted(true);
     }, []);
 
-    const handleDelete = (productId: string) => {
-        if (!db) return;
-        const docRef = doc(db, 'inventory_items', productId);
+    const confirmDelete = () => {
+        if (!db || !productToDelete) return;
+        const docRef = doc(db, 'inventory_items', productToDelete);
         deleteDocumentNonBlocking(docRef);
+        setProductToDelete(null);
         toast({ 
             title: "Éxito", 
             description: "Producto eliminado correctamente del catálogo." 
@@ -157,7 +169,7 @@ export function ProductsTable({ products, onEdit, role = 'Admin' }: ProductsTabl
                                                     Editar Ficha
                                                 </DropdownMenuItem>
                                                 <DropdownMenuItem 
-                                                    onSelect={(e) => { e.preventDefault(); handleDelete(row.id); }}
+                                                    onSelect={(e) => { e.preventDefault(); setProductToDelete(row.id); }}
                                                     className="text-destructive focus:bg-destructive/10 focus:text-destructive"
                                                 >
                                                     <Trash2 className="mr-2 h-4 w-4" />
@@ -182,6 +194,23 @@ export function ProductsTable({ products, onEdit, role = 'Admin' }: ProductsTabl
                     )}
                 </TableBody>
             </Table>
+
+            <AlertDialog open={!!productToDelete} onOpenChange={(open) => !open && setProductToDelete(null)}>
+                <AlertDialogContent className="w-[95vw] sm:max-w-md">
+                    <AlertDialogHeader>
+                        <AlertDialogTitle className="text-destructive uppercase font-headline">Mensaje de Advertencia</AlertDialogTitle>
+                        <AlertDialogDescription className="text-sm font-medium text-foreground py-2">
+                            ¿Estás seguro de que quieres eliminar permanentemente este producto?
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter className="flex flex-col sm:flex-row gap-2">
+                        <AlertDialogCancel className="w-full sm:w-auto uppercase font-bold">Cancelar</AlertDialogCancel>
+                        <AlertDialogAction onClick={confirmDelete} className="w-full sm:w-auto bg-destructive text-destructive-foreground hover:bg-destructive/90 uppercase font-bold">
+                            Eliminar Insumo
+                        </AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
         </div>
     );
 }
