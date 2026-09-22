@@ -289,7 +289,7 @@ export function StockTable({ products, onEdit, role = 'Admin' }: StockTableProps
                     <AlertDialogFooter className="flex flex-col sm:flex-row gap-2">
                         <AlertDialogCancel className="w-full sm:w-auto uppercase font-bold">Cancelar</AlertDialogCancel>
                         <AlertDialogAction onClick={confirmDelete} className="w-full sm:w-auto bg-destructive text-destructive-foreground hover:bg-destructive/90 uppercase font-bold">
-                            Eliminar Producto
+                            Eliminar
                         </AlertDialogAction>
                     </AlertDialogFooter>
                 </AlertDialogContent>
