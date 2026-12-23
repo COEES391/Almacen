@@ -183,7 +183,7 @@ export default function DashboardPage() {
                         </div>
                     </div>
                     <CardContent className="p-0">
-                        <ScrollArea className="h-[500px] w-full">
+                        <ScrollArea type="always" className="h-[500px] w-full">
                             <div className="p-4 space-y-3">
                                 {filteredProducts.map((product) => {
                                     const total = product.locations.reduce((s, l) => s + l.quantity, 0);
