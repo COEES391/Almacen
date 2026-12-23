@@ -8,7 +8,7 @@
     --foreground: 222 47% 11%;
     --card: 0 0% 100% / 70%;
     --card-foreground: 222 47% 11%;
-    --popover: 0 0% 100% / 95%;
+    --popover: 0 0% 100%;
     --popover-foreground: 222 47% 11%;
     --primary: 343 59% 26%; /* Guinda Edomex Oficial #6A1B31 */
     --primary-foreground: 210 20% 98%;
@@ -120,6 +120,14 @@ div[data-sidebar="provider"],
   backdrop-filter: blur(12px) !important;
   border: 1px solid rgba(188, 149, 92, 0.2) !important;
   box-shadow: 0 4px 20px 0 rgba(0, 0, 0, 0.05) !important;
+}
+
+/* Forzar que los menús desplegables (Select) sean opacos */
+[role="listbox"], .bg-popover, [data-radix-select-content] {
+  background-color: white !important;
+  background: white !important;
+  opacity: 1 !important;
+  backdrop-filter: none !important;
 }
 
 .font-black {
