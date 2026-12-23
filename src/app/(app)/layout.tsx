@@ -10,9 +10,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const { role } = useRole();
 
   return (
-    <SidebarProvider defaultOpen={true} className="bg-transparent h-full">
-      <div className="h-full flex w-full bg-transparent overflow-hidden">
-        <Sidebar className="border-r sidebar-container w-64 shrink-0 no-scrollbar bg-transparent">
+    <SidebarProvider defaultOpen={true} className="bg-transparent h-screen overflow-hidden">
+      <div className="h-screen flex w-full bg-transparent overflow-hidden">
+        <Sidebar className="border-r sidebar-container w-64 shrink-0 no-scrollbar bg-transparent h-full">
           <SidebarHeader className="p-4 pt-6 pb-2 bg-transparent">
             <Link href="/dashboard" className="flex items-center gap-2.5">
               <div className="bg-primary/10 p-1.5 rounded-lg">
@@ -36,9 +36,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
              </div>
           </SidebarFooter>
         </Sidebar>
-        <main className="flex-1 flex flex-col overflow-hidden bg-transparent">
-          {/* Este contenedor maneja su propio scroll interno sin mostrar barra global */}
-          <div className="flex-1 overflow-y-auto p-4 sm:p-6 custom-scrollbar">
+        <main className="flex-1 flex flex-col h-full overflow-hidden bg-transparent">
+          {/* Este contenedor central ya no permite scroll, forzando a que las páginas usen sus propios ScrollArea */}
+          <div className="flex-1 overflow-hidden p-4 sm:p-6 bg-transparent">
             {children}
           </div>
         </main>

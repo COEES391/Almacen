@@ -32,6 +32,17 @@
     @apply border-border;
   }
 
+  html, body {
+    overflow: hidden !important;
+    height: 100% !important;
+    width: 100% !important;
+    margin: 0;
+    padding: 0;
+    touch-action: none;
+    -webkit-overflow-scrolling: none;
+    overscroll-behavior: none;
+  }
+
   html {
     background-color: #f8f9fa !important;
     background-image: radial-gradient(circle at 100% 100%, rgba(188, 149, 92, 0.1) 0%, transparent 40%), 
@@ -40,21 +51,17 @@
     background-position: center !important;
     background-attachment: fixed !important;
     background-repeat: no-repeat !important;
-    overflow: hidden; /* Quita la barra de toda la pantalla */
-    height: 100%;
   }
 
   body {
     @apply text-foreground bg-transparent;
     font-family: 'PT Sans', sans-serif;
-    height: 100%;
-    overflow: hidden; /* Quita la barra de toda la pantalla */
   }
 
-  /* Estilos para las barras de desplazamiento internas */
+  /* Estilos para las barras de desplazamiento internas (solo las que usemos con ScrollArea) */
   ::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
+    width: 10px;
+    height: 10px;
   }
 
   ::-webkit-scrollbar-track {
@@ -62,26 +69,24 @@
   }
 
   ::-webkit-scrollbar-thumb {
-    background: hsl(var(--primary));
+    background: #6A1B31 !important; /* Guinda */
     border-radius: 10px;
-    border: 2px solid transparent;
+    border: 2px solid rgba(255, 255, 255, 0.1);
     background-clip: padding-box;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: hsl(var(--primary) / 0.8);
-    background-clip: padding-box;
+    background: #4a1222 !important;
   }
 
   /* Firefox */
   * {
     scrollbar-width: thin;
-    scrollbar-color: hsl(var(--primary)) transparent;
+    scrollbar-color: #6A1B31 transparent;
   }
 }
 
 @layer utilities {
-  /* Clase para ocultar barras de desplazamiento cuando sea necesario */
   .no-scrollbar::-webkit-scrollbar {
     display: none;
   }
