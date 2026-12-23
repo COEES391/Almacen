@@ -1,3 +1,4 @@
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -6,24 +7,24 @@
   :root {
     --background: 0 0% 100% / 0%;
     --foreground: 224 71.4% 4.1%;
-    --card: 0 0% 100% / 80%;
+    --card: 0 0% 100% / 85%;
     --card-foreground: 224 71.4% 4.1%;
-    --popover: 0 0% 100% / 90%;
+    --popover: 0 0% 100% / 95%;
     --popover-foreground: 224 71.4% 4.1%;
-    --primary: 221.2 83.2% 53.3%;
+    --primary: 343 59% 26%; /* Guinda Edomex */
     --primary-foreground: 210 20% 98%;
     --secondary: 210 40% 96.1%;
     --secondary-foreground: 222.2 47.4% 11.2%;
     --muted: 210 40% 96.1% / 40%;
     --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 36 100% 50%;
+    --accent: 38 42% 54%; /* Oro Edomex */
     --accent-foreground: 222.2 47.4% 11.2%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 210 20% 98%;
     --border: 214.3 31.8% 91.4%;
     --input: 214.3 31.8% 91.4%;
-    --ring: 221.2 83.2% 53.3%;
-    --radius: 0.75rem;
+    --ring: 343 59% 26%;
+    --radius: 1rem;
   }
 }
 
@@ -33,13 +34,13 @@
   }
 
   html {
-    /* FONDO TÉCNICO MINIMALISTA (TAL CUAL LA PROPUESTA) */
-    background-image: url('https://images.unsplash.com/photo-1580273916550-e323be2ae537?q=80&w=1920&auto=format&fit=crop') !important;
+    /* FONDO DE ACEITE VERTIDO FORZADO */
+    background-image: linear-gradient(rgba(106, 27, 49, 0.4), rgba(106, 27, 49, 0.4)), url('https://images.unsplash.com/photo-1517524006039-e8d449339052?q=80&w=1920&auto=format&fit=crop') !important;
     background-size: cover !important;
     background-position: center !important;
     background-attachment: fixed !important;
     background-repeat: no-repeat !important;
-    background-color: #f8fafc !important;
+    background-color: #000 !important;
   }
 
   body {
@@ -56,28 +57,31 @@
   }
 }
 
-/* FORZAR TRANSPARENCIA EN CONTENEDORES DE NEXTJS Y SIDEBAR */
+/* FORZAR TRANSPARENCIA TOTAL EN TODOS LOS CONTENEDORES */
 main, 
 .sidebar-wrapper, 
 [data-sidebar="wrapper"],
 div[data-sidebar="provider"],
 .min-h-screen,
-#__next {
+#__next,
+.flex-1,
+.overflow-hidden {
   background-color: transparent !important;
+  background: transparent !important;
 }
 
 .sidebar-container {
-  background-color: rgba(255, 255, 255, 0.6) !important;
+  background-color: rgba(255, 255, 255, 0.15) !important;
   backdrop-filter: blur(20px) !important;
-  border-right: 1px solid rgba(0, 0, 0, 0.05) !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.1) !important;
 }
 
-/* EFECTO DE CRISTAL ESMERILADO MEJORADO PARA EL FONDO CLARO */
-.card, [role="dialog"], [data-sidebar="sidebar"], .bg-card, .bg-white {
-  background-color: rgba(255, 255, 255, 0.75) !important;
-  backdrop-filter: blur(16px) !important;
-  border: 1px solid rgba(255, 255, 255, 0.4) !important;
-  box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07) !important;
+/* EFECTO DE CRISTAL ESMERILADO PARA TARJETAS */
+.card, [role="dialog"], [data-sidebar="sidebar"], .bg-card {
+  background-color: rgba(255, 255, 255, 0.85) !important;
+  backdrop-filter: blur(12px) !important;
+  border: 1px solid rgba(188, 149, 92, 0.3) !important; /* Borde en Oro */
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.2) !important;
 }
 
 .font-black {
@@ -104,13 +108,4 @@ div[data-sidebar="provider"],
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
-}
-
-[data-radix-scroll-area-viewport] {
-  scrollbar-width: none !important;
-  -ms-overflow-style: none !important;
-}
-
-[data-radix-scroll-area-viewport]::-webkit-scrollbar {
-  display: none !important;
 }
