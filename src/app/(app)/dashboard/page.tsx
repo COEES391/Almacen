@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState } from 'react';
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { collection } from 'firebase/firestore';
 import { Loader2, Box, Package, AlertTriangle, FileSpreadsheet, FileText, MoreHorizontal } from 'lucide-react';
@@ -67,24 +67,24 @@ export default function DashboardPage() {
         <div className="space-y-6 max-w-7xl mx-auto">
             {/* Header Section */}
             <Card className="border-none shadow-sm overflow-hidden bg-gradient-to-r from-[#e5e7eb] to-[#f3f4f6]">
-                <CardContent className="p-0 flex items-center justify-between">
+                <CardContent className="p-0 flex items-center">
+                    <div className="hidden lg:block p-8 pr-0 opacity-80">
+                         {/* Illustration on the left */}
+                         <div className="flex items-end gap-2 scale-90 origin-left">
+                            <div className="w-20 h-20 bg-white/50 border-2 border-dashed border-[#e11d48]/20 rounded-full flex items-center justify-center shadow-inner">
+                                <Package className="h-10 w-10 text-[#e11d48]/30" />
+                            </div>
+                            <div className="w-14 h-28 bg-white/50 border-2 border-dashed border-[#e11d48]/20 rounded-t-xl flex items-center justify-center shadow-inner">
+                                <Box className="h-7 w-7 text-[#e11d48]/30" />
+                            </div>
+                         </div>
+                    </div>
                     <div className="p-8 space-y-2">
                         <div className="flex items-center gap-3">
                             <div className="w-1 h-8 bg-[#e11d48] rounded-full" />
                             <h1 className="text-4xl font-black text-[#1a1f36] tracking-tight">Inventario actual</h1>
                         </div>
-                        <p className="text-[#4b5563] font-medium text-lg">Lista sincronizada en tiempo real desde Firestore.</p>
-                    </div>
-                    <div className="hidden lg:block p-4 opacity-80">
-                         {/* Placeholder for the filter/spray illustration */}
-                         <div className="flex items-end gap-2">
-                            <div className="w-24 h-24 bg-muted/20 border-2 border-dashed border-muted-foreground/30 rounded-full flex items-center justify-center">
-                                <Package className="h-12 w-12 text-muted-foreground/30" />
-                            </div>
-                            <div className="w-16 h-32 bg-muted/20 border-2 border-dashed border-muted-foreground/30 rounded-t-xl flex items-center justify-center">
-                                <Box className="h-8 w-8 text-muted-foreground/30" />
-                            </div>
-                         </div>
+                        <p className="text-[#4b5563] font-medium text-lg">Lista sincronizada en tiempo real.</p>
                     </div>
                 </CardContent>
             </Card>
@@ -215,7 +215,12 @@ export default function DashboardPage() {
                 </CardContent>
             </Card>
 
-            <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+            <Dialog open={isDialogOpen} onOpenChange={(open) => {
+                setIsDialogOpen(open);
+                if (!open) {
+                    document.body.style.pointerEvents = 'auto';
+                }
+            }}>
                 <DialogContent className="sm:max-w-[500px]">
                     <DialogHeader>
                         <DialogTitle>Editar Producto</DialogTitle>
