@@ -16,7 +16,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@/components/ui/table';
+} from '@/Table';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -66,31 +66,32 @@ export default function DashboardPage() {
     return (
         <div className="space-y-6 max-w-7xl mx-auto">
             {/* Header Section */}
-            <Card className="border-none shadow-sm overflow-hidden bg-gradient-to-r from-[#e5e7eb] to-[#f3f4f6]">
+            <Card className="border-none shadow-sm overflow-hidden bg-[#f3f4f6]">
                 <CardContent className="p-0 flex items-center">
-                    <div className="hidden lg:block p-8 pr-0 opacity-80">
-                         {/* Illustration on the left */}
-                         <div className="flex items-end gap-2 scale-90 origin-left">
-                            <div className="w-20 h-20 bg-white/50 border-2 border-dashed border-[#e11d48]/20 rounded-full flex items-center justify-center shadow-inner">
-                                <Package className="h-10 w-10 text-[#e11d48]/30" />
+                    <div className="p-8 flex items-center gap-4 sm:gap-8">
+                         {/* Illustration on the left - Always visible */}
+                         <div className="flex items-end gap-2 opacity-20 shrink-0">
+                            <div className="w-14 h-14 sm:w-20 sm:h-20 bg-white/50 border-2 border-dashed border-primary/40 rounded-full flex items-center justify-center shadow-inner">
+                                <Package className="h-7 w-7 sm:h-10 sm:w-10 text-primary" />
                             </div>
-                            <div className="w-14 h-28 bg-white/50 border-2 border-dashed border-[#e11d48]/20 rounded-t-xl flex items-center justify-center shadow-inner">
-                                <Box className="h-7 w-7 text-[#e11d48]/30" />
+                            <div className="w-10 h-16 sm:w-14 sm:h-28 bg-white/50 border-2 border-dashed border-primary/40 rounded-t-xl flex items-center justify-center shadow-inner">
+                                <Box className="h-5 w-5 sm:h-7 sm:w-7 text-primary" />
                             </div>
                          </div>
-                    </div>
-                    <div className="p-8 space-y-2">
-                        <div className="flex items-center gap-3">
-                            <div className="w-1 h-8 bg-[#e11d48] rounded-full" />
-                            <h1 className="text-4xl font-black text-[#1a1f36] tracking-tight">Inventario actual</h1>
+                        
+                        <div className="space-y-2">
+                            <div className="flex items-center gap-3">
+                                <div className="w-1 h-8 bg-primary rounded-full" />
+                                <h1 className="text-3xl sm:text-4xl font-black text-[#1a1f36] tracking-tight">Inventario actual</h1>
+                            </div>
+                            <p className="text-[#4b5563] font-medium text-lg">Lista sincronizada en tiempo real.</p>
                         </div>
-                        <p className="text-[#4b5563] font-medium text-lg">Lista sincronizada en tiempo real.</p>
                     </div>
                 </CardContent>
             </Card>
 
             {/* Stats Section */}
-            <Card className="border-none shadow-md">
+            <Card className="border-none shadow-sm">
                 <CardContent className="p-0 grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x">
                     <div className="p-8 flex items-center gap-6">
                         <div className="bg-muted p-4 rounded-xl">
@@ -112,10 +113,10 @@ export default function DashboardPage() {
                     </div>
                     <div className="p-8 flex items-center gap-6">
                         <div className="bg-muted p-4 rounded-xl">
-                            <AlertTriangle className="h-8 w-8 text-[#e11d48]" />
+                            <AlertTriangle className="h-8 w-8 text-primary" />
                         </div>
                         <div>
-                            <div className="text-4xl font-black text-[#e11d48]">32</div>
+                            <div className="text-4xl font-black text-primary">32</div>
                             <div className="text-sm font-bold text-muted-foreground uppercase tracking-wider">Alertas activas</div>
                         </div>
                     </div>
@@ -123,11 +124,11 @@ export default function DashboardPage() {
             </Card>
 
             {/* Main Table Card */}
-            <Card className="border-none shadow-md overflow-hidden">
+            <Card className="border-none shadow-sm overflow-hidden">
                 <CardContent className="p-0">
                     <div className="p-6 border-b flex items-center justify-between bg-white">
                         <div className="flex items-center gap-3">
-                            <div className="w-1 h-6 bg-[#e11d48] rounded-full" />
+                            <div className="w-1 h-6 bg-primary rounded-full" />
                             <h2 className="text-2xl font-black text-[#1a1f36]">Existencias</h2>
                         </div>
                         <div className="flex items-center gap-3">
@@ -135,7 +136,7 @@ export default function DashboardPage() {
                                 <FileSpreadsheet className="h-4 w-4" />
                                 Exportar Excel
                             </Button>
-                            <Button variant="outline" className="border-[#e11d48]/30 text-[#e11d48] hover:bg-red-50 font-bold gap-2">
+                            <Button variant="outline" className="border-primary/30 text-primary hover:bg-red-50 font-bold gap-2">
                                 <FileText className="h-4 w-4" />
                                 Exportar PDF
                             </Button>
