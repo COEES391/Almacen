@@ -38,9 +38,9 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           </h1>
         </div>
         
-        {/* Texto solicitado debajo de LUBATOL PRO */}
+        {/* Texto solicitado debajo de LUBATOL PRO - Sin la palabra 'Automotriz' */}
         <p className="text-white/70 text-[10px] md:text-[11px] font-bold uppercase tracking-[0.2em] italic ml-1">
-          Lubatol Automotriz Sistema de Control
+          Lubatol Sistema de Control
         </p>
 
         {/* Accent Orange Line */}
