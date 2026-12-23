@@ -43,7 +43,6 @@ export default function ProductsPage() {
     const [searchTerm, setSearchTerm] = useState('');
     const [warehouseFilter, setWarehouseFilter] = useState('all');
 
-    // Restauración de interactividad para permitir múltiples ediciones consecutivas
     useEffect(() => {
         if (!isDialogOpen) {
             document.body.style.pointerEvents = 'auto';
@@ -168,10 +167,9 @@ export default function ProductsPage() {
 
             <Card className="shadow-lg border-none overflow-hidden">
                 <CardContent className="p-0">
-                    {/* Se añade type="always" y se aumenta la altura a 750px */}
-                    <ScrollArea type="always" className="h-[750px] w-full pr-4">
+                    <ScrollArea type="always" className="h-[850px] w-full pr-4">
                         <ProductsTable products={filteredProducts} onEdit={handleEditProduct} role={role} />
-                        <ScrollBar orientation="vertical" className="bg-muted/30" />
+                        <ScrollBar orientation="vertical" />
                     </ScrollArea>
                 </CardContent>
             </Card>
