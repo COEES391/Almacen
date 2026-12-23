@@ -33,7 +33,6 @@
   }
 
   html {
-    /* FONDO MINIMALISTA BLANCO TÉCNICO PROFESIONAL */
     background-color: #f8f9fa !important;
     background-image: radial-gradient(circle at 100% 100%, rgba(188, 149, 92, 0.1) 0%, transparent 40%), 
                       url('https://images.unsplash.com/photo-1554034483-04fda0d3507b?q=80&w=1920&auto=format&fit=crop') !important;
@@ -48,16 +47,37 @@
     font-family: 'PT Sans', sans-serif;
     min-height: 100vh;
     overflow-x: hidden;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
   }
 
-  html::-webkit-scrollbar, body::-webkit-scrollbar {
-    display: none;
+  /* Estilos para la barra de desplazamiento global (Navegador) */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: hsl(var(--primary) / 0.6);
+    border-radius: 10px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: hsl(var(--primary));
+    background-clip: padding-box;
+  }
+
+  /* Firefox */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--primary) / 0.6) transparent;
   }
 }
 
-/* TRANSPARENCIAS PARA LOGRAR EL EFECTO DE LA IMAGEN */
 main, 
 .sidebar-wrapper, 
 [data-sidebar="wrapper"],
@@ -76,7 +96,6 @@ div[data-sidebar="provider"],
   border-right: 1px solid rgba(106, 27, 49, 0.1) !important;
 }
 
-/* EFECTO DE CRISTAL BLANCO (GLASSMORPHISM) */
 .card, [role="dialog"], [data-sidebar="sidebar"], .bg-card {
   background-color: rgba(255, 255, 255, 0.75) !important;
   backdrop-filter: blur(12px) !important;
@@ -101,17 +120,7 @@ div[data-sidebar="provider"],
   @apply w-[3px] h-4 bg-accent rounded-full;
 }
 
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-
-.no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-
 h1, h2, h3, h4, p, span, label {
-  /* Eliminamos sombras fuertes para un look más limpio */
   text-shadow: none !important;
 }
 
@@ -119,7 +128,6 @@ h1, h2, h3, h4, p, span, label {
   color: hsl(215.4 16.3% 46.9%) !important;
 }
 
-/* BOTONES CON IDENTIDAD EDOMEX */
 .bg-primary {
   background-color: #6A1B31 !important;
 }
