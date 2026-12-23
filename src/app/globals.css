@@ -39,13 +39,13 @@
     scrollbar-width: none;
     -ms-overflow-style: none;
     
-    /* FONDO LUBATOL FORZADO - Aceites y Taller Profesional */
-    background-image: url('https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?q=80&w=1920&auto=format&fit=crop') !important;
+    /* FONDO LUBATOL REFORZADO - Alto contraste técnico */
+    background-image: url('https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?q=80&w=1920&auto=format&fit=crop') !important;
     background-size: cover !important;
     background-position: center !important;
     background-attachment: fixed !important;
     background-repeat: no-repeat !important;
-    background-color: #f8fafc !important;
+    background-color: #0f172a !important; /* Fondo oscuro de respaldo para contraste */
   }
 
   html::-webkit-scrollbar, body::-webkit-scrollbar {
@@ -79,26 +79,26 @@
   scrollbar-width: none;
 }
 
-/* Transparencia y Efecto Cristal para respetar el fondo LUBATOL */
+/* Transparencia y Efecto Cristal para resaltar sobre fondo oscuro */
 .card, [role="dialog"], .bg-card, .bg-white {
-  background-color: rgba(255, 255, 255, 0.8) !important;
-  backdrop-filter: blur(12px) !important;
-  border: 1px solid rgba(255, 255, 255, 0.3) !important;
-  box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07) !important;
+  background-color: rgba(255, 255, 255, 0.85) !important;
+  backdrop-filter: blur(14px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.4) !important;
+  box-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.2) !important;
 }
 
 .sidebar-container {
-  background-color: rgba(255, 255, 255, 0.65) !important;
+  background-color: rgba(255, 255, 255, 0.7) !important;
   backdrop-filter: blur(16px) !important;
-  border-right: 1px solid rgba(0, 0, 0, 0.05) !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.1) !important;
 }
 
-/* Eliminación de fondos oscuros que tapan la imagen */
+/* Eliminación de fondos que tapan la imagen */
 main, .bg-black\/5, .bg-muted\/20 {
   background-color: transparent !important;
 }
 
-/* Personalización del Scrollbar interno solicitado */
+/* Personalización del Scrollbar interno */
 [data-radix-scroll-area-viewport] {
   scrollbar-width: none !important;
   -ms-overflow-style: none !important;
