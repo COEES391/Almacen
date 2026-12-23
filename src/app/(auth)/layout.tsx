@@ -1,3 +1,4 @@
+
 'use client';
 
 import Image from 'next/image';
@@ -20,16 +21,16 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             priority
             data-ai-hint="automotive oil warehouse"
           />
-          {/* Professional Overlay for visibility */}
-          <div className="absolute inset-0 bg-gradient-to-br from-[#002b2d]/80 via-[#002b2d]/40 to-[#001a1c]/90" />
+          {/* Professional Overlay for visibility - Reduced opacity to see the background clearly */}
+          <div className="absolute inset-0 bg-gradient-to-br from-[#002b2d]/60 via-[#002b2d]/30 to-[#001a1c]/70" />
         </div>
       )}
 
-      {/* Main Container - The Portal - Updated with requested transparency */}
-      <div className="relative z-10 flex w-full max-w-[1000px] flex-col lg:flex-row bg-white/80 backdrop-blur-md rounded-[3rem] shadow-[0_25px_80px_-15px_rgba(0,0,0,0.6)] overflow-hidden min-h-[600px] border border-white/20">
+      {/* Main Container - The Portal */}
+      <div className="relative z-10 flex w-full max-w-[1000px] flex-col lg:flex-row bg-white/70 backdrop-blur-md rounded-[3rem] shadow-[0_25px_80px_-15px_rgba(0,0,0,0.6)] overflow-hidden min-h-[600px] border border-white/20">
         
         {/* Left Section: Visual Branding & Atmosphere */}
-        <div className="relative hidden lg:flex w-[50%] flex-col p-12 justify-between bg-[#002b2d]/95 border-r border-white/5">
+        <div className="relative hidden lg:flex w-[50%] flex-col p-12 justify-between bg-[#002b2d]/85 border-r border-white/5">
           {/* Subtle industrial pattern */}
           <div className="absolute inset-0 opacity-10 pointer-events-none mix-blend-overlay">
              <Image 
@@ -50,7 +51,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
               </h1>
             </div>
             <p className="text-white/70 text-[11px] font-black uppercase tracking-[0.2em] italic ml-14">
-              Lubatol Sistema de Control
+              LUBATOL SISTEMA DE CONTROL
             </p>
             <div className="h-1.5 w-24 bg-accent rounded-full mt-4 ml-14 opacity-100" />
           </div>
@@ -72,7 +73,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         </div>
 
         {/* Right Section: Transparent Area for Auth Form */}
-        <div className="flex-1 flex flex-col items-center justify-center p-8 sm:p-12 md:p-16 bg-white/40">
+        <div className="flex-1 flex flex-col items-center justify-center p-8 sm:p-12 md:p-16 bg-white/60">
           {/* Mobile Branding */}
           <div className="flex lg:hidden flex-col items-center mb-10 text-center">
             <div className="bg-primary/5 p-3 rounded-2xl border border-primary/10 mb-2">
@@ -82,7 +83,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
               LUBATOL <span className="text-accent">PRO</span>
             </h1>
             <p className="text-muted-foreground text-[9px] font-bold uppercase tracking-widest italic">
-              Lubatol Sistema de Control
+              LUBATOL SISTEMA DE CONTROL
             </p>
           </div>
 
