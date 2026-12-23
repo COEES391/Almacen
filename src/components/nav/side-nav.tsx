@@ -26,7 +26,7 @@ export function SideNav({ role }: SideNavProps) {
   const navItems = allNavItems.filter(item => item.roles.includes(role));
 
   return (
-    <SidebarMenu className="space-y-1">
+    <SidebarMenu className="space-y-0.5">
       {navItems.map((item) => {
         const isActive = pathname === item.href;
         return (
@@ -35,14 +35,14 @@ export function SideNav({ role }: SideNavProps) {
               <SidebarMenuButton 
                 isActive={isActive} 
                 className={cn(
-                  "flex items-center gap-3 px-4 py-6 rounded-xl transition-all",
+                  "flex items-center gap-2.5 px-3 py-4 rounded-lg transition-all",
                   isActive 
-                    ? "bg-[#fde7ec] text-primary font-bold shadow-sm" 
-                    : "text-[#4b5563] hover:bg-muted/50"
+                    ? "bg-[#fde7ec] text-primary font-bold shadow-none" 
+                    : "text-[#64748b] hover:bg-muted/50"
                 )}
               >
-                <item.icon className={cn("h-4 w-4 shrink-0", isActive ? "text-primary" : "text-[#6b7280]")} />
-                <span className="text-[14px]">{item.label}</span>
+                <item.icon className={cn("h-3.5 w-3.5 shrink-0", isActive ? "text-primary" : "text-[#94a3b8]")} />
+                <span className="text-[12px]">{item.label}</span>
               </SidebarMenuButton>
             </Link>
           </SidebarMenuItem>

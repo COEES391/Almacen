@@ -45,12 +45,12 @@
   font-family: 'PT Sans', sans-serif;
 }
 
-/* Red Vertical Bar Style */
+/* Red Vertical Bar Style matching the image */
 .section-title {
-  @apply flex items-center gap-3 text-[#1a1f36] font-bold;
+  @apply flex items-center gap-2 text-[#1a1f36] font-bold;
 }
 
 .section-title::before {
   content: '';
-  @apply w-1.5 h-6 bg-primary rounded-full;
+  @apply w-[3px] h-4 bg-primary rounded-full;
 }
