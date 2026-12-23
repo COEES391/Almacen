@@ -38,13 +38,13 @@
     overflow-x: hidden;
     scrollbar-width: none;
     -ms-overflow-style: none;
-    /* Fondo Técnico de LUBATOL Aplicado */
-    background-image: url('https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&q=80&w=1920');
+    /* Fondo de Marca LUBATOL Aplicado */
+    background-image: url('https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&q=80&w=1920');
     background-size: cover;
     background-position: center;
     background-attachment: fixed;
     background-repeat: no-repeat;
-    background-color: #f4f7fa;
+    background-color: #ffffff;
   }
 
   html::-webkit-scrollbar, body::-webkit-scrollbar {
@@ -81,10 +81,10 @@
 /* Transparencia para respetar la imagen de fondo en todo el sistema */
 .card, [role="dialog"], .bg-card, .bg-white {
   background-color: rgba(255, 255, 255, 0.9) !important;
-  backdrop-filter: blur(8px);
+  backdrop-filter: blur(12px);
 }
 
 .sidebar-container {
-  background-color: rgba(255, 255, 255, 0.85) !important;
-  backdrop-filter: blur(12px);
+  background-color: rgba(255, 255, 255, 0.8) !important;
+  backdrop-filter: blur(16px);
 }
