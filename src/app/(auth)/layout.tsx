@@ -1,4 +1,3 @@
-
 'use client';
 
 import Image from 'next/image';
@@ -43,7 +42,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
 
           <div className="relative z-20">
             <div className="flex items-center gap-4 mb-2">
-              <div className="bg-accent p-2 rounded-xl shadow-[0_0_20px_rgba(240,90,48,0.5)]">
+              <div className="bg-accent p-2 rounded-xl shadow-[0_0_20px_rgba(210,31,60,0.5)]">
                 <DropIcon className="h-8 w-8 text-white" />
               </div>
               <h1 className="text-4xl font-black tracking-tighter text-white uppercase italic">

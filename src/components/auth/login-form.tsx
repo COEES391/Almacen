@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState } from 'react';
@@ -136,7 +135,7 @@ export function LoginForm() {
         <div className="pt-4">
           <Button 
             type="submit" 
-            className="w-full bg-accent text-white hover:bg-accent/90 h-14 rounded-xl text-md font-black uppercase italic gap-3 shadow-[0_8px_20px_-5px_rgba(240,90,48,0.4)] transition-all active:scale-[0.98]" 
+            className="w-full bg-accent text-white hover:bg-accent/90 h-14 rounded-xl text-md font-black uppercase italic gap-3 shadow-[0_8px_20px_-5px_rgba(210,31,60,0.4)] transition-all active:scale-[0.98]" 
             disabled={isLoading}
           >
             {isLoading ? (
