@@ -97,8 +97,8 @@ export default function DashboardPage() {
     };
 
     const chartData = [
-        { name: 'Nada de stock', value: outOfStockCount, color: '#ef4444' },
-        { name: 'Poco stock', value: lowStockCount, color: '#f59e0b' },
+        { name: 'Sin stock', value: outOfStockCount, color: '#ef4444' },
+        { name: 'Bajo stock', value: lowStockCount, color: '#f59e0b' },
         { name: 'Suficiente', value: sufficientStockCount, color: '#84cc16' },
     ];
 
@@ -111,7 +111,7 @@ export default function DashboardPage() {
     }
 
     return (
-        <div className="space-y-3 max-w-[1400px] mx-auto pb-4 no-scrollbar">
+        <div className="space-y-4 max-w-[1400px] mx-auto pb-4 no-scrollbar">
             <div className="flex items-center justify-between">
                 <h1 className="section-title text-xl text-white uppercase tracking-tighter">Tablero de almacén</h1>
                 <div className="flex items-center gap-1.5 bg-white/10 px-3 py-1 rounded-full border border-white/10">
@@ -120,7 +120,7 @@ export default function DashboardPage() {
                 </div>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 <Card className="border-none shadow-sm rounded-xl overflow-hidden bg-white">
                     <CardHeader className="pb-0 pt-3 px-4">
                         <CardTitle className="section-title text-[11px] text-primary uppercase">Disponibilidad</CardTitle>
