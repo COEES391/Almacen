@@ -6,23 +6,23 @@
   :root {
     --background: 0 0% 100% / 0%;
     --foreground: 224 71.4% 4.1%;
-    --card: 0 0% 100% / 85%;
+    --card: 0 0% 100% / 90%;
     --card-foreground: 224 71.4% 4.1%;
     --popover: 0 0% 100% / 95%;
     --popover-foreground: 224 71.4% 4.1%;
-    --primary: 346 77% 50%;
+    --primary: 350 70% 30%; /* Guinda Institucional */
     --primary-foreground: 210 20% 98%;
     --secondary: 217 100% 95% / 80%;
-    --secondary-foreground: 217 100% 40%;
+    --secondary-foreground: 350 70% 20%;
     --muted: 210 20% 96% / 50%;
     --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 38 92% 50%;
+    --accent: 45 100% 45%; /* Oro Institucional */
     --accent-foreground: 210 20% 98%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 210 20% 98%;
     --border: 214.3 31.8% 91.4%;
     --input: 214.3 31.8% 91.4%;
-    --ring: 346 77% 50%;
+    --ring: 350 70% 30%;
     --radius: 0.75rem;
   }
 }
@@ -33,13 +33,13 @@
   }
 
   html {
-    /* FONDO TEXTURIZADO INDUSTRIAL / FIBRA DE CARBONO */
-    background-image: url('https://images.unsplash.com/photo-1550291652-6ea9114a47b1?q=80&w=1920&auto=format&fit=crop') !important;
+    /* FONDO INSPIRADO EN COLORES INSTITUCIONALES EDOMEX */
+    background-image: url('https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=1920&auto=format&fit=crop') !important;
     background-size: cover !important;
     background-position: center !important;
     background-attachment: fixed !important;
     background-repeat: no-repeat !important;
-    background-color: #0f172a !important;
+    background-color: #4c0b16 !important; /* Respaldo Guinda */
   }
 
   body {
@@ -82,20 +82,20 @@
   scrollbar-width: none;
 }
 
-/* Transparencia y Efecto Cristal para resaltar sobre fondo texturizado */
+/* Efecto Cristal Institucional */
 .card, [role="dialog"], [data-sidebar="sidebar"], .bg-card, .bg-white {
-  background-color: rgba(255, 255, 255, 0.9) !important;
-  backdrop-filter: blur(8px) !important;
-  border: 1px solid rgba(255, 255, 255, 0.2) !important;
-  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3) !important;
+  background-color: rgba(255, 255, 255, 0.92) !important;
+  backdrop-filter: blur(12px) !important;
+  border: 1px solid rgba(179, 142, 93, 0.2) !important; /* Borde sutil Oro */
+  box-shadow: 0 8px 32px 0 rgba(76, 11, 22, 0.15) !important;
 }
 
 .sidebar-container {
-  background-color: rgba(255, 255, 255, 0.75) !important;
-  backdrop-filter: blur(16px) !important;
+  background-color: rgba(255, 255, 255, 0.8) !important;
+  backdrop-filter: blur(20px) !important;
+  border-right: 1px solid rgba(179, 142, 93, 0.1) !important;
 }
 
-/* Asegurar que el contenido principal sea transparente para dejar ver la textura */
 main, 
 .sidebar-wrapper, 
 [data-sidebar="wrapper"],
@@ -103,7 +103,6 @@ main,
   background-color: transparent !important;
 }
 
-/* Personalización del Scrollbar interno */
 [data-radix-scroll-area-viewport] {
   scrollbar-width: none !important;
   -ms-overflow-style: none !important;
