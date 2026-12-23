@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useMemo } from 'react';
@@ -12,16 +13,20 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
 import { PieChart, Pie, Cell, ResponsiveContainer } from 'recharts';
+import { useToast } from '@/hooks/use-toast';
+import * as XLSX from 'xlsx';
 import {
     Dialog,
     DialogContent,
     DialogHeader,
     DialogTitle,
     DialogDescription,
+    DialogFooter,
 } from "@/components/ui/dialog";
 
 export default function DashboardPage() {
     const db = useFirestore();
+    const { toast } = useToast();
     const [searchTerm, setSearchTerm] = useState('');
     const [isAlertsOpen, setIsAlertsOpen] = useState(false);
 
@@ -51,6 +56,32 @@ export default function DashboardPage() {
             p.sku.toLowerCase().includes(term)
         );
     }, [products, searchTerm]);
+
+    const handleExportAlertsExcel = () => {
+        if (lowStockProducts.length === 0) return;
+        
+        const dataToExport = lowStockProducts.map(p => {
+            const total = p.locations.reduce((s, l) => s + l.quantity, 0);
+            return {
+                'Producto': p.name,
+                'SKU': p.sku,
+                'Existencia Total': total,
+                'Unidad': p.locations[0]?.unit || 'Pieza',
+                'Mínimo Requerido': p.minStockThreshold || 10,
+                'Bodega': p.locations[0]?.warehouse || 'N/A'
+            };
+        });
+
+        const worksheet = XLSX.utils.json_to_sheet(dataToExport);
+        const workbook = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(workbook, worksheet, "Alertas_Stock");
+        XLSX.writeFile(workbook, `Alertas_LUBATOL_${new Date().toISOString().split('T')[0]}.xlsx`);
+        
+        toast({
+            title: "Excel generado",
+            description: "El reporte de stock bajo se ha descargado con éxito.",
+        });
+    };
 
     const chartData = [
         { name: 'Poco stock', value: lowStockCount, color: '#f59e0b' },
@@ -305,15 +336,24 @@ export default function DashboardPage() {
                         </ScrollArea>
                     </div>
 
-                    <div className="p-4 border-t bg-muted/20 flex justify-end">
+                    <DialogFooter className="p-4 border-t bg-muted/20 flex items-center justify-between gap-2">
+                        <Button 
+                            variant="outline" 
+                            onClick={handleExportAlertsExcel}
+                            disabled={lowStockProducts.length === 0}
+                            className="font-black text-[11px] uppercase border-green-600/30 text-green-700 hover:bg-green-50 gap-2 h-9"
+                        >
+                            <FileSpreadsheet className="h-4 w-4" />
+                            Descargar Excel
+                        </Button>
                         <Button 
                             variant="outline" 
                             onClick={() => setIsAlertsOpen(false)}
-                            className="font-black text-[11px] uppercase border-primary/20 hover:bg-primary/5 px-8"
+                            className="font-black text-[11px] uppercase border-primary/20 hover:bg-primary/5 h-9 px-8"
                         >
                             Cerrar Ventana
                         </Button>
-                    </div>
+                    </DialogFooter>
                 </DialogContent>
             </Dialog>
         </div>
