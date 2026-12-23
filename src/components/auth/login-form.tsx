@@ -151,11 +151,7 @@ export function LoginForm() {
         </div>
       </form>
 
-      <div className="mt-10 flex items-center justify-between border-t border-muted/50 pt-6">
-        <div className="flex flex-col">
-            <span className="text-[8px] font-black text-primary/30 uppercase tracking-[0.2em]">Secure Session</span>
-            <span className="text-[9px] font-bold text-muted-foreground uppercase">v1.0.4 - Warehouse Module</span>
-        </div>
+      <div className="mt-10 flex items-center justify-end border-t border-muted/50 pt-6">
         <div className="flex items-center gap-1.5 bg-green-500/10 px-2 py-0.5 rounded-full">
           <div className="h-1.5 w-1.5 rounded-full bg-green-500 animate-pulse" />
           <span className="text-[8px] font-black text-green-700 uppercase tracking-widest">Online</span>
