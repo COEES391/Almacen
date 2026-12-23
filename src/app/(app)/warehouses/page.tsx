@@ -64,7 +64,6 @@ export default function WarehousesPage() {
         return products?.find(p => p.id === selectedProductId) || null;
     }, [selectedProductId, products]);
 
-    // Auto-select if SKU matches exactly
     useEffect(() => {
         if (searchTerm.length >= 3) {
             const exactMatch = products?.find(p => p.sku.toLowerCase() === searchTerm.toLowerCase());
@@ -159,7 +158,7 @@ export default function WarehousesPage() {
             head: [['Producto', 'SKU', 'Cantidad', 'Unidad']],
             body: tableData,
             theme: 'striped',
-            headStyles: { fillColor: [106, 27, 49] }, // Color Guinda en lugar de azul
+            headStyles: { fillColor: [106, 27, 49] },
         });
 
         doc.save(`Inventario_${viewingWarehouse.replace(/\s+/g, '_')}.pdf`);
@@ -294,16 +293,17 @@ export default function WarehousesPage() {
     };
 
     return (
-        <div className="flex flex-col gap-6">
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <div className="flex flex-col gap-4 max-w-[1400px] mx-auto">
+            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-2">
                 <div>
-                    <h1 className="text-3xl font-headline tracking-tight text-primary uppercase">Control e Intercambio de Bodegas</h1>
-                    <p className="text-muted-foreground">Resumen global de existencias y sistema de intercambio de insumos en tiempo real.</p>
+                    <h1 className="text-xl font-headline tracking-tight text-primary uppercase leading-tight">Control e Intercambio de Bodegas</h1>
+                    <p className="text-[11px] text-muted-foreground font-bold">Resumen global de existencias y sistema de intercambio de insumos en tiempo real.</p>
                 </div>
                 <div className="w-full md:w-auto flex justify-end">
                     <Button 
                         variant="outline" 
-                        className="gap-2 border-primary/20 hover:bg-primary/5"
+                        size="sm"
+                        className="gap-2 border-primary/20 hover:bg-primary/5 h-8 text-[10px] font-bold uppercase"
                         onClick={() => setIsBitacoraOpen(true)}
                     >
                         <History className="h-4 w-4 text-primary" />
@@ -312,24 +312,24 @@ export default function WarehousesPage() {
                 </div>
             </div>
 
-            <Card className="border-2 border-primary/20 shadow-md">
-                <CardHeader className="bg-primary/5">
-                    <CardTitle className="text-xl font-headline flex items-center gap-2 text-primary">
-                        <RefreshCw className="h-5 w-5" />
+            <Card className="border shadow-sm">
+                <CardHeader className="bg-primary/5 py-3 px-4">
+                    <CardTitle className="text-sm font-headline flex items-center gap-2 text-primary uppercase">
+                        <RefreshCw className="h-4 w-4" />
                         Sistema de Intercambio / Transferencia de Productos
                     </CardTitle>
-                    <CardDescription>
+                    <CardDescription className="text-[10px] font-bold">
                         Mueva existencias de una bodega a otra basándose en el catálogo autorizado de LUBATOL PRO.
                     </CardDescription>
                 </CardHeader>
-                <CardContent className="pt-6">
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 items-end">
-                        <div className="space-y-2">
-                            <label className="text-xs font-bold uppercase text-muted-foreground">Seleccionar Insumo (Filtro SKU)</label>
+                <CardContent className="py-4 px-4">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+                        <div className="space-y-1.5">
+                            <label className="text-[9px] font-black uppercase text-muted-foreground">Seleccionar Insumo (SKU)</label>
                             <div className="space-y-1">
                                 <div className="relative">
                                     <Input 
-                                        placeholder="Buscar SKU o nombre..." 
+                                        placeholder="Buscar..." 
                                         value={searchTerm}
                                         onChange={(e) => setSearchTerm(e.target.value)}
                                         className="border-primary/20 h-8 text-[10px] pr-8"
@@ -337,72 +337,67 @@ export default function WarehousesPage() {
                                     <Barcode className="absolute right-2 top-2 h-4 w-4 text-muted-foreground" />
                                 </div>
                                 <Select value={selectedProductId} onValueChange={handleProductChange}>
-                                    <SelectTrigger className="border-primary/20 h-11">
+                                    <SelectTrigger className="border-primary/20 h-9 text-[11px]">
                                         <SelectValue placeholder={selectedProduct ? selectedProduct.name : "Elija un producto..."} />
                                     </SelectTrigger>
-                                    <SelectContent className="max-h-[300px] overflow-y-auto">
+                                    <SelectContent className="max-h-[250px] overflow-y-auto">
                                         {filteredProductsForSelect.map(p => (
-                                            <SelectItem key={p.id} value={p.id}>{p.name} ({p.sku})</SelectItem>
+                                            <SelectItem key={p.id} value={p.id} className="text-[11px]">{p.name} ({p.sku})</SelectItem>
                                         ))}
-                                        {filteredProductsForSelect.length === 0 && (
-                                            <div className="p-4 text-center text-xs text-muted-foreground">
-                                                No se encontraron coincidencias
-                                            </div>
-                                        )}
                                     </SelectContent>
                                 </Select>
                             </div>
                         </div>
 
-                        <div className="space-y-2">
-                            <label className="text-xs font-bold uppercase text-muted-foreground">Bodega de Origen</label>
+                        <div className="space-y-1.5">
+                            <label className="text-[9px] font-black uppercase text-muted-foreground">Origen</label>
                             <Select value={sourceWarehouse} onValueChange={(val) => {
                                 setSourceWarehouse(val);
                                 const currentLoc = selectedProduct?.locations.find(l => l.warehouse === val);
                                 if (currentLoc && currentLoc.unit) setUnit(currentLoc.unit);
                             }}>
-                                <SelectTrigger className="border-primary/20 h-11">
+                                <SelectTrigger className="border-primary/20 h-9 text-[11px]">
                                     <SelectValue placeholder="Origen..." />
                                 </SelectTrigger>
-                                <SelectContent className="max-h-[300px] overflow-y-auto">
+                                <SelectContent className="max-h-[250px] overflow-y-auto">
                                     {availableSourceWarehouses.map(loc => (
-                                        <SelectItem key={loc.warehouse} value={loc.warehouse}>
-                                            {loc.warehouse} ({loc.quantity} {loc.unit || 'Pieza'})
+                                        <SelectItem key={loc.warehouse} value={loc.warehouse} className="text-[11px]">
+                                            {loc.warehouse} ({loc.quantity} {loc.unit})
                                         </SelectItem>
                                     ))}
                                 </SelectContent>
                             </Select>
                         </div>
 
-                        <div className="space-y-2">
-                            <label className="text-xs font-bold uppercase text-muted-foreground">Bodega de Destino</label>
+                        <div className="space-y-1.5">
+                            <label className="text-[9px] font-black uppercase text-muted-foreground">Destino</label>
                             <Select value={targetWarehouse} onValueChange={setTargetWarehouse}>
-                                <SelectTrigger className="border-primary/20 h-11">
+                                <SelectTrigger className="border-primary/20 h-9 text-[11px]">
                                     <SelectValue placeholder="Destino..." />
                                 </SelectTrigger>
-                                <SelectContent className="max-h-[300px] overflow-y-auto">
+                                <SelectContent className="max-h-[250px] overflow-y-auto">
                                     {allRegisteredWarehouses.map(w => (
-                                        <SelectItem key={w} value={w}>{w}</SelectItem>
+                                        <SelectItem key={w} value={w} className="text-[11px]">{w}</SelectItem>
                                     ))}
                                 </SelectContent>
                             </Select>
                         </div>
 
-                        <div className="space-y-2">
-                            <label className="text-xs font-bold uppercase text-muted-foreground">Cantidad ({unit})</label>
+                        <div className="space-y-1.5">
+                            <label className="text-[9px] font-black uppercase text-muted-foreground">Cant. ({unit})</label>
                             <Input
                                 type="number"
                                 min={1}
                                 value={quantity}
                                 onChange={(e) => setQuantity(Number(e.target.value))}
-                                className="border-primary/20 h-11"
+                                className="border-primary/20 h-9 text-[11px]"
                             />
                         </div>
 
                         <Button 
                             onClick={handleTransfer} 
                             disabled={isTransferring || !selectedProductId || !sourceWarehouse || !targetWarehouse || quantity <= 0}
-                            className="bg-accent text-accent-foreground hover:bg-accent/90 h-11 font-bold text-sm uppercase w-full shadow-md"
+                            className="bg-accent text-accent-foreground hover:bg-accent/90 h-9 font-black text-[10px] uppercase w-full shadow-sm"
                         >
                             {isTransferring ? <Loader2 className="h-4 w-4 animate-spin" /> : "Ejecutar Intercambio"}
                         </Button>
@@ -410,38 +405,38 @@ export default function WarehousesPage() {
                 </CardContent>
             </Card>
 
-            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                 {warehouses.map((wh) => (
-                    <Card key={wh.name} className="overflow-hidden border-none shadow-md hover:shadow-lg transition-shadow">
-                        <CardHeader className="bg-primary/5 pb-4">
-                            <CardTitle className="flex items-center gap-2 text-xl text-primary uppercase font-headline">
-                                <Warehouse className="h-5 w-5" />
+                    <Card key={wh.name} className="overflow-hidden border shadow-sm hover:shadow-md transition-shadow">
+                        <CardHeader className="bg-primary/5 py-3 px-4">
+                            <CardTitle className="flex items-center gap-2 text-sm text-primary uppercase font-headline">
+                                <Warehouse className="h-4 w-4" />
                                 {wh.name}
                             </CardTitle>
-                            <CardDescription className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                            <CardDescription className="text-[8px] font-black uppercase tracking-widest text-muted-foreground">
                                 Estatus Operativo Activo
                             </CardDescription>
                         </CardHeader>
-                        <CardContent className="pt-6 space-y-4">
+                        <CardContent className="py-4 px-4 space-y-3">
                             <div className="flex items-center justify-between">
                                 <div className="flex flex-col">
-                                    <span className="text-[10px] font-black uppercase text-muted-foreground">Variedad</span>
-                                    <span className="text-2xl font-black text-foreground">{wh.productCount}</span>
-                                    <span className="text-[10px] text-muted-foreground">Productos distintos</span>
+                                    <span className="text-[8px] font-black uppercase text-muted-foreground tracking-tighter">Variedad</span>
+                                    <span className="text-xl font-black text-foreground">{wh.productCount}</span>
+                                    <span className="text-[9px] text-muted-foreground font-bold">SKUS</span>
                                 </div>
                                 <div className="flex flex-col text-right">
-                                    <span className="text-[10px] font-black uppercase text-muted-foreground">Volumen Total</span>
-                                    <span className="text-2xl font-black text-primary">{wh.totalItems}</span>
-                                    <span className="text-[10px] text-muted-foreground">Artículos en stock</span>
+                                    <span className="text-[8px] font-black uppercase text-muted-foreground tracking-tighter">Volumen Total</span>
+                                    <span className="text-xl font-black text-primary">{wh.totalItems}</span>
+                                    <span className="text-[9px] text-muted-foreground font-bold uppercase">Unidades</span>
                                 </div>
                             </div>
                             
-                            <div className="pt-2">
-                                <span className="text-[10px] font-black uppercase text-muted-foreground block mb-2">Unidades Manejadas</span>
+                            <div>
+                                <span className="text-[8px] font-black uppercase text-muted-foreground block mb-1.5 tracking-tighter">Unidades Manejadas</span>
                                 <div className="flex flex-wrap gap-1">
                                     {Array.from(wh.units).map(unitItem => (
                                         unitItem && (
-                                            <Badge key={unitItem} variant="secondary" className="text-[9px] bg-primary/10 text-primary border-none">
+                                            <Badge key={unitItem} variant="secondary" className="text-[8px] bg-primary/10 text-primary border-none px-1.5 py-0 h-4 font-black">
                                                 {String(unitItem).toUpperCase()}
                                             </Badge>
                                         )
@@ -452,110 +447,75 @@ export default function WarehousesPage() {
                             <Button 
                                 variant="outline" 
                                 size="sm" 
-                                className="w-full mt-4 group bg-primary/5 hover:bg-primary/10 border-primary/20 text-primary font-bold"
+                                className="w-full h-8 group bg-primary/5 hover:bg-primary/10 border-primary/20 text-primary font-black text-[9px] uppercase mt-2"
                                 onClick={() => setViewingWarehouse(wh.name)}
                             >
                                 Ver Inventario Detallado
-                                <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
+                                <ArrowRight className="ml-2 h-3 w-3 transition-transform group-hover:translate-x-1" />
                             </Button>
                         </CardContent>
                     </Card>
                 ))}
-
-                {warehouses.length === 0 && (
-                    <Card className="col-span-full py-12 border-dashed">
-                        <CardContent className="flex flex-col items-center justify-center text-center gap-2 opacity-50">
-                            <Warehouse className="h-12 w-12 text-muted-foreground" />
-                            <p className="font-bold">No hay bodegas registradas</p>
-                            <p className="text-sm">Agregue ubicaciones en el formulario de nuevos productos.</p>
-                        </CardContent>
-                    </Card>
-                )}
             </div>
 
             <Dialog open={!!viewingWarehouse} onOpenChange={(open) => !open && setViewingWarehouse(null)}>
-                <DialogContent className="sm:max-w-4xl max-h-[95vh] flex flex-col p-0 overflow-hidden shadow-2xl border-primary/20">
-                    <DialogHeader className="p-6 border-b bg-primary/5">
-                        <DialogTitle className="flex items-center gap-2 text-2xl font-headline text-primary uppercase">
-                            <Box className="h-6 w-6" />
+                <DialogContent className="sm:max-w-4xl max-h-[90vh] flex flex-col p-0 overflow-hidden shadow-2xl border-primary/20">
+                    <DialogHeader className="p-4 border-b bg-primary/5">
+                        <DialogTitle className="flex items-center gap-2 text-lg font-headline text-primary uppercase">
+                            <Box className="h-5 w-5" />
                             INVENTARIO: {viewingWarehouse}
                         </DialogTitle>
-                        <DialogDescription className="font-bold flex items-center gap-2 text-muted-foreground">
-                            <ClipboardList className="h-4 w-4" />
-                            Mostrando {warehouseProductsDetail.length} productos con existencia activa en esta bodega.
+                        <DialogDescription className="text-xs font-bold text-muted-foreground uppercase">
+                            Mostrando {warehouseProductsDetail.length} productos con existencia activa.
                         </DialogDescription>
                     </DialogHeader>
 
-                    <div className="flex-1 overflow-hidden p-6 bg-card">
-                        <ScrollArea type="always" className="h-[65vh] border rounded-lg shadow-inner bg-white pr-8">
-                            <Table className="border-collapse">
-                                <TableHeader className="bg-muted/80 sticky top-0 z-20 shadow-md">
-                                    <TableRow className="hover:bg-transparent">
-                                        <TableHead className="font-black text-primary/70 uppercase text-[11px] h-10">Producto</TableHead>
-                                        <TableHead className="font-black text-primary/70 uppercase text-[11px] h-10">SKU</TableHead>
-                                        <TableHead className="text-right font-black text-primary/70 uppercase text-[11px] h-10">Cantidad</TableHead>
-                                        <TableHead className="font-black text-primary/70 uppercase text-[11px] h-10">Unidad</TableHead>
+                    <div className="flex-1 overflow-hidden p-4 bg-card">
+                        <ScrollArea type="always" className="h-[60vh] border rounded-lg bg-white pr-6">
+                            <Table>
+                                <TableHeader className="bg-muted/80 sticky top-0 z-20 shadow-sm">
+                                    <TableRow>
+                                        <TableHead className="font-black text-primary/70 uppercase text-[9px] h-8">Producto</TableHead>
+                                        <TableHead className="font-black text-primary/70 uppercase text-[9px] h-8">SKU</TableHead>
+                                        <TableHead className="text-right font-black text-primary/70 uppercase text-[9px] h-8">Cantidad</TableHead>
+                                        <TableHead className="font-black text-primary/70 uppercase text-[9px] h-8">Unidad</TableHead>
                                     </TableRow>
                                 </TableHeader>
                                 <TableBody>
                                     {warehouseProductsDetail.map((prod) => (
-                                        <TableRow key={prod.id} className="hover:bg-primary/5 transition-colors border-b border-muted/50">
-                                            <TableCell className="font-bold text-sm py-4">{prod.name}</TableCell>
-                                            <TableCell className="font-mono text-xs text-muted-foreground">{prod.sku}</TableCell>
-                                            <TableCell className="text-right font-black text-primary text-xl tabular-nums">
+                                        <TableRow key={prod.id} className="hover:bg-primary/5 border-b border-muted/50">
+                                            <TableCell className="font-bold text-[11px] py-3">{prod.name}</TableCell>
+                                            <TableCell className="font-mono text-[9px] text-muted-foreground">{prod.sku}</TableCell>
+                                            <TableCell className="text-right font-black text-primary text-lg">
                                                 {prod.currentLoc?.quantity}
                                             </TableCell>
                                             <TableCell>
-                                                <Badge variant="outline" className="text-[10px] uppercase font-bold border-primary/30 text-primary bg-primary/5">
-                                                    {prod.currentLoc?.unit || 'Pieza'}
+                                                <Badge variant="outline" className="text-[8px] uppercase font-black border-primary/30 text-primary bg-primary/5 h-4">
+                                                    {prod.currentLoc?.unit}
                                                 </Badge>
                                             </TableCell>
                                         </TableRow>
                                     ))}
-                                    {warehouseProductsDetail.length === 0 && (
-                                        <TableRow>
-                                            <TableCell colSpan={4} className="text-center py-20 opacity-50">
-                                                <div className="flex flex-col items-center gap-2">
-                                                    <Box className="h-10 w-10 text-muted-foreground/30" />
-                                                    <p className="font-bold">No hay productos con stock en esta bodega.</p>
-                                                </div>
-                                            </TableCell>
-                                        </TableRow>
-                                    )}
                                 </TableBody>
                             </Table>
                         </ScrollArea>
                     </div>
 
-                    <DialogFooter className="p-4 border-t bg-muted/20 flex flex-wrap gap-2 sm:justify-end">
-                        <Button variant="outline" onClick={() => setViewingWarehouse(null)} className="flex-1 sm:flex-none uppercase font-bold border-primary/20 hover:bg-primary/5">
-                            Cerrar Inventario
+                    <DialogFooter className="p-3 border-t bg-muted/20 flex flex-wrap gap-2 sm:justify-end">
+                        <Button variant="outline" size="sm" onClick={() => setViewingWarehouse(null)} className="h-8 uppercase font-black text-[9px] border-primary/20 hover:bg-primary/5">
+                            Cerrar
                         </Button>
-                        <Button 
-                            variant="outline" 
-                            onClick={exportWarehouseExcel}
-                            className="flex-1 sm:flex-none gap-2 border-green-600/30 text-green-700 hover:bg-green-50 font-bold uppercase"
-                        >
-                            <TableIcon className="h-4 w-4" />
+                        <Button variant="outline" size="sm" onClick={exportWarehouseExcel} className="h-8 gap-2 border-green-600/30 text-green-700 font-black text-[9px] uppercase">
                             Excel
                         </Button>
-                        <Button 
-                            variant="outline" 
-                            onClick={exportWarehousePDF}
-                            className="flex-1 sm:flex-none gap-2 border-red-600/30 text-red-700 hover:bg-red-50 font-bold uppercase"
-                        >
-                            <FileDown className="h-4 w-4" />
+                        <Button variant="outline" size="sm" onClick={exportWarehousePDF} className="h-8 gap-2 border-red-600/30 text-red-700 font-black text-[9px] uppercase">
                             PDF
                         </Button>
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
 
-            <StockLogDialog 
-                open={isBitacoraOpen} 
-                onOpenChange={setIsBitacoraOpen} 
-                filterTransfers={true}
-            />
+            <StockLogDialog open={isBitacoraOpen} onOpenChange={setIsBitacoraOpen} filterTransfers={true} />
         </div>
     );
 }
