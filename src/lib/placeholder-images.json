@@ -2,9 +2,9 @@
   "placeholderImages": [
     {
       "id": "login-background",
-      "description": "Fondo limpio con envases de aceite lubricante",
-      "imageUrl": "https://images.unsplash.com/photo-1585832770484-7383395d3744?q=80&w=1920&auto=format&fit=crop",
-      "imageHint": "oil bottles"
+      "description": "Textura de fibra de carbono premium para entorno automotriz",
+      "imageUrl": "https://images.unsplash.com/photo-1550291652-6ea9114a47b1?q=80&w=1920&auto=format&fit=crop",
+      "imageHint": "carbon fiber texture"
     },
     {
       "id": "avatar-admin",

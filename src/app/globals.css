@@ -33,13 +33,13 @@
   }
 
   html {
-    /* FORZAR FONDO A NIVEL RAÍZ */
-    background-image: url('https://images.unsplash.com/photo-1585832770484-7383395d3744?q=80&w=1920&auto=format&fit=crop') !important;
+    /* FONDO TEXTURIZADO INDUSTRIAL / FIBRA DE CARBONO */
+    background-image: url('https://images.unsplash.com/photo-1550291652-6ea9114a47b1?q=80&w=1920&auto=format&fit=crop') !important;
     background-size: cover !important;
     background-position: center !important;
     background-attachment: fixed !important;
     background-repeat: no-repeat !important;
-    background-color: white !important;
+    background-color: #0f172a !important;
   }
 
   body {
@@ -82,19 +82,20 @@
   scrollbar-width: none;
 }
 
-/* Transparencia y Efecto Cristal para resaltar sobre fondo */
+/* Transparencia y Efecto Cristal para resaltar sobre fondo texturizado */
 .card, [role="dialog"], [data-sidebar="sidebar"], .bg-card, .bg-white {
-  background-color: rgba(255, 255, 255, 0.85) !important;
-  backdrop-filter: blur(12px) !important;
-  border: 1px solid rgba(255, 255, 255, 0.4) !important;
+  background-color: rgba(255, 255, 255, 0.9) !important;
+  backdrop-filter: blur(8px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3) !important;
 }
 
 .sidebar-container {
-  background-color: rgba(255, 255, 255, 0.7) !important;
+  background-color: rgba(255, 255, 255, 0.75) !important;
   backdrop-filter: blur(16px) !important;
 }
 
-/* Asegurar que el contenido principal sea transparente para dejar ver el body */
+/* Asegurar que el contenido principal sea transparente para dejar ver la textura */
 main, 
 .sidebar-wrapper, 
 [data-sidebar="wrapper"],
