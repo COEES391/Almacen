@@ -28,21 +28,20 @@
 }
 
 @layer base {
-  /* Ocultar barra de desplazamiento de forma global en todos los elementos */
   * {
     @apply border-border;
-    scrollbar-width: none; /* Firefox */
-    -ms-overflow-style: none; /* IE y Edge */
-  }
-
-  *::-webkit-scrollbar {
-    display: none; /* Chrome, Safari y Opera */
   }
 
   html, body {
     @apply bg-[#f4f7fa] text-[#1a1f36];
     font-family: 'PT Sans', sans-serif;
     overflow-x: hidden;
+    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none; /* IE y Edge */
+  }
+
+  html::-webkit-scrollbar, body::-webkit-scrollbar {
+    display: none; /* Chrome, Safari y Opera */
   }
 }
 

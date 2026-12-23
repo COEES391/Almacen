@@ -10,6 +10,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
 import { PieChart, Pie, Cell, ResponsiveContainer } from 'recharts';
 import Link from 'next/link';
 
@@ -157,7 +158,7 @@ export default function DashboardPage() {
 
             {/* Consulta de existencias */}
             <div className="space-y-3">
-                <h2 className="section-title text-sm">Consulta de existencias</h2>
+                <h2 className="section-title text-sm">Existencias</h2>
 
                 <Card className="border-none shadow-sm rounded-xl overflow-hidden bg-white">
                     <div className="p-3 border-b flex items-center justify-between gap-4 bg-white/50">
@@ -181,58 +182,63 @@ export default function DashboardPage() {
                             </Button>
                         </div>
                     </div>
-                    <CardContent className="p-3 space-y-2">
-                        {filteredProducts.map((product) => {
-                            const total = product.locations.reduce((s, l) => s + l.quantity, 0);
-                            const isLow = total <= (product.minStockThreshold || 10);
-                            const unit = product.locations[0]?.unit || 'piezas';
-                            
-                            return (
-                                <div key={product.id} className="flex items-center bg-white border border-[#f1f5f9] hover:border-primary/10 hover:shadow-sm transition-all rounded-lg p-2 gap-3 group">
-                                    <div className="w-10 h-10 bg-[#f8fafc] rounded-md border flex items-center justify-center p-1 shrink-0 overflow-hidden">
-                                        {product.imageUrl ? (
-                                            <img src={product.imageUrl} alt={product.name} className="h-full w-full object-contain" />
-                                        ) : (
-                                            <Package className="h-5 w-5 text-muted-foreground/20" />
-                                        )}
-                                    </div>
+                    <CardContent className="p-0">
+                        <ScrollArea className="h-[450px] w-full">
+                            <div className="p-3 space-y-3">
+                                {filteredProducts.map((product) => {
+                                    const total = product.locations.reduce((s, l) => s + l.quantity, 0);
+                                    const isLow = total <= (product.minStockThreshold || 10);
+                                    const unit = product.locations[0]?.unit || 'piezas';
                                     
-                                    <div className="flex-1 min-w-0">
-                                        <h3 className="text-[11px] font-bold text-[#1a1f36] truncate leading-none">{product.name}</h3>
-                                        <p className="text-[8px] font-bold text-muted-foreground mt-1 uppercase tracking-wide">SKU: {product.sku}</p>
-                                    </div>
+                                    return (
+                                        <div key={product.id} className="flex items-center bg-white border border-[#f1f5f9] hover:border-primary/20 hover:shadow-md transition-all rounded-xl p-3 gap-4 group">
+                                            <div className="w-12 h-12 bg-[#f8fafc] rounded-lg border flex items-center justify-center p-1 shrink-0 overflow-hidden shadow-sm">
+                                                {product.imageUrl ? (
+                                                    <img src={product.imageUrl} alt={product.name} className="h-full w-full object-contain" />
+                                                ) : (
+                                                    <Package className="h-6 w-6 text-muted-foreground/20" />
+                                                )}
+                                            </div>
+                                            
+                                            <div className="flex-1 min-w-0">
+                                                <h3 className="text-[13px] font-black text-[#1a1f36] truncate leading-tight group-hover:text-primary transition-colors">{product.name}</h3>
+                                                <p className="text-[9px] font-bold text-muted-foreground mt-1 uppercase tracking-wider bg-muted/30 w-fit px-1.5 rounded">SKU: {product.sku}</p>
+                                            </div>
 
-                                    <div className="px-4 border-x border-[#f1f5f9] flex flex-col justify-center h-8">
-                                        <span className="text-[7px] font-bold text-muted-foreground uppercase tracking-widest leading-none">Bodega</span>
-                                        <span className="font-bold text-[#1a1f36] uppercase text-[9px] mt-0.5 truncate max-w-[80px]">
-                                            {product.locations[0]?.warehouse || 'Oficina 1'}
-                                        </span>
-                                    </div>
+                                            <div className="px-5 border-x border-[#f1f5f9] flex flex-col justify-center h-10">
+                                                <span className="text-[8px] font-black text-muted-foreground uppercase tracking-widest leading-none">Bodega</span>
+                                                <span className="font-bold text-[#1a1f36] uppercase text-[10px] mt-1 truncate max-w-[100px]">
+                                                    {product.locations[0]?.warehouse || 'Oficina 1'}
+                                                </span>
+                                            </div>
 
-                                    <div className="flex items-baseline gap-0.5 px-3 min-w-[60px] justify-end">
-                                        <span className="text-sm font-black text-[#1a1f36]">{total}</span>
-                                        <span className="text-[8px] font-bold text-[#1a1f36] lowercase">{unit}</span>
-                                    </div>
+                                            <div className="flex items-baseline gap-1 px-4 min-w-[70px] justify-end">
+                                                <span className="text-lg font-black text-[#1a1f36]">{total}</span>
+                                                <span className="text-[9px] font-bold text-[#1a1f36] lowercase">{unit}</span>
+                                            </div>
 
-                                    <div className="shrink-0">
-                                        <Badge className={cn(
-                                            "px-2 py-0.5 rounded-full font-bold text-[8px] gap-1 border-none shadow-none",
-                                            isLow ? "bg-red-100 text-red-700" : "bg-[#e7f5ed] text-[#2d9d5c]"
-                                        )}>
-                                            <CheckCircle2 className={cn("h-2.5 w-2.5", isLow ? "text-red-600" : "text-[#2d9d5c]")} />
-                                            {isLow ? 'Stock bajo' : 'En stock'}
-                                        </Badge>
-                                    </div>
-                                </div>
-                            );
-                        })}
+                                            <div className="shrink-0">
+                                                <Badge className={cn(
+                                                    "px-3 py-1 rounded-full font-black text-[9px] gap-1.5 border-none shadow-none uppercase",
+                                                    isLow ? "bg-red-100 text-red-700" : "bg-[#e7f5ed] text-[#2d9d5c]"
+                                                )}>
+                                                    <CheckCircle2 className={cn("h-3 w-3", isLow ? "text-red-600" : "text-[#2d9d5c]")} />
+                                                    {isLow ? 'Stock bajo' : 'En stock'}
+                                                </Badge>
+                                            </div>
+                                        </div>
+                                    );
+                                })}
 
-                        {filteredProducts.length === 0 && (
-                            <div className="py-8 text-center space-y-1 opacity-50">
-                                <Search className="h-6 w-6 mx-auto text-muted-foreground" />
-                                <p className="font-bold text-[10px]">Sin resultados</p>
+                                {filteredProducts.length === 0 && (
+                                    <div className="py-20 text-center space-y-2 opacity-30">
+                                        <Search className="h-10 w-10 mx-auto text-muted-foreground" />
+                                        <p className="font-black text-xs uppercase tracking-widest">Sin resultados</p>
+                                    </div>
+                                )}
                             </div>
-                        )}
+                            <ScrollBar orientation="vertical" className="bg-muted/10" />
+                        </ScrollArea>
                     </CardContent>
                 </Card>
             </div>
