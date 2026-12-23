@@ -1,17 +1,18 @@
+
 'use client';
 
 import { useState, useMemo, useCallback, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { ProductsTable } from "@/components/products/products-table";
 import { ProductForm } from "@/components/products/product-form";
 import { Input } from "@/components/ui/input";
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { collection } from 'firebase/firestore';
 import type { Product } from "@/lib/definitions";
-import { PlusCircle, Barcode, X, Loader2, ListFilter } from "lucide-react";
+import { PlusCircle, Search, FileSpreadsheet, FileText, Loader2, X } from "lucide-react";
 import { useRole } from "@/lib/role-context";
-import { ScrollArea } from "@/components/ui/scroll-area";
+import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import {
   Dialog,
   DialogContent,
@@ -19,17 +20,15 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import * as XLSX from 'xlsx';
+import { jsPDF } from 'jspdf';
+import autoTable from 'jspdf-autotable';
+import { useToast } from '@/hooks/use-toast';
 
 export default function ProductsPage() {
     const { role } = useRole();
     const db = useFirestore();
+    const { toast } = useToast();
 
     const productsQuery = useMemoFirebase(() => {
         if (!db) return null;
@@ -41,13 +40,6 @@ export default function ProductsPage() {
     const [isDialogOpen, setIsDialogOpen] = useState(false);
     const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
     const [searchTerm, setSearchTerm] = useState('');
-    const [warehouseFilter, setWarehouseFilter] = useState('all');
-
-    useEffect(() => {
-        if (!isDialogOpen) {
-            document.body.style.pointerEvents = 'auto';
-        }
-    }, [isDialogOpen]);
 
     const handleAddProduct = () => {
         setSelectedProduct(null);
@@ -63,19 +55,11 @@ export default function ProductsPage() {
         setIsDialogOpen(open);
         if (!open) {
             setSelectedProduct(null);
-            document.body.style.pointerEvents = 'auto';
         }
     };
 
-    const warehouses = useMemo(() => {
-        if (!productsList) return [];
-        const allWarehouses = productsList.flatMap(p => p.locations?.map(l => l.warehouse) || []);
-        return Array.from(new Set(allWarehouses)).sort();
-    }, [productsList]);
-
     const filteredProducts = useMemo(() => {
         let products = productsList || [];
-        
         if (searchTerm) {
             const term = searchTerm.toLowerCase();
             products = products.filter(p => 
@@ -84,19 +68,44 @@ export default function ProductsPage() {
                 p.supplier.toLowerCase().includes(term)
             );
         }
-
-        if (warehouseFilter !== 'all') {
-            products = products.map(p => {
-                const filteredLocations = p.locations.filter(l => l.warehouse === warehouseFilter);
-                if (filteredLocations.length > 0) {
-                    return { ...p, locations: filteredLocations };
-                }
-                return null;
-            }).filter(p => p !== null) as Product[];
-        }
-
         return products;
-    }, [searchTerm, warehouseFilter, productsList]);
+    }, [searchTerm, productsList]);
+
+    const exportToExcel = () => {
+        const dataToExport = filteredProducts.map(p => ({
+            Producto: p.name,
+            SKU: p.sku,
+            Proveedor: p.supplier,
+            Bodega: p.locations[0]?.warehouse || 'N/A',
+            Existencia: p.locations.reduce((s, l) => s + l.quantity, 0),
+            Unidad: p.locations[0]?.unit || 'unidades'
+        }));
+        const worksheet = XLSX.utils.json_to_sheet(dataToExport);
+        const workbook = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(workbook, worksheet, "Inventario");
+        XLSX.writeFile(workbook, "Catálogo_LUBATOL_PRO.xlsx");
+        toast({ title: "Excel generado", description: "Descarga exitosa." });
+    };
+
+    const exportToPDF = () => {
+        const doc = new jsPDF();
+        const tableData = filteredProducts.map(p => [
+            p.name, p.sku,
+            p.locations[0]?.warehouse || 'N/A',
+            p.locations.reduce((s, l) => s + l.quantity, 0).toString(),
+            p.locations[0]?.unit || 'unidades'
+        ]);
+        doc.text("LUBATOL PRO - Catálogo de Existencias", 14, 15);
+        autoTable(doc, {
+            startY: 20,
+            head: [['Producto', 'SKU', 'Bodega Principal', 'Efectivo', 'Unidad']],
+            body: tableData,
+            theme: 'striped',
+            headStyles: { fillColor: [106, 27, 49] },
+        });
+        doc.save("Catálogo_LUBATOL_PRO.pdf");
+        toast({ title: "PDF generado", description: "Descarga exitosa." });
+    };
 
     if (isLoading) {
         return (
@@ -107,76 +116,64 @@ export default function ProductsPage() {
     }
 
     return (
-        <div className="flex flex-col gap-6">
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                <div>
-                    <h1 className="text-2xl sm:text-3xl font-headline tracking-tight text-primary uppercase">Gestión de Productos</h1>
-                    <p className="text-xs sm:text-sm text-muted-foreground">Catálogo completo sincronizado en la nube.</p>
-                </div>
+        <div className="flex flex-col gap-4 max-w-[1200px] mx-auto pb-10">
+            <div className="flex flex-col sm:flex-row items-baseline sm:items-center justify-between gap-2">
+                <h1 className="section-title text-xl">Gestión de Productos</h1>
                 {role === 'Admin' && (
-                    <Button onClick={handleAddProduct} className="w-full sm:w-auto bg-primary hover:bg-primary/90 shadow-sm">
+                    <Button onClick={handleAddProduct} className="bg-primary hover:bg-primary/90 h-8 px-4 rounded-full font-bold text-[10px] uppercase shadow-sm">
                         <PlusCircle className="mr-2 h-4 w-4" />
-                        Nuevo Producto
+                        Nuevo Insumo
                     </Button>
                 )}
             </div>
 
-            {/* Cuadro de Filtros */}
-            <Card className="border-none shadow-md overflow-hidden">
-                <CardHeader className="pb-3 bg-muted/20">
-                    <CardTitle className="text-base sm:text-lg">Filtros Rápidos</CardTitle>
-                </CardHeader>
-                <CardContent className="pt-6">
-                    <div className="flex flex-col md:flex-row gap-4">
-                        <div className="relative flex-1">
-                            <div className="absolute inset-y-0 left-3 flex items-center pointer-events-none">
-                                <Barcode className="h-4 w-4 text-primary" />
-                            </div>
-                            <Input
-                                placeholder="SKU o nombre..."
-                                className="pl-10 h-11 border-primary/20"
-                                value={searchTerm}
-                                onChange={(e) => setSearchTerm(e.target.value)}
-                            />
-                            {searchTerm && (
-                                <Button 
-                                    variant="ghost" 
-                                    size="icon" 
-                                    className="absolute inset-y-0 right-0 h-full px-3"
-                                    onClick={() => setSearchTerm('')}
-                                >
-                                    <X className="h-4 w-4" />
-                                </Button>
-                            )}
-                        </div>
-                        <div className="w-full md:w-[240px]">
-                            <Select value={warehouseFilter} onValueChange={setWarehouseFilter}>
-                                <SelectTrigger className="h-11 border-primary/20">
-                                    <SelectValue placeholder="Bodega" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="all">Todas las Bodegas</SelectItem>
-                                    {warehouses.map(w => (
-                                        <SelectItem key={w} value={w}>{w}</SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-                        </div>
-                    </div>
-                </CardContent>
-            </Card>
+            {/* Barra de Búsqueda y Acciones Estilo Dashboard */}
+            <div className="bg-white/70 backdrop-blur-md border border-[#f1f5f9] rounded-xl shadow-sm p-4 flex flex-col md:flex-row items-center justify-between gap-4">
+                <div className="relative w-full max-w-[450px]">
+                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input 
+                        placeholder="Buscar por producto o SKU" 
+                        className="pl-11 h-11 bg-[#f8fafc] border-primary/10 focus:border-primary rounded-full text-[13px]"
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                    />
+                    {searchTerm && (
+                        <Button 
+                            variant="ghost" 
+                            size="icon" 
+                            className="absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8 hover:bg-transparent"
+                            onClick={() => setSearchTerm('')}
+                        >
+                            <X className="h-4 w-4 text-muted-foreground" />
+                        </Button>
+                    )}
+                </div>
+                <div className="flex items-center gap-3 w-full md:w-auto">
+                    <Button 
+                        variant="outline" 
+                        onClick={exportToExcel}
+                        className="flex-1 md:flex-none border-green-600/30 text-green-700 hover:bg-green-50 font-black gap-2 h-10 px-5 rounded-lg text-[10px] uppercase tracking-wider"
+                    >
+                        <FileSpreadsheet className="h-4 w-4" />
+                        Excel
+                    </Button>
+                    <Button 
+                        variant="outline" 
+                        onClick={exportToPDF}
+                        className="flex-1 md:flex-none border-primary/30 text-primary hover:bg-[#fde7ec] font-black gap-2 h-10 px-5 rounded-lg text-[10px] uppercase tracking-wider"
+                    >
+                        <FileText className="h-4 w-4" />
+                        PDF
+                    </Button>
+                </div>
+            </div>
 
-            {/* Cuadro de Resultados - Ahora con el mismo estilo que el de Filtros */}
-            <Card className="border-none shadow-md overflow-hidden">
-                <CardHeader className="pb-3 bg-muted/20">
-                    <CardTitle className="text-base sm:text-lg flex items-center gap-2">
-                        <ListFilter className="h-4 w-4 text-primary" />
-                        Listado de Inventario ({filteredProducts.length})
-                    </CardTitle>
-                </CardHeader>
+            {/* Listado de Resultados */}
+            <Card className="border-none shadow-sm rounded-xl overflow-hidden bg-white/50">
                 <CardContent className="p-0">
-                    <ScrollArea type="always" className="h-[850px] w-full">
+                    <ScrollArea type="always" className="h-[750px] w-full">
                         <ProductsTable products={filteredProducts} onEdit={handleEditProduct} role={role} />
+                        <ScrollBar orientation="vertical" className="bg-muted/10 w-3" />
                     </ScrollArea>
                 </CardContent>
             </Card>
@@ -184,9 +181,9 @@ export default function ProductsPage() {
             <Dialog open={isDialogOpen} onOpenChange={handleOpenChange}>
                 <DialogContent className="w-[95vw] sm:max-w-[500px] max-h-[90vh] overflow-y-auto">
                     <DialogHeader>
-                        <DialogTitle>{selectedProduct ? 'Editar Ficha' : 'Nuevo Producto'}</DialogTitle>
+                        <DialogTitle>{selectedProduct ? 'Editar Ficha Técnica' : 'Alta de Nuevo Producto'}</DialogTitle>
                         <DialogDescription>
-                           Sincronización instantánea con la nube.
+                           Sincronización instantánea con el inventario global de LUBATOL PRO.
                         </DialogDescription>
                     </DialogHeader>
                     {isDialogOpen && (

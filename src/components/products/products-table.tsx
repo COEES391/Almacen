@@ -1,10 +1,10 @@
+
 'use client';
 import { useState, useEffect } from 'react';
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { MoreHorizontal, Pencil, Trash2, ImagePlus, Loader2, Package, Warehouse, Box, AlertTriangle, CheckCircle2 } from "lucide-react";
+import { MoreHorizontal, Pencil, Trash2, ImagePlus, Package, Warehouse, AlertTriangle, CheckCircle2 } from "lucide-react";
 import type { Product, User } from "@/lib/definitions";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -48,8 +48,8 @@ export function ProductsTable({ products, onEdit, role = 'Admin' }: ProductsTabl
         deleteDocumentNonBlocking(docRef);
         setProductToDelete(null);
         toast({ 
-            title: "Éxito", 
-            description: "Producto eliminado correctamente del catálogo." 
+            title: "Registro eliminado", 
+            description: "El producto se ha removido del inventario global." 
         });
     };
 
@@ -60,8 +60,8 @@ export function ProductsTable({ products, onEdit, role = 'Admin' }: ProductsTabl
         if (!file.type.startsWith('image/')) {
             toast({
                 variant: "destructive",
-                title: "Error de archivo",
-                description: "Por favor, seleccione una imagen válida.",
+                title: "Error de formato",
+                description: "Sólo se permiten archivos de imagen.",
             });
             return;
         }
@@ -78,7 +78,7 @@ export function ProductsTable({ products, onEdit, role = 'Admin' }: ProductsTabl
 
             toast({
                 title: "Imagen actualizada",
-                description: "La imagen se ha guardado correctamente en la nube.",
+                description: "La ficha visual se ha guardado en la nube.",
             });
         };
         reader.readAsDataURL(file);
@@ -87,20 +87,21 @@ export function ProductsTable({ products, onEdit, role = 'Admin' }: ProductsTabl
     if (!mounted) return null;
 
     return (
-        <div className="p-4 space-y-4">
+        <div className="p-4 space-y-3">
             {products.map((product) => {
                 const totalStock = product.locations.reduce((sum, l) => sum + l.quantity, 0);
                 const isLowStock = totalStock <= (product.minStockThreshold || 10);
+                const mainUnit = product.locations[0]?.unit || 'piezas';
 
                 return (
                     <div 
                         key={product.id} 
-                        className="flex flex-col lg:flex-row items-center bg-white/50 hover:bg-white transition-all rounded-xl p-4 gap-6 border border-[#f1f5f9] hover:border-primary/20 hover:shadow-md group"
+                        className="flex items-center bg-white border border-[#f1f5f9] hover:border-primary/20 hover:shadow-md transition-all rounded-xl p-4 gap-6 group relative"
                     >
-                        {/* Imagen del Producto con opción de carga para Admin */}
+                        {/* Imagen del Producto */}
                         <div 
                             className={cn(
-                                "w-20 h-20 bg-[#f8fafc] rounded-lg border flex items-center justify-center p-1 shrink-0 overflow-hidden shadow-sm relative group/image",
+                                "w-16 h-16 bg-[#f8fafc] rounded-lg border flex items-center justify-center p-1 shrink-0 overflow-hidden shadow-sm relative group/image",
                                 role === 'Admin' ? "cursor-pointer" : ""
                             )}
                             onClick={() => role === 'Admin' && document.getElementById(`file-upload-${product.id}`)?.click()}
@@ -127,63 +128,52 @@ export function ProductsTable({ products, onEdit, role = 'Admin' }: ProductsTabl
                             )}
                         </div>
 
-                        {/* Información Principal */}
-                        <div className="flex-1 min-w-0 text-center lg:text-left">
-                            <h3 className="text-[16px] font-black text-[#1a1f36] truncate leading-tight group-hover:text-primary transition-colors">
+                        {/* Nombre y SKU */}
+                        <div className="flex-1 min-w-0">
+                            <h3 className="text-[15px] font-black text-[#1a1f36] truncate leading-tight group-hover:text-primary transition-colors uppercase tracking-tight">
                                 {product.name}
                             </h3>
-                            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2 mt-2">
-                                <Badge variant="outline" className="text-[10px] font-bold uppercase tracking-widest bg-muted/40 border-none">
-                                    SKU: {product.sku}
-                                </Badge>
-                                <span className="text-[10px] font-bold text-muted-foreground uppercase">
-                                    PROV: {product.supplier}
-                                </span>
-                            </div>
+                            <p className="text-[11px] font-bold text-muted-foreground mt-1.5 uppercase tracking-widest bg-muted/40 w-fit px-2 rounded">
+                                SKU: {product.sku}
+                            </p>
                         </div>
 
-                        {/* Ubicaciones (Bodegas) */}
-                        <div className="flex flex-col gap-2 px-6 border-x border-[#f1f5f9] min-w-[200px]">
-                            <span className="text-[9px] font-black text-muted-foreground uppercase tracking-[0.2em] leading-none mb-1">Bodegas Activas</span>
-                            <div className="space-y-1">
-                                {product.locations.map((loc, idx) => (
-                                    <div key={idx} className="flex items-center justify-between gap-4">
-                                        <span className="text-[11px] font-bold text-[#1a1f36] uppercase flex items-center gap-1">
-                                            <Warehouse className="h-3 w-3 text-muted-foreground" />
-                                            {loc.warehouse}
-                                        </span>
-                                        <span className="text-[11px] font-black text-primary">
-                                            {loc.quantity} <span className="text-[9px] text-muted-foreground lowercase">{loc.unit}</span>
-                                        </span>
-                                    </div>
-                                ))}
-                            </div>
+                        {/* Sección Bodega Principal (Estilo Dashboard) */}
+                        <div className="px-8 border-x border-[#f1f5f9] flex flex-col justify-center h-14 min-w-[180px]">
+                            <span className="text-[9px] font-black text-muted-foreground uppercase tracking-[0.2em] leading-none flex items-center gap-1">
+                                <Warehouse className="h-3 w-3" />
+                                Bodega
+                            </span>
+                            <span className="font-black text-[#1a1f36] uppercase text-[12px] mt-2 truncate max-w-[150px]">
+                                {product.locations[0]?.warehouse || 'ALMACÉN GRAL'}
+                            </span>
                         </div>
 
-                        {/* Estado y Stock Total */}
-                        <div className="flex items-center gap-6 shrink-0 min-w-[150px] justify-center lg:justify-end">
-                            <div className="text-right">
-                                <div className="text-2xl font-black text-[#1a1f36] leading-none">{totalStock}</div>
-                                <div className="text-[10px] font-black text-muted-foreground uppercase tracking-tighter">Existencia Total</div>
-                            </div>
-                            
+                        {/* Cantidad y Unidad */}
+                        <div className="flex items-baseline gap-1.5 px-6 min-w-[100px] justify-end">
+                            <span className="text-2xl font-black text-[#1a1f36]">{totalStock}</span>
+                            <span className="text-[11px] font-black text-[#1a1f36] lowercase">{mainUnit}</span>
+                        </div>
+
+                        {/* Badge de Estado */}
+                        <div className="shrink-0 min-w-[140px] flex items-center justify-end gap-3">
                             <Badge className={cn(
                                 "px-4 py-1.5 rounded-full font-black text-[11px] gap-2 border-none shadow-none uppercase tracking-tighter",
                                 isLowStock ? "bg-red-100 text-red-700" : "bg-[#e7f5ed] text-[#2d9d5c]"
                             )}>
                                 {isLowStock ? <AlertTriangle className="h-4 w-4" /> : <CheckCircle2 className="h-4 w-4" />}
-                                {isLowStock ? 'Bajo' : 'OK'}
+                                {isLowStock ? 'Stock bajo' : 'En stock'}
                             </Badge>
 
-                            {/* Menú de Acciones para Admin */}
+                            {/* Acciones para Admin */}
                             {role === 'Admin' && (
                                 <DropdownMenu>
                                     <DropdownMenuTrigger asChild>
-                                        <Button variant="ghost" size="icon" className="h-9 w-9 hover:bg-primary/10">
+                                        <Button variant="ghost" size="icon" className="h-8 w-8 hover:bg-primary/10 text-[#1a1f36]">
                                             <MoreHorizontal className="h-5 w-5" />
                                         </Button>
                                     </DropdownMenuTrigger>
-                                    <DropdownMenuContent align="end" className="w-[160px]">
+                                    <DropdownMenuContent align="end" className="w-[160px] font-bold">
                                         <DropdownMenuItem onClick={() => onEdit(product)}>
                                             <Pencil className="mr-2 h-4 w-4" />
                                             Editar Ficha
@@ -204,8 +194,8 @@ export function ProductsTable({ products, onEdit, role = 'Admin' }: ProductsTabl
             })}
 
             {products.length === 0 && (
-                <div className="py-32 text-center space-y-4 opacity-30">
-                    <Box className="h-16 w-16 mx-auto text-muted-foreground" />
+                <div className="py-32 text-center space-y-4 opacity-30 mt-10 border-2 border-dashed rounded-xl">
+                    <Package className="h-16 w-16 mx-auto text-muted-foreground" />
                     <p className="font-black text-base uppercase tracking-[0.3em]">Sin resultados en almacén</p>
                 </div>
             )}
@@ -213,15 +203,15 @@ export function ProductsTable({ products, onEdit, role = 'Admin' }: ProductsTabl
             <AlertDialog open={!!productToDelete} onOpenChange={(open) => !open && setProductToDelete(null)}>
                 <AlertDialogContent className="w-[95vw] sm:max-w-md">
                     <AlertDialogHeader>
-                        <AlertDialogTitle className="text-destructive uppercase font-headline">Mensaje de Advertencia</AlertDialogTitle>
+                        <AlertDialogTitle className="text-destructive uppercase font-headline">Advertencia de Sistema</AlertDialogTitle>
                         <AlertDialogDescription className="text-sm font-medium text-foreground py-2">
-                            ¿Estás seguro de que quieres eliminar permanentemente este producto?
+                            ¿Confirma la eliminación permanente de este producto del catálogo de LUBATOL PRO? Esta acción no se puede deshacer.
                         </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter className="flex flex-col sm:flex-row gap-2">
                         <AlertDialogCancel className="w-full sm:w-auto uppercase font-bold">Cancelar</AlertDialogCancel>
                         <AlertDialogAction onClick={confirmDelete} className="w-full sm:w-auto bg-destructive text-destructive-foreground hover:bg-destructive/90 uppercase font-bold">
-                            Eliminar
+                            Eliminar Registro
                         </AlertDialogAction>
                     </AlertDialogFooter>
                 </AlertDialogContent>
@@ -229,3 +219,4 @@ export function ProductsTable({ products, onEdit, role = 'Admin' }: ProductsTabl
         </div>
     );
 }
+
