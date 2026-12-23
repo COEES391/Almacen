@@ -207,7 +207,7 @@ export default function DashboardPage() {
 
             {/* Existencias */}
             <div className="space-y-3">
-                <h2 className="section-title text-sm">Existencias</h2>
+                <h2 className="section-title text-xl">Existencias</h2>
 
                 <Card className="border-none shadow-sm rounded-xl overflow-hidden bg-white">
                     <div className="p-4 border-b flex items-center justify-between gap-6 bg-white/50">
