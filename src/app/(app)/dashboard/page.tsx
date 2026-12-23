@@ -16,7 +16,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@/Table';
+} from '@/components/ui/table';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -69,13 +69,13 @@ export default function DashboardPage() {
             <Card className="border-none shadow-sm overflow-hidden bg-[#f3f4f6]">
                 <CardContent className="p-0 flex items-center">
                     <div className="p-8 flex items-center gap-4 sm:gap-8">
-                         {/* Illustration on the left - Always visible */}
-                         <div className="flex items-end gap-2 opacity-20 shrink-0">
-                            <div className="w-14 h-14 sm:w-20 sm:h-20 bg-white/50 border-2 border-dashed border-primary/40 rounded-full flex items-center justify-center shadow-inner">
-                                <Package className="h-7 w-7 sm:h-10 sm:w-10 text-primary" />
+                         {/* Illustration on the left - Increased opacity for better visibility */}
+                         <div className="flex items-end gap-2 shrink-0">
+                            <div className="w-14 h-14 sm:w-20 sm:h-20 bg-white shadow-sm border-2 border-dashed border-primary/20 rounded-full flex items-center justify-center">
+                                <Package className="h-7 w-7 sm:h-10 sm:w-10 text-primary/60" />
                             </div>
-                            <div className="w-10 h-16 sm:w-14 sm:h-28 bg-white/50 border-2 border-dashed border-primary/40 rounded-t-xl flex items-center justify-center shadow-inner">
-                                <Box className="h-5 w-5 sm:h-7 sm:w-7 text-primary" />
+                            <div className="w-10 h-16 sm:w-14 sm:h-28 bg-white shadow-sm border-2 border-dashed border-primary/20 rounded-t-xl flex items-center justify-center">
+                                <Box className="h-5 w-5 sm:h-7 sm:w-7 text-primary/60" />
                             </div>
                          </div>
                         
