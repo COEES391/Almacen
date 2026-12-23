@@ -35,7 +35,7 @@
   html {
     /* FORZADO DE IMAGEN: ACEITE DE MOTOR VERTIÉNDOSE EN ALTA RESOLUCIÓN */
     background-image: 
-      linear-gradient(rgba(106, 27, 49, 0.5), rgba(106, 27, 49, 0.3)), 
+      linear-gradient(rgba(106, 27, 49, 0.7), rgba(106, 27, 49, 0.4)), 
       url('https://images.unsplash.com/photo-1517524006039-e8d449339052?q=80&w=1920&auto=format&fit=crop') !important;
     background-size: cover !important;
     background-position: center !important;
@@ -98,11 +98,12 @@
   border-right: 1px solid rgba(188, 149, 92, 0.3) !important;
 }
 
-/* Forzar transparencia en los layouts de Next.js */
+/* Forzar transparencia absoluta en los layouts de Next.js para que el fondo sea visible */
 main, 
 .sidebar-wrapper, 
 [data-sidebar="wrapper"],
 .bg-background,
+.min-h-screen,
 #__next {
   background-color: transparent !important;
 }
