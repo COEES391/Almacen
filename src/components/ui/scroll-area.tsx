@@ -33,14 +33,14 @@ const ScrollBar = React.forwardRef<
     className={cn(
       "flex touch-none select-none transition-colors z-50",
       orientation === "vertical" &&
-        "h-full w-4 border-l border-l-transparent p-[2px] bg-muted/30",
+        "h-full w-3 border-l border-l-transparent p-[2px] bg-muted/20",
       orientation === "horizontal" &&
-        "h-4 flex-col border-t border-t-transparent p-[2px] bg-muted/30",
+        "h-3 flex-col border-t border-t-transparent p-[2px] bg-muted/20",
       className
     )}
     {...props}
   >
-    <ScrollAreaPrimitive.ScrollAreaThumb className="relative flex-1 rounded-full bg-primary shadow-[0_0_8px_rgba(0,0,0,0.3)] hover:bg-primary/90 transition-colors border border-white/20" />
+    <ScrollAreaPrimitive.ScrollAreaThumb className="relative flex-1 rounded-full bg-primary shadow-md hover:bg-primary/90 transition-colors" />
   </ScrollAreaPrimitive.ScrollAreaScrollbar>
 ))
 ScrollBar.displayName = ScrollAreaPrimitive.ScrollAreaScrollbar.displayName
