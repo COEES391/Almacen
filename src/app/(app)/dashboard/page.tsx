@@ -3,7 +3,7 @@
 import { useState, useMemo } from 'react';
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { collection } from 'firebase/firestore';
-import { Loader2, Package, AlertTriangle, FileSpreadsheet, FileText, CheckCircle2, ChevronRight, Search, Box } from 'lucide-react';
+import { Loader2, Package, AlertTriangle, FileSpreadsheet, FileText, CheckCircle2, ChevronRight, Search, Box, X } from 'lucide-react';
 import type { Product } from '@/lib/definitions';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
@@ -12,11 +12,18 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
 import { PieChart, Pie, Cell, ResponsiveContainer } from 'recharts';
-import Link from 'next/link';
+import {
+    Dialog,
+    DialogContent,
+    DialogHeader,
+    DialogTitle,
+    DialogDescription,
+} from "@/components/ui/dialog";
 
 export default function DashboardPage() {
     const db = useFirestore();
     const [searchTerm, setSearchTerm] = useState('');
+    const [isAlertsOpen, setIsAlertsOpen] = useState(false);
 
     const productsQuery = useMemoFirebase(() => {
         if (!db) return null;
@@ -26,10 +33,12 @@ export default function DashboardPage() {
     const { data: productsData, isLoading } = useCollection<Product>(productsQuery);
     const products = productsData || [];
 
-    const lowStockProducts = products.filter(p => {
-        const total = p.locations.reduce((s, l) => s + l.quantity, 0);
-        return total <= (p.minStockThreshold || 10);
-    });
+    const lowStockProducts = useMemo(() => {
+        return products.filter(p => {
+            const total = p.locations.reduce((s, l) => s + l.quantity, 0);
+            return total <= (p.minStockThreshold || 10);
+        });
+    }, [products]);
 
     const lowStockCount = lowStockProducts.length;
     const sufficientStockCount = products.length - lowStockCount;
@@ -57,7 +66,7 @@ export default function DashboardPage() {
     }
 
     return (
-        <div className="space-y-4 max-w-[1200px] mx-auto">
+        <div className="space-y-4 max-w-[1200px] mx-auto pb-10">
             {/* Header */}
             <div className="flex items-center justify-between">
                 <h1 className="section-title text-xl">Tablero de almacén</h1>
@@ -135,8 +144,12 @@ export default function DashboardPage() {
                                     {lowStockCount} artículos con poco stock
                                 </div>
                             </div>
-                            <Button size="sm" className="bg-primary hover:bg-primary/90 rounded-full h-7 px-3 font-bold text-[9px] uppercase" asChild>
-                                <Link href="/alerts">Revisar <ChevronRight className="ml-1 h-3 w-3" /></Link>
+                            <Button 
+                                size="sm" 
+                                className="bg-primary hover:bg-primary/90 rounded-full h-7 px-3 font-bold text-[9px] uppercase"
+                                onClick={() => setIsAlertsOpen(true)}
+                            >
+                                Revisar <ChevronRight className="ml-1 h-3 w-3" />
                             </Button>
                         </div>
                         <div className="bg-[#fff7ed] p-3 rounded-lg flex items-center justify-between border border-orange-100">
@@ -145,11 +158,15 @@ export default function DashboardPage() {
                                     <AlertTriangle className="h-4 w-4 text-primary" />
                                 </div>
                                 <div className="text-[10px] font-bold text-[#1a1f36] leading-tight w-40">
-                                    32 alertas activas
+                                    {lowStockCount} alertas activas
                                 </div>
                             </div>
-                            <Button size="sm" className="bg-primary hover:bg-primary/90 rounded-full h-7 px-3 font-bold text-[9px] uppercase" asChild>
-                                <Link href="/alerts">Revisar <ChevronRight className="ml-1 h-3 w-3" /></Link>
+                            <Button 
+                                size="sm" 
+                                className="bg-primary hover:bg-primary/90 rounded-full h-7 px-3 font-bold text-[9px] uppercase"
+                                onClick={() => setIsAlertsOpen(true)}
+                            >
+                                Revisar <ChevronRight className="ml-1 h-3 w-3" />
                             </Button>
                         </div>
                     </CardContent>
@@ -242,6 +259,63 @@ export default function DashboardPage() {
                     </CardContent>
                 </Card>
             </div>
+
+            {/* Modal de Alertas */}
+            <Dialog open={isAlertsOpen} onOpenChange={setIsAlertsOpen}>
+                <DialogContent className="max-w-2xl max-h-[80vh] overflow-hidden flex flex-col p-0">
+                    <DialogHeader className="p-6 bg-primary/5 border-b">
+                        <DialogTitle className="section-title text-xl text-primary">Atención Prioritaria</DialogTitle>
+                        <DialogDescription className="font-bold text-muted-foreground">
+                            Lista de productos con existencias críticas que requieren reposición inmediata.
+                        </DialogDescription>
+                    </DialogHeader>
+                    
+                    <div className="flex-1 overflow-hidden p-6">
+                        <ScrollArea type="always" className="h-full pr-4">
+                            <div className="space-y-3">
+                                {lowStockProducts.length > 0 ? (
+                                    lowStockProducts.map(product => {
+                                        const total = product.locations.reduce((s, l) => s + l.quantity, 0);
+                                        const unit = product.locations[0]?.unit || 'piezas';
+                                        return (
+                                            <div key={product.id} className="flex items-center justify-between p-4 border rounded-xl bg-destructive/5 border-destructive/10">
+                                                <div className="flex items-center gap-4">
+                                                    <div className="bg-white p-2 rounded-lg shadow-sm">
+                                                        <AlertTriangle className="h-5 w-5 text-primary" />
+                                                    </div>
+                                                    <div>
+                                                        <p className="font-black text-[14px] text-[#1a1f36]">{product.name}</p>
+                                                        <p className="text-[10px] font-bold text-muted-foreground uppercase">SKU: {product.sku}</p>
+                                                    </div>
+                                                </div>
+                                                <div className="text-right">
+                                                    <p className="text-xl font-black text-primary">{total} {unit}</p>
+                                                    <p className="text-[9px] font-black text-muted-foreground uppercase">Mínimo: {product.minStockThreshold || 10}</p>
+                                                </div>
+                                            </div>
+                                        );
+                                    })
+                                ) : (
+                                    <div className="py-20 text-center flex flex-col items-center gap-3 opacity-50">
+                                        <CheckCircle2 className="h-12 w-12 text-green-500" />
+                                        <p className="font-black text-sm uppercase tracking-widest text-[#1a1f36]">No hay alertas activas</p>
+                                    </div>
+                                )}
+                            </div>
+                        </ScrollArea>
+                    </div>
+
+                    <div className="p-4 border-t bg-muted/20 flex justify-end">
+                        <Button 
+                            variant="outline" 
+                            onClick={() => setIsAlertsOpen(false)}
+                            className="font-black text-[11px] uppercase border-primary/20 hover:bg-primary/5"
+                        >
+                            Cerrar Ventana
+                        </Button>
+                    </div>
+                </DialogContent>
+            </Dialog>
         </div>
     );
 }
