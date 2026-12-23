@@ -69,7 +69,7 @@ export default function DashboardPage() {
             <Card className="border-none shadow-sm overflow-hidden bg-[#f3f4f6]">
                 <CardContent className="p-0 flex items-center">
                     <div className="p-8 flex items-center gap-4 sm:gap-8">
-                         {/* Illustration on the left - Increased opacity for better visibility */}
+                         {/* Illustration on the left */}
                          <div className="flex items-end gap-2 shrink-0">
                             <div className="w-14 h-14 sm:w-20 sm:h-20 bg-white shadow-sm border-2 border-dashed border-primary/20 rounded-full flex items-center justify-center">
                                 <Package className="h-7 w-7 sm:h-10 sm:w-10 text-primary/60" />
@@ -123,7 +123,7 @@ export default function DashboardPage() {
                 </CardContent>
             </Card>
 
-            {/* Main Table Card */}
+            {/* Main Table Card with LEFT vertical scrollbar */}
             <Card className="border-none shadow-sm overflow-hidden">
                 <CardContent className="p-0">
                     <div className="p-6 border-b flex items-center justify-between bg-white">
@@ -142,76 +142,85 @@ export default function DashboardPage() {
                             </Button>
                         </div>
                     </div>
-                    <div className="overflow-x-auto">
-                        <Table>
-                            <TableHeader className="bg-[#f9fafb]">
-                                <TableRow className="hover:bg-transparent border-none">
-                                    <TableHead className="font-bold text-[#4b5563] uppercase text-xs">Imagen</TableHead>
-                                    <TableHead className="font-bold text-[#4b5563] uppercase text-xs">Producto</TableHead>
-                                    <TableHead className="font-bold text-[#4b5563] uppercase text-xs">SKU</TableHead>
-                                    <TableHead className="font-bold text-[#4b5563] uppercase text-xs">Proveedor</TableHead>
-                                    <TableHead className="font-bold text-[#4b5563] uppercase text-xs">Almacén</TableHead>
-                                    <TableHead className="text-right font-bold text-[#4b5563] uppercase text-xs">Cantidad</TableHead>
-                                    <TableHead className="font-bold text-[#4b5563] uppercase text-xs">Estado</TableHead>
-                                    <TableHead className="text-right font-bold text-[#4b5563] uppercase text-xs">Acciones</TableHead>
-                                </TableRow>
-                            </TableHeader>
-                            <TableBody>
-                                {products.map((product) => {
-                                    const total = product.locations.reduce((s, l) => s + l.quantity, 0);
-                                    const isLow = total <= (product.minStockThreshold || 10);
-                                    return (
-                                        <TableRow key={product.id} className="hover:bg-[#f9fafb] border-b transition-colors">
-                                            <TableCell>
-                                                <div className="w-16 h-12 bg-white rounded border flex items-center justify-center p-1 overflow-hidden shadow-sm">
-                                                    {product.imageUrl ? (
-                                                        <img src={product.imageUrl} alt={product.name} className="h-full w-full object-contain" />
-                                                    ) : (
-                                                        <Package className="h-6 w-6 text-muted-foreground/30" />
-                                                    )}
-                                                </div>
-                                            </TableCell>
-                                            <TableCell className="font-black text-[#1a1f36]">{product.name}</TableCell>
-                                            <TableCell>
-                                                <Badge variant="secondary" className="bg-[#f3f4f6] text-[#4b5563] border-none font-bold">
-                                                    {product.sku}
-                                                </Badge>
-                                            </TableCell>
-                                            <TableCell className="font-medium text-[#4b5563]">{product.supplier}</TableCell>
-                                            <TableCell className="font-medium text-[#4b5563] uppercase text-[10px] leading-tight max-w-[120px]">
-                                                {product.locations[0]?.warehouse || 'Almacén 1'}
-                                            </TableCell>
-                                            <TableCell className="text-right font-black text-[#1a1f36]">
-                                                {total} piezas
-                                            </TableCell>
-                                            <TableCell>
-                                                <Badge className={cn(
-                                                    "px-3 py-1 rounded-full font-bold text-[11px] gap-2 border-none",
-                                                    isLow ? "bg-red-100 text-red-700" : "bg-[#e7f5ed] text-[#2d9d5c]"
-                                                )}>
-                                                    <div className={cn("h-2 w-2 rounded-full", isLow ? "bg-red-600" : "bg-[#2d9d5c]")} />
-                                                    {isLow ? 'Stock bajo' : 'En stock'}
-                                                </Badge>
-                                            </TableCell>
-                                            <TableCell className="text-right">
-                                                <DropdownMenu>
-                                                    <DropdownMenuTrigger asChild>
-                                                        <Button variant="ghost" size="icon" className="h-8 w-8 text-[#1a1f36]">
-                                                            <MoreHorizontal className="h-5 w-5" />
-                                                        </Button>
-                                                    </DropdownMenuTrigger>
-                                                    <DropdownMenuContent align="end">
-                                                        <DropdownMenuItem onClick={() => handleEdit(product)}>
-                                                            Editar Ficha
-                                                        </DropdownMenuItem>
-                                                    </DropdownMenuContent>
-                                                </DropdownMenu>
-                                            </TableCell>
+                    {/* Contenedor con scroll vertical a la IZQUIERDA usando direction: rtl */}
+                    <div 
+                        className="overflow-y-auto max-h-[600px] border-l" 
+                        style={{ direction: 'rtl' }}
+                    >
+                        {/* Restauramos la dirección a ltr para el contenido de la tabla */}
+                        <div style={{ direction: 'ltr' }}>
+                            <div className="overflow-x-auto">
+                                <Table>
+                                    <TableHeader className="bg-[#f9fafb]">
+                                        <TableRow className="hover:bg-transparent border-none">
+                                            <TableHead className="font-bold text-[#4b5563] uppercase text-xs">Imagen</TableHead>
+                                            <TableHead className="font-bold text-[#4b5563] uppercase text-xs">Producto</TableHead>
+                                            <TableHead className="font-bold text-[#4b5563] uppercase text-xs">SKU</TableHead>
+                                            <TableHead className="font-bold text-[#4b5563] uppercase text-xs">Proveedor</TableHead>
+                                            <TableHead className="font-bold text-[#4b5563] uppercase text-xs">Almacén</TableHead>
+                                            <TableHead className="text-right font-bold text-[#4b5563] uppercase text-xs">Cantidad</TableHead>
+                                            <TableHead className="font-bold text-[#4b5563] uppercase text-xs">Estado</TableHead>
+                                            <TableHead className="text-right font-bold text-[#4b5563] uppercase text-xs">Acciones</TableHead>
                                         </TableRow>
-                                    );
-                                })}
-                            </TableBody>
-                        </Table>
+                                    </TableHeader>
+                                    <TableBody>
+                                        {products.map((product) => {
+                                            const total = product.locations.reduce((s, l) => s + l.quantity, 0);
+                                            const isLow = total <= (product.minStockThreshold || 10);
+                                            return (
+                                                <TableRow key={product.id} className="hover:bg-[#f9fafb] border-b transition-colors">
+                                                    <TableCell>
+                                                        <div className="w-16 h-12 bg-white rounded border flex items-center justify-center p-1 overflow-hidden shadow-sm">
+                                                            {product.imageUrl ? (
+                                                                <img src={product.imageUrl} alt={product.name} className="h-full w-full object-contain" />
+                                                            ) : (
+                                                                <Package className="h-6 w-6 text-muted-foreground/30" />
+                                                            )}
+                                                        </div>
+                                                    </TableCell>
+                                                    <TableCell className="font-black text-[#1a1f36]">{product.name}</TableCell>
+                                                    <TableCell>
+                                                        <Badge variant="secondary" className="bg-[#f3f4f6] text-[#4b5563] border-none font-bold">
+                                                            {product.sku}
+                                                        </Badge>
+                                                    </TableCell>
+                                                    <TableCell className="font-medium text-[#4b5563]">{product.supplier}</TableCell>
+                                                    <TableCell className="font-medium text-[#4b5563] uppercase text-[10px] leading-tight max-w-[120px]">
+                                                        {product.locations[0]?.warehouse || 'Almacén 1'}
+                                                    </TableCell>
+                                                    <TableCell className="text-right font-black text-[#1a1f36]">
+                                                        {total} piezas
+                                                    </TableCell>
+                                                    <TableCell>
+                                                        <Badge className={cn(
+                                                            "px-3 py-1 rounded-full font-bold text-[11px] gap-2 border-none",
+                                                            isLow ? "bg-red-100 text-red-700" : "bg-[#e7f5ed] text-[#2d9d5c]"
+                                                        )}>
+                                                            <div className={cn("h-2 w-2 rounded-full", isLow ? "bg-red-600" : "bg-[#2d9d5c]")} />
+                                                            {isLow ? 'Stock bajo' : 'En stock'}
+                                                        </Badge>
+                                                    </TableCell>
+                                                    <TableCell className="text-right">
+                                                        <DropdownMenu>
+                                                            <DropdownMenuTrigger asChild>
+                                                                <Button variant="ghost" size="icon" className="h-8 w-8 text-[#1a1f36]">
+                                                                    <MoreHorizontal className="h-5 w-5" />
+                                                                </Button>
+                                                            </DropdownMenuTrigger>
+                                                            <DropdownMenuContent align="end">
+                                                                <DropdownMenuItem onClick={() => handleEdit(product)}>
+                                                                    Editar Ficha
+                                                                </DropdownMenuItem>
+                                                            </DropdownMenuContent>
+                                                        </DropdownMenu>
+                                                    </TableCell>
+                                                </TableRow>
+                                            );
+                                        })}
+                                    </TableBody>
+                                </Table>
+                            </div>
+                        </div>
                     </div>
                 </CardContent>
             </Card>
