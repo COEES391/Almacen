@@ -271,7 +271,7 @@ export default function DashboardPage() {
                     </DialogHeader>
                     
                     <div className="flex-1 overflow-hidden p-6">
-                        <ScrollArea type="always" className="h-full pr-4">
+                        <ScrollArea className="max-h-[440px] pr-4">
                             <div className="space-y-3">
                                 {lowStockProducts.length > 0 ? (
                                     lowStockProducts.map(product => {
