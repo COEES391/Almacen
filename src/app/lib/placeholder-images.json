@@ -1,17 +1,16 @@
-
 {
   "placeholderImages": [
     {
       "id": "main-background",
-      "description": "Aceite de motor premium siendo vertido en un motor",
-      "imageUrl": "https://images.unsplash.com/photo-1635773107348-1713b36bd493?q=80&w=1920&auto=format&fit=crop",
-      "imageHint": "engine oil"
+      "description": "Fondo minimalista profesional con textura técnica clara",
+      "imageUrl": "https://images.unsplash.com/photo-1554034483-04fda0d3507b?q=80&w=1920&auto=format&fit=crop",
+      "imageHint": "white technical texture"
     },
     {
       "id": "login-background",
-      "description": "Aceite de motor premium siendo vertido en un motor",
-      "imageUrl": "https://images.unsplash.com/photo-1635773107348-1713b36bd493?q=80&w=1920&auto=format&fit=crop",
-      "imageHint": "engine oil"
+      "description": "Fondo minimalista profesional con textura técnica clara",
+      "imageUrl": "https://images.unsplash.com/photo-1554034483-04fda0d3507b?q=80&w=1920&auto=format&fit=crop",
+      "imageHint": "white technical texture"
     },
     {
       "id": "avatar-admin",

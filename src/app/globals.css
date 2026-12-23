@@ -1,28 +1,27 @@
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   :root {
-    --background: 222 47% 11% / 0%;
-    --foreground: 0 0% 100%;
-    --card: 222 47% 11% / 85%;
-    --card-foreground: 0 0% 100%;
-    --popover: 222 47% 11% / 95%;
-    --popover-foreground: 0 0% 100%;
+    --background: 0 0% 98%;
+    --foreground: 222 47% 11%;
+    --card: 0 0% 100% / 70%;
+    --card-foreground: 222 47% 11%;
+    --popover: 0 0% 100% / 95%;
+    --popover-foreground: 222 47% 11%;
     --primary: 343 59% 26%; /* Guinda Edomex Oficial #6A1B31 */
     --primary-foreground: 210 20% 98%;
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217.2 32.6% 17.5% / 40%;
-    --muted-foreground: 215 20.2% 75%;
+    --secondary: 210 40% 96.1%;
+    --secondary-foreground: 222 47% 11.2%;
+    --muted: 210 40% 96.1% / 60%;
+    --muted-foreground: 215.4 16.3% 46.9%;
     --accent: 35 42% 55%; /* Oro Edomex Oficial #BC955C */
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
+    --accent-foreground: 210 20% 98%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 20% 98%;
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 91.4%;
     --ring: 343 59% 26%;
     --radius: 1rem;
   }
@@ -34,13 +33,14 @@
   }
 
   html {
-    /* FONDO DE ACEITE AUTOMOTRIZ REAL EN ALTA RESOLUCIÓN */
-    background-image: url('https://images.unsplash.com/photo-1635773107348-1713b36bd493?q=80&w=1920&auto=format&fit=crop') !important;
+    /* FONDO MINIMALISTA BLANCO TÉCNICO PROFESIONAL */
+    background-color: #f8f9fa !important;
+    background-image: radial-gradient(circle at 100% 100%, rgba(188, 149, 92, 0.1) 0%, transparent 40%), 
+                      url('https://images.unsplash.com/photo-1554034483-04fda0d3507b?q=80&w=1920&auto=format&fit=crop') !important;
     background-size: cover !important;
     background-position: center !important;
     background-attachment: fixed !important;
     background-repeat: no-repeat !important;
-    background-color: #1a060b !important; /* Base guinda muy oscura */
   }
 
   body {
@@ -57,7 +57,7 @@
   }
 }
 
-/* FORZAR TRANSPARENCIA EN CONTENEDORES PARA VER EL FONDO */
+/* TRANSPARENCIAS PARA LOGRAR EL EFECTO DE LA IMAGEN */
 main, 
 .sidebar-wrapper, 
 [data-sidebar="wrapper"],
@@ -71,17 +71,17 @@ div[data-sidebar="provider"],
 }
 
 .sidebar-container {
-  background-color: rgba(106, 27, 49, 0.7) !important; /* Guinda Edomex con transparencia */
-  backdrop-filter: blur(16px) !important;
-  border-right: 1px solid rgba(188, 149, 92, 0.3) !important; /* Borde Oro */
+  background-color: rgba(255, 255, 255, 0.8) !important;
+  backdrop-filter: blur(20px) !important;
+  border-right: 1px solid rgba(106, 27, 49, 0.1) !important;
 }
 
-/* EFECTO DE CRISTAL PARA TARJETAS */
+/* EFECTO DE CRISTAL BLANCO (GLASSMORPHISM) */
 .card, [role="dialog"], [data-sidebar="sidebar"], .bg-card {
-  background-color: rgba(26, 6, 11, 0.8) !important; /* Mantiene el tono guinda oscuro */
+  background-color: rgba(255, 255, 255, 0.75) !important;
   backdrop-filter: blur(12px) !important;
-  border: 1px solid rgba(188, 149, 92, 0.4) !important; /* Borde Oro Edomex */
-  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.6) !important;
+  border: 1px solid rgba(188, 149, 92, 0.2) !important;
+  box-shadow: 0 4px 20px 0 rgba(0, 0, 0, 0.05) !important;
 }
 
 .font-black {
@@ -93,12 +93,12 @@ div[data-sidebar="provider"],
 }
 
 .section-title {
-  @apply flex items-center gap-2 text-foreground font-bold;
+  @apply flex items-center gap-2 text-primary font-bold;
 }
 
 .section-title::before {
   content: '';
-  @apply w-[3px] h-4 bg-primary rounded-full;
+  @apply w-[3px] h-4 bg-accent rounded-full;
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -111,9 +111,19 @@ div[data-sidebar="provider"],
 }
 
 h1, h2, h3, h4, p, span, label {
-  text-shadow: 0 2px 4px rgba(0,0,0,0.9);
+  /* Eliminamos sombras fuertes para un look más limpio */
+  text-shadow: none !important;
 }
 
 .text-muted-foreground {
-  color: rgba(255, 255, 255, 0.7) !important;
+  color: hsl(215.4 16.3% 46.9%) !important;
+}
+
+/* BOTONES CON IDENTIDAD EDOMEX */
+.bg-primary {
+  background-color: #6A1B31 !important;
+}
+
+.bg-accent {
+  background-color: #BC955C !important;
 }
