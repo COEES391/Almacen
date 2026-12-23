@@ -21,41 +21,38 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             priority
             data-ai-hint={bgImage.imageHint}
           />
-          {/* Overlay suave para legibilidad pero que permite ver el auto y el aceite */}
-          <div className="absolute inset-0 bg-[#002b2d]/40" />
-          {/* Degradado para branding lateral */}
-          <div className="absolute inset-0 bg-gradient-to-r from-[#002b2d]/60 to-transparent" />
+          {/* Overlay suave para permitir ver el auto y el aceite */}
+          <div className="absolute inset-0 bg-[#002b2d]/30" />
+          {/* Degradado lateral sutil */}
+          <div className="absolute inset-0 bg-gradient-to-r from-[#002b2d]/40 to-transparent" />
         </div>
       )}
 
-      {/* Top Left Branding - Exactamente como la imagen de referencia */}
-      <div className="absolute top-12 left-12 md:top-20 md:left-24 z-20 flex flex-col gap-6">
-        <div className="flex items-center gap-5">
-          <div className="bg-white/10 backdrop-blur-md p-3 rounded-2xl border border-white/20 shadow-xl">
-            <DropIcon className="h-10 w-10 text-white" />
+      {/* Top Left Branding */}
+      <div className="absolute top-12 left-12 md:top-16 md:left-16 z-20 flex flex-col gap-4">
+        <div className="flex items-center gap-4">
+          <div className="bg-white/10 backdrop-blur-md p-2.5 rounded-xl border border-white/20 shadow-lg">
+            <DropIcon className="h-8 w-8 text-white" />
           </div>
-          <div className="flex flex-col">
-            <h1 className="text-4xl md:text-5xl font-black tracking-tighter text-white uppercase italic leading-none drop-shadow-lg">
-              LUBATOL <span className="text-[#f05a30]">PRO</span>
-            </h1>
-          </div>
+          <h1 className="text-3xl md:text-4xl font-black tracking-tighter text-white uppercase italic leading-none drop-shadow-md">
+            LUBATOL <span className="text-[#f05a30]">PRO</span>
+          </h1>
         </div>
-        {/* Accent Orange Line - Gruesa e institucional */}
-        <div className="h-2 w-48 bg-[#f05a30] rounded-full shadow-[0_0_15px_rgba(240,90,48,0.5)]" />
+        {/* Accent Orange Line */}
+        <div className="h-1.5 w-36 bg-[#f05a30] rounded-full shadow-[0_0_10px_rgba(240,90,48,0.5)]" />
       </div>
 
-      {/* Right Side Form Container - Tarjeta blanca estilizada */}
-      <div className="relative z-10 flex w-full items-center justify-end pr-0 lg:pr-32 px-6">
-        <div className="w-full max-w-[460px] bg-white rounded-[4rem] shadow-2xl flex flex-col items-center p-12 md:p-16 min-h-[75vh] justify-center transition-all">
+      {/* Right Side Form Container */}
+      <div className="relative z-10 flex w-full items-center justify-end px-6 md:pr-24 lg:pr-32">
+        <div className="w-full max-w-[440px] bg-white rounded-[3.5rem] shadow-2xl flex flex-col items-center p-10 md:p-14 min-h-[70vh] justify-center">
             {children}
         </div>
       </div>
 
       {/* Footer Minimalista */}
-      <div className="absolute bottom-10 left-12 z-20 hidden md:flex items-center gap-2">
-        <div className="h-1 w-6 bg-[#f05a30] rounded-full" />
-        <p className="text-white/40 text-[9px] font-black uppercase tracking-[0.3em] italic">
-          High Performance Systems
+      <div className="absolute bottom-8 left-12 z-20 hidden md:flex items-center gap-2">
+        <p className="text-white/30 text-[9px] font-black uppercase tracking-[0.3em] italic">
+          Lubatol Automotriz Sistema de Control
         </p>
       </div>
     </div>
