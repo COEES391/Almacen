@@ -39,8 +39,8 @@
     scrollbar-width: none;
     -ms-overflow-style: none;
     
-    /* FONCO FORZADO LUBATOL */
-    background-image: url('https://images.unsplash.com/photo-1508343392996-5eabbc116514?q=80&w=1920&auto=format&fit=crop') !important;
+    /* FONDO LUBATOL FORZADO - Aceites y Taller Profesional */
+    background-image: url('https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?q=80&w=1920&auto=format&fit=crop') !important;
     background-size: cover !important;
     background-position: center !important;
     background-attachment: fixed !important;
@@ -81,18 +81,29 @@
 
 /* Transparencia y Efecto Cristal para respetar el fondo LUBATOL */
 .card, [role="dialog"], .bg-card, .bg-white {
-  background-color: rgba(255, 255, 255, 0.75) !important;
-  backdrop-filter: blur(8px) !important;
+  background-color: rgba(255, 255, 255, 0.8) !important;
+  backdrop-filter: blur(12px) !important;
   border: 1px solid rgba(255, 255, 255, 0.3) !important;
+  box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07) !important;
 }
 
 .sidebar-container {
-  background-color: rgba(255, 255, 255, 0.6) !important;
-  backdrop-filter: blur(12px) !important;
+  background-color: rgba(255, 255, 255, 0.65) !important;
+  backdrop-filter: blur(16px) !important;
   border-right: 1px solid rgba(0, 0, 0, 0.05) !important;
 }
 
 /* Eliminación de fondos oscuros que tapan la imagen */
 main, .bg-black\/5, .bg-muted\/20 {
   background-color: transparent !important;
+}
+
+/* Personalización del Scrollbar interno solicitado */
+[data-radix-scroll-area-viewport] {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+[data-radix-scroll-area-viewport]::-webkit-scrollbar {
+  display: none !important;
 }
