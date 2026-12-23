@@ -1,3 +1,4 @@
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -6,11 +7,11 @@
   :root {
     --background: 0 0% 98%;
     --foreground: 222 47% 11%;
-    --card: 0 0% 100% / 75%;
+    --card: 0 0% 100% / 85%;
     --card-foreground: 222 47% 11%;
     --popover: 0 0% 100%;
     --popover-foreground: 222 47% 11%;
-    --primary: 184 100% 19%; /* Teal institucional #006064 */
+    --primary: 184 100% 19%; /* Verde Azulado #006064 */
     --primary-foreground: 210 20% 98%;
     --secondary: 210 40% 96.1%;
     --secondary-foreground: 222 47% 11.2%;
@@ -23,7 +24,7 @@
     --border: 214.3 31.8% 91.4%;
     --input: 214.3 31.8% 91.4%;
     --ring: 184 100% 19%;
-    --radius: 0.5rem;
+    --radius: 0.75rem;
   }
 }
 
@@ -45,12 +46,6 @@
 
   html {
     background-color: #f8f9fa !important;
-    background-image: radial-gradient(circle at 100% 100%, rgba(0, 96, 100, 0.05) 0%, transparent 40%), 
-                      url('https://images.unsplash.com/photo-1554034483-04fda0d3507b?q=80&w=1920&auto=format&fit=crop') !important;
-    background-size: cover !important;
-    background-position: center !important;
-    background-attachment: fixed !important;
-    background-repeat: no-repeat !important;
   }
 
   body {
@@ -58,10 +53,10 @@
     font-family: 'PT Sans', sans-serif;
   }
 
-  /* Estilos para las barras de desplazamiento internas en color Guinda */
+  /* Barras de desplazamiento internas en color Guinda para contraste */
   ::-webkit-scrollbar {
-    width: 14px;
-    height: 14px;
+    width: 10px;
+    height: 10px;
   }
 
   ::-webkit-scrollbar-track {
@@ -69,21 +64,15 @@
   }
 
   ::-webkit-scrollbar-thumb {
-    background: #6A1B31 !important; /* Mantenemos el Guinda para las barras por su visibilidad */
+    background: #6A1B31 !important;
     border-radius: 10px;
-    border: 3px solid transparent;
+    border: 2px solid transparent;
     background-clip: padding-box;
     min-height: 80px;
   }
 
   ::-webkit-scrollbar-thumb:hover {
     background: #4a1222 !important;
-  }
-
-  /* Firefox */
-  * {
-    scrollbar-width: thin;
-    scrollbar-color: #6A1B31 transparent;
   }
 }
 
@@ -97,37 +86,16 @@
   }
 }
 
-main, 
-.sidebar-wrapper, 
-[data-sidebar="wrapper"],
-div[data-sidebar="provider"],
-.min-h-screen,
-#__next,
-.flex-1,
-.overflow-hidden {
-  background-color: transparent !important;
-  background: transparent !important;
-}
-
 .sidebar-container {
-  background-color: rgba(255, 255, 255, 0.85) !important;
+  background-color: rgba(255, 255, 255, 0.9) !important;
   backdrop-filter: blur(12px) !important;
-  border-right: 1px solid rgba(0, 96, 100, 0.1) !important;
 }
 
 .card, [role="dialog"], [data-sidebar="sidebar"], .bg-card {
-  background-color: rgba(255, 255, 255, 0.8) !important;
-  backdrop-filter: blur(8px) !important;
+  background-color: rgba(255, 255, 255, 0.85) !important;
+  backdrop-filter: blur(10px) !important;
   border: 1px solid rgba(0, 96, 100, 0.1) !important;
-  box-shadow: 0 4px 20px 0 rgba(0, 0, 0, 0.05) !important;
-  transition: all 100ms ease-out;
-}
-
-[role="listbox"], .bg-popover, [data-radix-select-content] {
-  background-color: white !important;
-  background: white !important;
-  opacity: 1 !important;
-  backdrop-filter: none !important;
+  box-shadow: 0 4px 25px 0 rgba(0, 0, 0, 0.05) !important;
 }
 
 .font-black {
@@ -145,8 +113,4 @@ div[data-sidebar="provider"],
 .section-title::before {
   content: '';
   @apply w-[3px] h-4 bg-accent rounded-full;
-}
-
-h1, h2, h3, h4, p, span, label {
-  text-shadow: none !important;
 }
