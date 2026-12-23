@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -6,16 +7,17 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Logo } from '@/components/icons';
+import { DropIcon } from '@/components/icons';
 import { useFirestore } from '@/firebase';
 import { collection, query, where, getDocs } from 'firebase/firestore';
 import { useRole } from '@/lib/role-context';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Eye, EyeOff } from 'lucide-react';
 
 export function LoginForm() {
   const [username, setUsername] = useState('admin');
   const [password, setPassword] = useState('12345');
+  const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const db = useFirestore();
   const { setRole, setUser } = useRole();
@@ -81,44 +83,56 @@ export function LoginForm() {
   };
 
   return (
-    <Card className="w-full max-w-md border-none shadow-2xl overflow-hidden rounded-xl">
+    <Card className="w-full max-w-[420px] border-none shadow-2xl rounded-[2rem] py-10 px-6">
       <form onSubmit={handleLogin}>
-        <CardHeader className="text-center pt-8">
-            <div className="mx-auto mb-6 bg-primary/5 p-4 rounded-full w-fit">
-                <Logo className="h-10 w-10 text-primary"/>
+        <CardHeader className="text-center pt-0 space-y-4">
+            <div className="mx-auto bg-[#f8fafb] border border-primary/10 p-5 rounded-full w-fit">
+                <DropIcon className="h-8 w-8 text-primary"/>
             </div>
-          <CardTitle className="text-3xl font-headline font-bold text-[#004d40]">Bienvenido a LUBATOL PRO</CardTitle>
-          <CardDescription className="font-medium mt-2">Ingrese sus credenciales para acceder a su cuenta.</CardDescription>
+          <CardTitle className="text-4xl font-black text-primary tracking-tight">Iniciar sesión</CardTitle>
+          <CardDescription className="text-muted-foreground font-medium text-base">
+            Ingresa tus credenciales para continuar.
+          </CardDescription>
         </CardHeader>
-        <CardContent className="grid gap-6 px-8 py-6">
-          <div className="grid gap-2">
-            <Label htmlFor="username" className="text-xs font-bold uppercase text-muted-foreground">Usuario</Label>
+        <CardContent className="grid gap-6 px-4 py-6 mt-2">
+          <div className="grid gap-2.5">
+            <Label htmlFor="username" className="text-sm font-black text-primary ml-1">Usuario</Label>
             <Input 
               id="username" 
               type="text" 
-              placeholder="admin" 
+              placeholder="Escribe tu usuario" 
               required 
-              className="bg-[#e0f2f1]/50 border-primary/20 h-11"
+              className="bg-[#f3f4f6] border-none h-14 rounded-2xl px-6 text-primary placeholder:text-muted-foreground/60"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
             />
           </div>
-          <div className="grid gap-2">
-            <Label htmlFor="password" className="text-xs font-bold uppercase text-muted-foreground">Contraseña</Label>
-            <Input 
-              id="password" 
-              type="password" 
-              required 
-              className="bg-[#e0f2f1]/50 border-primary/20 h-11"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
+          <div className="grid gap-2.5">
+            <Label htmlFor="password" className="text-sm font-black text-primary ml-1">Contraseña</Label>
+            <div className="relative">
+                <Input 
+                  id="password" 
+                  type={showPassword ? "text" : "password"} 
+                  placeholder="Escribe tu contraseña"
+                  required 
+                  className="bg-[#f3f4f6] border-none h-14 rounded-2xl px-6 text-primary placeholder:text-muted-foreground/60 pr-12"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                />
+                <button 
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-primary transition-colors"
+                >
+                  {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                </button>
+            </div>
           </div>
         </CardContent>
-        <CardFooter className="px-8 pb-10">
+        <CardFooter className="px-4 pb-0 mt-6">
           <Button 
             type="submit" 
-            className="w-full bg-accent text-accent-foreground hover:bg-accent/90 h-12 text-lg font-bold shadow-lg" 
+            className="w-full bg-[#f05a30] text-white hover:bg-[#f05a30]/90 h-14 rounded-2xl text-lg font-black shadow-lg transition-transform active:scale-95" 
             disabled={isLoading}
           >
             {isLoading ? (

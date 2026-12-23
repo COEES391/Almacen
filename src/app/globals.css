@@ -7,24 +7,24 @@
   :root {
     --background: 0 0% 98%;
     --foreground: 222 47% 11%;
-    --card: 0 0% 100% / 85%;
+    --card: 0 0% 100% / 100%;
     --card-foreground: 222 47% 11%;
     --popover: 0 0% 100%;
     --popover-foreground: 222 47% 11%;
-    --primary: 184 100% 19%; /* Verde Azulado #006064 */
+    --primary: 184 100% 10%; /* Verde Azulado muy oscuro #002b2d */
     --primary-foreground: 210 20% 98%;
     --secondary: 210 40% 96.1%;
     --secondary-foreground: 222 47% 11.2%;
     --muted: 210 40% 96.1% / 60%;
     --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 14 100% 70%; /* Naranja botón #FF8A65 */
+    --accent: 12 87% 56%; /* Naranja Lubatol #f05a30 */
     --accent-foreground: 210 20% 98%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 210 20% 98%;
     --border: 214.3 31.8% 91.4%;
     --input: 214.3 31.8% 91.4%;
-    --ring: 184 100% 19%;
-    --radius: 0.75rem;
+    --ring: 184 100% 10%;
+    --radius: 1rem;
   }
 }
 
@@ -53,7 +53,6 @@
     font-family: 'PT Sans', sans-serif;
   }
 
-  /* Barras de desplazamiento internas en color Guinda para contraste */
   ::-webkit-scrollbar {
     width: 12px;
     height: 12px;
@@ -68,7 +67,7 @@
     border-radius: 12px;
     border: 3px solid transparent;
     background-clip: padding-box;
-    min-height: 100px; /* Barra más larga */
+    min-height: 100px;
   }
 
   ::-webkit-scrollbar-thumb:hover {
@@ -92,10 +91,9 @@
 }
 
 .card, [role="dialog"], [data-sidebar="sidebar"], .bg-card {
-  background-color: rgba(255, 255, 255, 0.85) !important;
-  backdrop-filter: blur(10px) !important;
+  background-color: rgba(255, 255, 255, 1) !important;
   border: 1px solid rgba(0, 96, 100, 0.1) !important;
-  box-shadow: 0 4px 25px 0 rgba(0, 0, 0, 0.05) !important;
+  box-shadow: 0 10px 40px 0 rgba(0, 0, 0, 0.1) !important;
 }
 
 .font-black {
