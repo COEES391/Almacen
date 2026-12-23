@@ -120,7 +120,7 @@ div[data-sidebar="provider"],
   backdrop-filter: blur(8px) !important;
   border: 1px solid rgba(188, 149, 92, 0.2) !important;
   box-shadow: 0 4px 20px 0 rgba(0, 0, 0, 0.05) !important;
-  transition: all 150ms ease-out;
+  transition: all 100ms ease-out;
 }
 
 /* Forzar que los menús desplegables (Select) sean opacos */
