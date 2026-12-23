@@ -1,72 +1,71 @@
+
 'use client';
 
-import { SidebarProvider, Sidebar, SidebarInset, SidebarHeader, SidebarContent, SidebarFooter, SidebarTrigger } from "@/components/ui/sidebar"
-import { SideNav } from "@/components/nav/side-nav"
-import { Button } from "@/components/ui/button"
 import { Logo } from "@/components/icons"
 import Link from 'next/link'
-import { CardTitle } from "@/components/ui/card"
+import { usePathname } from 'next/navigation'
+import { cn } from "@/lib/utils"
 import { useRole } from "@/lib/role-context"
-import { useState, useEffect } from 'react'
+import { useEffect } from 'react'
+
+const navItems = [
+  { href: '/dashboard', label: 'Tablero' },
+  { href: '/products', label: 'Productos' },
+  { href: '/stock-in', label: 'Entrada de stock' },
+  { href: '/stock-out', label: 'Salida de stock' },
+  { href: '/warehouses', label: 'Bodegas' },
+  { href: '/alerts', label: 'Alertas' },
+  { href: '/users', label: 'Usuarios' },
+];
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
   const { role } = useRole();
-  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    setMounted(true);
-    
-    // SISTEMA GLOBAL DE DESBLOQUEO DE INTERFAZ
-    // Esta función fuerza al navegador a restaurar la interactividad cada vez que se detecta un cambio
-    // Ayuda a prevenir que Radix UI deje bloqueada la página (pointer-events: none)
+    // Restoration system for interactivity
     const restoreInteraction = () => {
       document.body.style.pointerEvents = 'auto';
     };
-
     const observer = new MutationObserver(restoreInteraction);
     observer.observe(document.body, { attributes: true, attributeFilter: ['style'] });
-
     return () => observer.disconnect();
   }, []);
 
   return (
-    <SidebarProvider>
-      <Sidebar>
-        <SidebarHeader>
-          <div className="flex items-center gap-3 p-2">
-            <Button variant="ghost" size="icon" className="h-10 w-10 shrink-0 text-sidebar-primary" asChild>
-              <Link href="/dashboard"><Logo/></Link>
-            </Button>
-            <CardTitle className="text-lg font-headline text-sidebar-foreground">LUBATOL PRO</CardTitle>
+    <div className="min-h-screen flex flex-col bg-[#f8f9fc]">
+      <header className="h-16 border-b bg-white flex items-center justify-between px-6 sticky top-0 z-50">
+        <div className="flex items-center gap-8">
+          <Link href="/dashboard" className="flex items-center gap-2">
+            <Logo className="h-7 w-7 text-primary" />
+            <span className="text-xl font-black tracking-tight text-[#1a1f36]">LUBATOL PRO</span>
+          </Link>
+          <nav className="hidden lg:flex items-center gap-6">
+            {navItems.map((item) => (
+              <Link 
+                key={item.href} 
+                href={item.href}
+                className={cn(
+                  "text-sm font-medium transition-all relative py-5",
+                  pathname === item.href 
+                    ? "text-primary after:absolute after:bottom-0 after:left-0 after:right-0 after:h-1 after:bg-primary after:rounded-t-full" 
+                    : "text-muted-foreground hover:text-primary"
+                )}
+              >
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+        </div>
+        <div className="flex items-center gap-4">
+          <div className="hidden md:flex flex-col items-end">
+            <span className="text-xs font-bold text-[#1a1f36]">{role}</span>
           </div>
-        </SidebarHeader>
-        <SidebarContent>
-          <SideNav role={role} />
-        </SidebarContent>
-        <SidebarFooter>
-           <div className="p-4 text-center border-t border-sidebar-border/30">
-             <p className="text-[10px] text-sidebar-foreground/40 uppercase font-black tracking-widest">LUBATOL PRO v1.0</p>
-           </div>
-        </SidebarFooter>
-      </Sidebar>
-      <SidebarInset>
-        <header className="flex h-16 items-center gap-4 border-b bg-card px-4 sm:px-6">
-          {/* SidebarTrigger visible SOLO en móviles para navegación responsiva */}
-          <div className="flex md:hidden">
-            <SidebarTrigger className="h-10 w-10 text-primary border border-primary/20 hover:bg-primary/5" />
-          </div>
-          <div className="flex-1 flex items-center justify-between">
-            <div className="md:hidden flex items-center gap-2">
-               <Logo className="h-6 w-6 text-primary" />
-               <span className="font-headline font-bold text-primary tracking-tighter">LUBATOL</span>
-            </div>
-            {/* Header limpio en PC según solicitud */}
-          </div>
-        </header>
-        <main className="flex-1 overflow-auto p-4 sm:p-6 bg-background">
-          {children}
-        </main>
-      </SidebarInset>
-    </SidebarProvider>
+        </div>
+      </header>
+      <main className="flex-1 p-6 lg:px-12 max-w-[1600px] mx-auto w-full">
+        {children}
+      </main>
+    </div>
   )
 }
