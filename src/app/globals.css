@@ -39,13 +39,13 @@
     scrollbar-width: none;
     -ms-overflow-style: none;
     
-    /* FONDO LUBATOL REFORZADO - Alto contraste técnico */
-    background-image: url('https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?q=80&w=1920&auto=format&fit=crop') !important;
+    /* FONDO LUBATOL CLARO - Inspirado en la propuesta del usuario */
+    background-image: url('https://images.unsplash.com/photo-1552650272-b8a34e21bc4b?q=80&w=1920&auto=format&fit=crop') !important;
     background-size: cover !important;
     background-position: center !important;
     background-attachment: fixed !important;
     background-repeat: no-repeat !important;
-    background-color: #0f172a !important; /* Fondo oscuro de respaldo para contraste */
+    background-color: #f8fafc !important;
   }
 
   html::-webkit-scrollbar, body::-webkit-scrollbar {
@@ -79,18 +79,18 @@
   scrollbar-width: none;
 }
 
-/* Transparencia y Efecto Cristal para resaltar sobre fondo oscuro */
+/* Transparencia y Efecto Cristal para resaltar sobre fondo claro */
 .card, [role="dialog"], .bg-card, .bg-white {
-  background-color: rgba(255, 255, 255, 0.85) !important;
-  backdrop-filter: blur(14px) !important;
-  border: 1px solid rgba(255, 255, 255, 0.4) !important;
-  box-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.2) !important;
+  background-color: rgba(255, 255, 255, 0.75) !important;
+  backdrop-filter: blur(20px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.5) !important;
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.05) !important;
 }
 
 .sidebar-container {
-  background-color: rgba(255, 255, 255, 0.7) !important;
-  backdrop-filter: blur(16px) !important;
-  border-right: 1px solid rgba(255, 255, 255, 0.1) !important;
+  background-color: rgba(255, 255, 255, 0.6) !important;
+  backdrop-filter: blur(24px) !important;
+  border-right: 1px solid rgba(0, 0, 0, 0.05) !important;
 }
 
 /* Eliminación de fondos que tapan la imagen */
