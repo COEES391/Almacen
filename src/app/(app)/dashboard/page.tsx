@@ -111,7 +111,7 @@ export default function DashboardPage() {
     }
 
     return (
-        <div className="space-y-4 max-w-[1400px] mx-auto pb-6">
+        <div className="space-y-4 max-w-[1400px] mx-auto pb-12">
             <div className="flex items-center justify-between">
                 <h1 className="text-xl font-black text-white uppercase tracking-tighter italic">
                     <span className="border-l-4 border-accent pl-3">TABLERO DE ALMACÉN</span>
@@ -212,12 +212,12 @@ export default function DashboardPage() {
                         <ClipboardList className="h-3 w-3" /> Catálogo de Existencias en Tiempo Real
                     </CardTitle>
                 </CardHeader>
-                <div className="p-3 border-b flex items-center justify-between gap-4">
+                <div className="p-3 border-b flex items-center justify-between gap-4 bg-white">
                     <div className="relative flex-1">
                         <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                         <Input 
                             placeholder="Filtrar catálogo por nombre o SKU..." 
-                            className="pl-11 h-10 bg-white border-primary/10 rounded-full text-[12px] font-medium"
+                            className="pl-11 h-10 bg-[#f8fafc] border-primary/10 rounded-full text-[12px] font-medium"
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
                         />
@@ -227,8 +227,8 @@ export default function DashboardPage() {
                     </Button>
                 </div>
                 <CardContent className="p-0">
-                    <ScrollArea type="always" className="h-[480px] w-full px-4 py-4">
-                        <div className="space-y-3 pr-6">
+                    <ScrollArea type="always" className="h-[520px] w-full bg-white">
+                        <div className="p-4 space-y-3">
                             {filteredProducts.map((product) => {
                                 const total = product.locations.reduce((s, l) => s + l.quantity, 0);
                                 const isOutOfStock = total === 0;
@@ -236,8 +236,8 @@ export default function DashboardPage() {
                                 const unit = product.locations[0]?.unit || 'piezas';
                                 
                                 return (
-                                    <div key={product.id} className="flex items-center bg-white border border-muted/30 hover:border-primary/20 hover:shadow-md transition-all rounded-xl p-3 gap-6 group">
-                                        <div className="w-14 h-14 bg-muted/20 rounded-lg flex items-center justify-center p-1 shrink-0 overflow-hidden shadow-sm">
+                                    <div key={product.id} className="flex items-center bg-white border border-[#f1f5f9] hover:border-primary/20 hover:shadow-md transition-all rounded-xl p-3 gap-6 group">
+                                        <div className="w-14 h-14 bg-[#f8fafc] rounded-lg flex items-center justify-center p-1 shrink-0 overflow-hidden shadow-sm border border-muted/20">
                                             {product.imageUrl ? (
                                                 <img src={product.imageUrl} alt={product.name} className="h-full w-full object-contain" />
                                             ) : (
@@ -254,7 +254,7 @@ export default function DashboardPage() {
                                             </p>
                                         </div>
 
-                                        <div className="hidden md:flex px-6 border-x border-muted/50 flex-col justify-center min-w-[160px]">
+                                        <div className="hidden md:flex px-6 border-x border-[#f1f5f9] flex-col justify-center min-w-[160px]">
                                             <span className="text-[8px] font-black text-muted-foreground uppercase tracking-widest flex items-center gap-1">
                                                 <Warehouse className="h-3 w-3" /> BODEGA
                                             </span>
@@ -282,13 +282,13 @@ export default function DashboardPage() {
                             })}
                             
                             {filteredProducts.length === 0 && (
-                                <div className="py-20 text-center opacity-30">
+                                <div className="py-24 text-center opacity-30">
                                     <Package className="h-16 w-16 mx-auto mb-4" />
                                     <p className="font-black uppercase tracking-[0.2em]">Sin resultados</p>
                                 </div>
                             )}
                         </div>
-                        <ScrollBar orientation="vertical" />
+                        <ScrollBar orientation="vertical" className="bg-muted/10" />
                     </ScrollArea>
                 </CardContent>
             </Card>

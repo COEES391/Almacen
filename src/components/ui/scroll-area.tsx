@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -41,7 +42,7 @@ const ScrollBar = React.forwardRef<
     {...props}
   >
     <ScrollAreaPrimitive.ScrollAreaThumb 
-      className="relative flex-1 rounded-full bg-accent shadow-md transition-colors hover:bg-accent/80 min-h-[50px] min-w-[50px]" 
+      className="relative flex-1 rounded-full bg-accent shadow-md transition-colors hover:bg-accent/80 min-h-[40px]" 
     />
   </ScrollAreaPrimitive.ScrollAreaScrollbar>
 ))
