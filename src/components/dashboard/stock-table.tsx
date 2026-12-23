@@ -53,7 +53,7 @@ export function StockTable({ products, onEdit, role = 'Admin' }: StockTableProps
             head: [['Producto', 'SKU', 'Proveedor', 'Bodega', 'Cant', 'Estado']],
             body: tableData,
             theme: 'striped',
-            headStyles: { fillColor: [124, 58, 237] },
+            headStyles: { fillColor: [106, 27, 49] }, // Color Guinda en lugar de azul/violeta
         });
         doc.save("Inventario_LUBATOL_PRO.pdf");
         toast({ title: "PDF generado", description: "Descarga exitosa." });
@@ -61,7 +61,6 @@ export function StockTable({ products, onEdit, role = 'Admin' }: StockTableProps
 
     return (
         <div className="space-y-6">
-            {/* Action buttons positioned next to section title visually */}
             <div className="flex justify-end gap-3 -mt-16 sm:mt-0">
                 <Button variant="outline" size="sm" onClick={exportToExcel} className="gap-2 border-primary text-primary hover:bg-primary/5 font-bold h-10 px-4">
                     <TableIcon className="h-4 w-4" />
@@ -73,7 +72,6 @@ export function StockTable({ products, onEdit, role = 'Admin' }: StockTableProps
                 </Button>
             </div>
 
-            {/* Styled row list based on image */}
             <div className="space-y-3">
                 {products.map((product) => {
                     const totalQuantity = product.locations.reduce((sum, l) => sum + l.quantity, 0);
@@ -82,13 +80,11 @@ export function StockTable({ products, onEdit, role = 'Admin' }: StockTableProps
 
                     return (
                         <div key={product.id} className="flex flex-col sm:flex-row items-center bg-[#eff2f9]/50 hover:bg-[#eff2f9] transition-all rounded-xl p-4 gap-4 border border-transparent hover:border-primary/10 shadow-sm">
-                            {/* Product Avatar/Image */}
                             <Avatar className="h-16 w-20 rounded-lg border bg-white flex-shrink-0 shadow-sm">
                                 <AvatarImage src={product.imageUrl} alt={product.name} className="object-contain p-1" />
                                 <AvatarFallback className="rounded-lg">{product.name.charAt(0)}</AvatarFallback>
                             </Avatar>
 
-                            {/* Product Details */}
                             <div className="flex-1 min-w-0 text-center sm:text-left">
                                 <h3 className="text-xl font-black text-[#1a1f36] truncate">{product.name}</h3>
                                 <div className="flex items-center justify-center sm:justify-start gap-2 text-sm text-muted-foreground mt-1">
@@ -98,19 +94,16 @@ export function StockTable({ products, onEdit, role = 'Admin' }: StockTableProps
                                 </div>
                             </div>
 
-                            {/* Warehouse divider info */}
                             <div className="flex flex-col items-center sm:items-start px-6 border-x border-muted/50 w-full sm:w-auto">
                                 <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Bodega</span>
                                 <span className="font-bold text-[#1a1f36] uppercase">{product.locations[0]?.warehouse || 'General'}</span>
                             </div>
 
-                            {/* Stock quantity */}
                             <div className="flex items-center gap-2 w-full sm:w-auto justify-center sm:justify-end px-4">
                                 <span className="text-3xl font-black text-[#1a1f36]">{totalQuantity}</span>
                                 <span className="text-lg font-bold text-[#1a1f36] lowercase">{unit}</span>
                             </div>
 
-                            {/* Status and Action dropdown */}
                             <div className="flex items-center gap-4 w-full sm:w-auto justify-center">
                                 {isLowStock ? (
                                     <Badge className="bg-destructive/10 text-destructive hover:bg-destructive/15 px-4 py-1.5 rounded-full font-bold flex items-center gap-2 text-sm">

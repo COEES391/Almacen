@@ -39,10 +39,10 @@ export function SideNav({ role }: SideNavProps) {
                   "flex items-center gap-3 px-4 py-6 rounded-lg transition-all",
                   isActive 
                     ? "bg-[#fde7ec] text-primary font-black shadow-none" 
-                    : "text-[#64748b] hover:bg-muted/50"
+                    : "text-muted-foreground/80 hover:bg-muted/50 hover:text-primary"
                 )}
               >
-                <item.icon className={cn("h-5 w-5 shrink-0", isActive ? "text-primary" : "text-[#94a3b8]")} />
+                <item.icon className={cn("h-5 w-5 shrink-0", isActive ? "text-primary" : "text-muted-foreground/60")} />
                 <span className="text-[14px] uppercase tracking-tight">{item.label}</span>
               </SidebarMenuButton>
             </Link>

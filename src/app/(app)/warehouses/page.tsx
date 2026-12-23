@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useMemo, useEffect } from "react";
@@ -158,7 +159,7 @@ export default function WarehousesPage() {
             head: [['Producto', 'SKU', 'Cantidad', 'Unidad']],
             body: tableData,
             theme: 'striped',
-            headStyles: { fillColor: [0, 102, 102] },
+            headStyles: { fillColor: [106, 27, 49] }, // Color Guinda en lugar de azul
         });
 
         doc.save(`Inventario_${viewingWarehouse.replace(/\s+/g, '_')}.pdf`);
