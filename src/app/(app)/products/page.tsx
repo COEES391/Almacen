@@ -10,9 +10,16 @@ import { Input } from "@/components/ui/input";
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { collection } from 'firebase/firestore';
 import type { Product } from "@/lib/definitions";
-import { PlusCircle, Search, FileSpreadsheet, FileText, Loader2, X } from "lucide-react";
+import { PlusCircle, Search, FileSpreadsheet, FileText, Loader2, X, Warehouse } from "lucide-react";
 import { useRole } from "@/lib/role-context";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   Dialog,
   DialogContent,
@@ -40,6 +47,7 @@ export default function ProductsPage() {
     const [isDialogOpen, setIsDialogOpen] = useState(false);
     const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
     const [searchTerm, setSearchTerm] = useState('');
+    const [selectedWarehouse, setSelectedWarehouse] = useState<string>('all');
 
     const handleAddProduct = () => {
         setSelectedProduct(null);
@@ -58,8 +66,27 @@ export default function ProductsPage() {
         }
     };
 
+    const uniqueWarehouses = useMemo(() => {
+        const warehouses = new Set<string>();
+        productsList?.forEach(p => {
+            p.locations?.forEach(loc => {
+                if (loc.warehouse) warehouses.add(loc.warehouse);
+            });
+        });
+        return Array.from(warehouses).sort();
+    }, [productsList]);
+
     const filteredProducts = useMemo(() => {
         let products = productsList || [];
+
+        // Filtro por Bodega
+        if (selectedWarehouse !== 'all') {
+            products = products.filter(p => 
+                p.locations?.some(loc => loc.warehouse === selectedWarehouse)
+            );
+        }
+
+        // Filtro por Búsqueda
         if (searchTerm) {
             const term = searchTerm.toLowerCase();
             products = products.filter(p => 
@@ -69,14 +96,14 @@ export default function ProductsPage() {
             );
         }
         return products;
-    }, [searchTerm, productsList]);
+    }, [searchTerm, selectedWarehouse, productsList]);
 
     const exportToExcel = () => {
         const dataToExport = filteredProducts.map(p => ({
             Producto: p.name,
             SKU: p.sku,
             Proveedor: p.supplier,
-            Bodega: p.locations[0]?.warehouse || 'N/A',
+            Bodega: p.locations.map(l => l.warehouse).join(', '),
             Existencia: p.locations.reduce((s, l) => s + l.quantity, 0),
             Unidad: p.locations[0]?.unit || 'unidades'
         }));
@@ -91,14 +118,14 @@ export default function ProductsPage() {
         const doc = new jsPDF();
         const tableData = filteredProducts.map(p => [
             p.name, p.sku,
-            p.locations[0]?.warehouse || 'N/A',
+            p.locations.map(l => l.warehouse).join(', '),
             p.locations.reduce((s, l) => s + l.quantity, 0).toString(),
             p.locations[0]?.unit || 'unidades'
         ]);
         doc.text("LUBATOL PRO - Catálogo de Existencias", 14, 15);
         autoTable(doc, {
             startY: 20,
-            head: [['Producto', 'SKU', 'Bodega Principal', 'Efectivo', 'Unidad']],
+            head: [['Producto', 'SKU', 'Bodegas', 'Efectivo', 'Unidad']],
             body: tableData,
             theme: 'striped',
             headStyles: { fillColor: [106, 27, 49] },
@@ -127,28 +154,48 @@ export default function ProductsPage() {
                 )}
             </div>
 
-            {/* Barra de Búsqueda y Acciones Estilo Dashboard */}
-            <div className="bg-white/70 backdrop-blur-md border border-[#f1f5f9] rounded-xl shadow-sm p-4 flex flex-col md:flex-row items-center justify-between gap-4">
-                <div className="relative w-full max-w-[450px]">
-                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                    <Input 
-                        placeholder="Buscar por producto o SKU" 
-                        className="pl-11 h-11 bg-[#f8fafc] border-primary/10 focus:border-primary rounded-full text-[13px]"
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                    />
-                    {searchTerm && (
-                        <Button 
-                            variant="ghost" 
-                            size="icon" 
-                            className="absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8 hover:bg-transparent"
-                            onClick={() => setSearchTerm('')}
-                        >
-                            <X className="h-4 w-4 text-muted-foreground" />
-                        </Button>
-                    )}
+            {/* Barra de Búsqueda, Filtro de Bodega y Acciones */}
+            <div className="bg-white/70 backdrop-blur-md border border-[#f1f5f9] rounded-xl shadow-sm p-4 flex flex-col lg:flex-row items-center justify-between gap-4">
+                <div className="flex flex-col md:flex-row items-center gap-4 w-full max-w-[800px]">
+                    <div className="relative w-full">
+                        <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                        <Input 
+                            placeholder="Buscar por producto o SKU" 
+                            className="pl-11 h-11 bg-[#f8fafc] border-primary/10 focus:border-primary rounded-full text-[13px]"
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                        />
+                        {searchTerm && (
+                            <Button 
+                                variant="ghost" 
+                                size="icon" 
+                                className="absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8 hover:bg-transparent"
+                                onClick={() => setSearchTerm('')}
+                            >
+                                <X className="h-4 w-4 text-muted-foreground" />
+                            </Button>
+                        )}
+                    </div>
+
+                    <div className="w-full md:w-[280px] shrink-0">
+                        <Select value={selectedWarehouse} onValueChange={setSelectedWarehouse}>
+                            <SelectTrigger className="h-11 bg-[#f8fafc] border-primary/10 rounded-full text-[13px] px-6">
+                                <div className="flex items-center gap-2">
+                                    <Warehouse className="h-4 w-4 text-muted-foreground" />
+                                    <SelectValue placeholder="Todas las Bodegas" />
+                                </div>
+                            </SelectTrigger>
+                            <SelectContent className="rounded-xl">
+                                <SelectItem value="all" className="font-bold">Todas las Bodegas</SelectItem>
+                                {uniqueWarehouses.map(w => (
+                                    <SelectItem key={w} value={w}>{w}</SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    </div>
                 </div>
-                <div className="flex items-center gap-3 w-full md:w-auto">
+
+                <div className="flex items-center gap-3 w-full lg:w-auto">
                     <Button 
                         variant="outline" 
                         onClick={exportToExcel}
@@ -198,3 +245,4 @@ export default function ProductsPage() {
         </div>
     );
 }
+
