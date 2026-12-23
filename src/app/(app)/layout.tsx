@@ -11,7 +11,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
   return (
     <SidebarProvider defaultOpen={true}>
-      <div className="min-h-screen flex w-full bg-[#f4f7fa]">
+      <div className="min-h-screen flex w-full bg-[#f4f7fa] overflow-hidden">
         <Sidebar className="border-r bg-white w-52 shrink-0">
           <SidebarHeader className="p-4 pt-6 pb-2">
             <Link href="/dashboard" className="flex items-center gap-2.5">
@@ -34,7 +34,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           </SidebarFooter>
         </Sidebar>
         <main className="flex-1 flex flex-col overflow-hidden">
-          <div className="flex-1 overflow-y-auto p-4 sm:p-6">
+          {/* Ocultamos la barra de desplazamiento visualmente con la clase no-scrollbar */}
+          <div className="flex-1 overflow-y-auto p-4 sm:p-6 no-scrollbar">
             {children}
           </div>
         </main>

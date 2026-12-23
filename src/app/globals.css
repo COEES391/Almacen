@@ -34,7 +34,24 @@
   body {
     @apply bg-[#f4f7fa] text-[#1a1f36];
     font-family: 'PT Sans', sans-serif;
+    /* Ocultar scrollbar global */
+    scrollbar-width: none;
+    -ms-overflow-style: none;
   }
+  
+  body::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Ocultar scrollbars en todos los elementos pero permitir scroll */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 .font-black {
@@ -45,7 +62,7 @@
   font-family: 'PT Sans', sans-serif;
 }
 
-/* Red Vertical Bar Style matching the image */
+/* Estilo de barra roja lateral en títulos */
 .section-title {
   @apply flex items-center gap-2 text-[#1a1f36] font-bold;
 }
@@ -53,4 +70,27 @@
 .section-title::before {
   content: '';
   @apply w-[3px] h-4 bg-primary rounded-full;
+}
+
+/* Scrollbar personalizado para la tabla si se requiere (lado izquierdo) */
+.left-scrollbar {
+  direction: rtl;
+  overflow-y: auto;
+}
+
+.left-scrollbar > * {
+  direction: ltr;
+}
+
+.left-scrollbar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.left-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.left-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.1);
+  border-radius: 10px;
 }
