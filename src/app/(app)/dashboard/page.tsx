@@ -3,7 +3,7 @@
 import { useState, useMemo } from 'react';
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { collection } from 'firebase/firestore';
-import { Loader2, Package, AlertTriangle, FileSpreadsheet, CheckCircle2, ChevronRight, Search, Box, XCircle } from 'lucide-react';
+import { Loader2, Package, AlertTriangle, FileSpreadsheet, CheckCircle2, ChevronRight, Search, Box, XCircle, Warehouse } from 'lucide-react';
 import type { Product } from '@/lib/definitions';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
@@ -111,9 +111,9 @@ export default function DashboardPage() {
     }
 
     return (
-        <div className="space-y-3 max-w-[1200px] mx-auto pb-4 no-scrollbar">
+        <div className="space-y-3 max-w-[1400px] mx-auto pb-4 no-scrollbar">
             <div className="flex items-center justify-between">
-                <h1 className="section-title text-xl text-white">Tablero de almacén</h1>
+                <h1 className="section-title text-xl text-white uppercase tracking-tighter">Tablero de almacén</h1>
                 <div className="flex items-center gap-1.5 bg-white/10 px-3 py-1 rounded-full border border-white/10">
                     <div className="h-1.5 w-1.5 rounded-full bg-[#22c55e] animate-pulse" />
                     <span className="text-[9px] font-black text-white uppercase tracking-wider">Tiempo Real</span>
@@ -123,7 +123,7 @@ export default function DashboardPage() {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
                 <Card className="border-none shadow-sm rounded-xl overflow-hidden bg-white">
                     <CardHeader className="pb-0 pt-3 px-4">
-                        <CardTitle className="section-title text-[11px] text-primary">Disponibilidad</CardTitle>
+                        <CardTitle className="section-title text-[11px] text-primary uppercase">Disponibilidad</CardTitle>
                     </CardHeader>
                     <CardContent className="pt-1 flex items-center justify-around py-3 gap-4">
                         <div className="relative h-28 w-28 shrink-0">
@@ -180,7 +180,7 @@ export default function DashboardPage() {
 
                 <Card className="border-none shadow-sm rounded-xl overflow-hidden bg-white">
                     <CardHeader className="pb-1 pt-3 px-4">
-                        <CardTitle className="section-title text-[11px] text-primary">Atención prioritaria</CardTitle>
+                        <CardTitle className="section-title text-[11px] text-primary uppercase">Atención prioritaria</CardTitle>
                     </CardHeader>
                     <CardContent className="px-4 pb-3 space-y-2">
                         <div className="bg-[#fff7ed] p-2.5 rounded-lg flex items-center justify-between border border-orange-100">
@@ -239,24 +239,24 @@ export default function DashboardPage() {
 
             <div className="space-y-2">
                 <Card className="border-none shadow-sm rounded-xl overflow-hidden bg-white">
-                    <div className="p-2.5 border-b flex items-center justify-between gap-3 bg-white/50">
-                        <div className="relative w-full max-w-[300px]">
-                            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3 w-3 text-muted-foreground" />
+                    <div className="p-3 border-b flex items-center justify-between gap-3 bg-white/50">
+                        <div className="relative w-full max-w-[400px]">
+                            <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                             <Input 
-                                placeholder="Filtrar catálogo..." 
-                                className="pl-8 h-8 bg-[#f8fafc] border-primary/10 focus:border-primary rounded-full text-[11px] font-medium"
+                                placeholder="Filtrar catálogo por nombre o SKU..." 
+                                className="pl-11 h-10 bg-[#f8fafc] border-primary/10 focus:border-primary rounded-full text-[12px] font-medium"
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
                             />
                         </div>
-                        <Button onClick={handleExportAlertsExcel} variant="outline" className="border-green-600/30 text-green-700 hover:bg-green-50 font-black gap-1.5 h-8 px-3 rounded-lg text-[9px] uppercase tracking-wider">
-                            <FileSpreadsheet className="h-3 w-3" />
+                        <Button onClick={handleExportAlertsExcel} variant="outline" className="border-green-600/30 text-green-700 hover:bg-green-50 font-black gap-2 h-10 px-4 rounded-lg text-[10px] uppercase tracking-wider">
+                            <FileSpreadsheet className="h-4 w-4" />
                             Excel
                         </Button>
                     </div>
                     <CardContent className="p-0">
-                        <ScrollArea type="always" className="h-[480px] w-full px-2 py-2">
-                            <div className="space-y-1.5 pr-6">
+                        <ScrollArea type="always" className="h-[600px] w-full px-4 py-4">
+                            <div className="space-y-3 pr-8">
                                 {filteredProducts.map((product) => {
                                     const total = product.locations.reduce((s, l) => s + l.quantity, 0);
                                     const isOutOfStock = total === 0;
@@ -264,39 +264,52 @@ export default function DashboardPage() {
                                     const unit = product.locations[0]?.unit || 'piezas';
                                     
                                     return (
-                                        <div key={product.id} className="flex items-center bg-white border border-[#f1f5f9] hover:border-primary/10 transition-all rounded-lg p-2 gap-3 group">
-                                            <div className="w-10 h-10 bg-[#f8fafc] rounded border flex items-center justify-center p-0.5 shrink-0 overflow-hidden shadow-sm">
+                                        <div key={product.id} className="flex items-center bg-white border border-[#f1f5f9] hover:border-primary/20 hover:shadow-md transition-all rounded-xl p-4 gap-6 group relative">
+                                            {/* Imagen del Producto */}
+                                            <div className="w-16 h-16 bg-[#f8fafc] rounded-lg border flex items-center justify-center p-1 shrink-0 overflow-hidden shadow-sm relative">
                                                 {product.imageUrl ? (
                                                     <img src={product.imageUrl} alt={product.name} className="h-full w-full object-contain" />
                                                 ) : (
-                                                    <Package className="h-5 w-5 text-muted-foreground/20" />
+                                                    <Package className="h-8 w-8 text-muted-foreground/20" />
                                                 )}
                                             </div>
                                             
+                                            {/* Nombre y SKU */}
                                             <div className="flex-1 min-w-0">
-                                                <h3 className="text-[12px] font-black text-[#1a1f36] truncate leading-tight group-hover:text-primary transition-colors">{product.name}</h3>
-                                                <p className="text-[8px] font-bold text-muted-foreground mt-0.5 uppercase tracking-widest bg-muted/40 w-fit px-1 rounded">SKU: {product.sku}</p>
+                                                <h3 className="text-[15px] font-black text-[#1a1f36] truncate leading-tight group-hover:text-primary transition-colors uppercase tracking-tight">
+                                                    {product.name}
+                                                </h3>
+                                                <p className="text-[11px] font-bold text-muted-foreground mt-1.5 uppercase tracking-widest bg-muted/40 w-fit px-2 rounded">
+                                                    SKU: {product.sku}
+                                                </p>
                                             </div>
 
-                                            <div className="hidden sm:flex px-3 border-x border-[#f1f5f9] flex-col justify-center h-8 min-w-[100px]">
-                                                <span className="text-[7px] font-black text-muted-foreground uppercase leading-none">Bodega</span>
-                                                <span className="font-black text-[#1a1f36] uppercase text-[9px] mt-0.5 truncate">
-                                                    {product.locations[0]?.warehouse || 'OFICINA 1'}
+                                            {/* Sección Bodega (Diseño ProductsTable) */}
+                                            <div className="hidden sm:flex px-8 border-x border-[#f1f5f9] flex-col justify-center h-14 min-w-[180px]">
+                                                <span className="text-[9px] font-black text-muted-foreground uppercase tracking-[0.2em] leading-none flex items-center gap-1">
+                                                    <Warehouse className="h-3 w-3" />
+                                                    Bodega
+                                                </span>
+                                                <span className="font-black text-[#1a1f36] uppercase text-[12px] mt-2 truncate max-w-[150px]">
+                                                    {product.locations[0]?.warehouse || 'ALMACÉN GRAL'}
                                                 </span>
                                             </div>
 
-                                            <div className="flex items-baseline gap-1 px-2 min-w-[70px] justify-end">
-                                                <span className={cn("text-lg font-black", isOutOfStock ? "text-red-500" : "text-[#1a1f36]")}>{total}</span>
-                                                <span className="text-[8px] font-black text-[#1a1f36] lowercase">{unit}</span>
+                                            {/* Cantidad y Unidad */}
+                                            <div className="flex items-baseline gap-1.5 px-6 min-w-[100px] justify-end">
+                                                <span className={cn("text-2xl font-black", isOutOfStock ? "text-red-500" : "text-[#1a1f36]")}>{total}</span>
+                                                <span className="text-[11px] font-black text-[#1a1f36] lowercase">{unit}</span>
                                             </div>
 
-                                            <div className="shrink-0 min-w-[90px] flex justify-end">
+                                            {/* Badge de Estado con Icono */}
+                                            <div className="shrink-0 min-w-[140px] flex items-center justify-end">
                                                 <Badge className={cn(
-                                                    "px-2 py-0.5 rounded-full font-black text-[8px] gap-1 border-none shadow-none uppercase tracking-tighter",
+                                                    "px-4 py-1.5 rounded-full font-black text-[11px] gap-2 border-none shadow-none uppercase tracking-tighter",
                                                     isOutOfStock ? "bg-red-100 text-red-700" : 
                                                     isLow ? "bg-orange-100 text-orange-700" : 
                                                     "bg-[#e7f5ed] text-[#2d9d5c]"
                                                 )}>
+                                                    {isOutOfStock ? <XCircle className="h-4 w-4" /> : isLow ? <AlertTriangle className="h-4 w-4" /> : <CheckCircle2 className="h-4 w-4" />}
                                                     {isOutOfStock ? 'Sin stock' : isLow ? 'Bajo' : 'OK'}
                                                 </Badge>
                                             </div>
@@ -305,13 +318,13 @@ export default function DashboardPage() {
                                 })}
 
                                 {filteredProducts.length === 0 && (
-                                    <div className="py-10 text-center space-y-1 opacity-30">
-                                        <Search className="h-8 w-8 mx-auto text-muted-foreground" />
-                                        <p className="font-black text-[10px] uppercase tracking-widest">Sin resultados</p>
+                                    <div className="py-20 text-center space-y-4 opacity-30">
+                                        <Search className="h-16 w-16 mx-auto text-muted-foreground" />
+                                        <p className="font-black text-base uppercase tracking-[0.3em]">Sin resultados en almacén</p>
                                     </div>
                                 )}
                             </div>
-                            <ScrollBar orientation="vertical" className="bg-muted/10 w-2.5" />
+                            <ScrollBar orientation="vertical" className="bg-muted/10 w-3" />
                         </ScrollArea>
                     </CardContent>
                 </Card>
@@ -358,7 +371,7 @@ export default function DashboardPage() {
                         </div>
                     </div>
                     <DialogFooter className="p-4 border-t bg-muted/20">
-                        <Button variant="primary" onClick={() => setIsAlertsOpen(false)} className="font-black text-[10px] uppercase h-8 px-6">Cerrar</Button>
+                        <Button variant="outline" onClick={() => setIsAlertsOpen(false)} className="font-black text-[10px] uppercase h-8 px-6">Cerrar Ventana</Button>
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
