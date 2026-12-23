@@ -28,30 +28,22 @@
 }
 
 @layer base {
+  /* Ocultar barra de desplazamiento de forma global en todos los elementos */
   * {
     @apply border-border;
+    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none; /* IE y Edge */
   }
-  body {
+
+  *::-webkit-scrollbar {
+    display: none; /* Chrome, Safari y Opera */
+  }
+
+  html, body {
     @apply bg-[#f4f7fa] text-[#1a1f36];
     font-family: 'PT Sans', sans-serif;
-    /* Ocultar scrollbar global */
-    scrollbar-width: none;
-    -ms-overflow-style: none;
+    overflow-x: hidden;
   }
-  
-  body::-webkit-scrollbar {
-    display: none;
-  }
-}
-
-/* Ocultar scrollbars en todos los elementos pero permitir scroll */
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-
-.no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
 }
 
 .font-black {
@@ -72,25 +64,12 @@
   @apply w-[3px] h-4 bg-primary rounded-full;
 }
 
-/* Scrollbar personalizado para la tabla si se requiere (lado izquierdo) */
-.left-scrollbar {
-  direction: rtl;
-  overflow-y: auto;
+/* Clases de utilidad para scroll invisible si se necesita forzar */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
-.left-scrollbar > * {
-  direction: ltr;
-}
-
-.left-scrollbar::-webkit-scrollbar {
-  width: 6px;
-}
-
-.left-scrollbar::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.left-scrollbar::-webkit-scrollbar-thumb {
-  background: rgba(0, 0, 0, 0.1);
-  border-radius: 10px;
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }

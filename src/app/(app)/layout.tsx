@@ -11,8 +11,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
   return (
     <SidebarProvider defaultOpen={true}>
-      <div className="min-h-screen flex w-full bg-[#f4f7fa] overflow-hidden">
-        <Sidebar className="border-r bg-white w-52 shrink-0">
+      <div className="min-h-screen flex w-full bg-[#f4f7fa] overflow-hidden no-scrollbar">
+        <Sidebar className="border-r bg-white w-52 shrink-0 no-scrollbar">
           <SidebarHeader className="p-4 pt-6 pb-2">
             <Link href="/dashboard" className="flex items-center gap-2.5">
               <div className="bg-primary/5 p-1 rounded-lg">
@@ -21,7 +21,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
               <span className="text-base font-bold tracking-tight text-[#1a1f36]">LUBATOL PRO</span>
             </Link>
           </SidebarHeader>
-          <SidebarContent className="px-2 pt-4">
+          <SidebarContent className="px-2 pt-4 no-scrollbar">
             <SideNav role={role} />
           </SidebarContent>
           <SidebarFooter className="p-4 border-t bg-white flex flex-row items-center gap-2">
@@ -33,8 +33,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
              </span>
           </SidebarFooter>
         </Sidebar>
-        <main className="flex-1 flex flex-col overflow-hidden">
-          {/* Ocultamos la barra de desplazamiento visualmente con la clase no-scrollbar */}
+        <main className="flex-1 flex flex-col overflow-hidden no-scrollbar">
           <div className="flex-1 overflow-y-auto p-4 sm:p-6 no-scrollbar">
             {children}
           </div>
