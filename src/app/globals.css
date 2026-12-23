@@ -38,13 +38,14 @@
     overflow-x: hidden;
     scrollbar-width: none;
     -ms-overflow-style: none;
-    /* Fondo de Marca LUBATOL Aplicado */
-    background-image: url('https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&q=80&w=1920');
-    background-size: cover;
-    background-position: center;
-    background-attachment: fixed;
-    background-repeat: no-repeat;
-    background-color: #ffffff;
+    
+    /* FONCO FORZADO LUBATOL */
+    background-image: url('https://images.unsplash.com/photo-1508343392996-5eabbc116514?q=80&w=1920&auto=format&fit=crop') !important;
+    background-size: cover !important;
+    background-position: center !important;
+    background-attachment: fixed !important;
+    background-repeat: no-repeat !important;
+    background-color: #f8fafc !important;
   }
 
   html::-webkit-scrollbar, body::-webkit-scrollbar {
@@ -78,13 +79,20 @@
   scrollbar-width: none;
 }
 
-/* Transparencia para respetar la imagen de fondo en todo el sistema */
+/* Transparencia y Efecto Cristal para respetar el fondo LUBATOL */
 .card, [role="dialog"], .bg-card, .bg-white {
-  background-color: rgba(255, 255, 255, 0.9) !important;
-  backdrop-filter: blur(12px);
+  background-color: rgba(255, 255, 255, 0.75) !important;
+  backdrop-filter: blur(8px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.3) !important;
 }
 
 .sidebar-container {
-  background-color: rgba(255, 255, 255, 0.8) !important;
-  backdrop-filter: blur(16px);
+  background-color: rgba(255, 255, 255, 0.6) !important;
+  backdrop-filter: blur(12px) !important;
+  border-right: 1px solid rgba(0, 0, 0, 0.05) !important;
+}
+
+/* Eliminación de fondos oscuros que tapan la imagen */
+main, .bg-black\/5, .bg-muted\/20 {
+  background-color: transparent !important;
 }
