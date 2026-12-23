@@ -11,7 +11,7 @@ import { collection } from 'firebase/firestore';
 import type { Product } from "@/lib/definitions";
 import { PlusCircle, Barcode, X, Loader2 } from "lucide-react";
 import { useRole } from "@/lib/role-context";
-import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   Dialog,
   DialogContent,
@@ -167,9 +167,8 @@ export default function ProductsPage() {
 
             <Card className="shadow-lg border-none overflow-hidden">
                 <CardContent className="p-0">
-                    <ScrollArea type="always" className="h-[850px] w-full pr-4">
+                    <ScrollArea type="always" className="h-[850px] w-full">
                         <ProductsTable products={filteredProducts} onEdit={handleEditProduct} role={role} />
-                        <ScrollBar orientation="vertical" />
                     </ScrollArea>
                 </CardContent>
             </Card>
