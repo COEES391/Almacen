@@ -5,25 +5,25 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100% / 0%;
-    --foreground: 224 71.4% 4.1%;
-    --card: 0 0% 100% / 85%;
-    --card-foreground: 224 71.4% 4.1%;
-    --popover: 0 0% 100% / 95%;
-    --popover-foreground: 224 71.4% 4.1%;
-    --primary: 343 59% 26%; /* Guinda Edomex */
+    --background: 222 47% 11% / 0%;
+    --foreground: 0 0% 100%;
+    --card: 222 47% 11% / 85%;
+    --card-foreground: 0 0% 100%;
+    --popover: 222 47% 11% / 95%;
+    --popover-foreground: 0 0% 100%;
+    --primary: 343 59% 45%; 
     --primary-foreground: 210 20% 98%;
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-    --muted: 210 40% 96.1% / 40%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 38 42% 54%; /* Oro Edomex */
-    --accent-foreground: 222.2 47.4% 11.2%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 20% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 343 59% 26%;
+    --secondary: 217.2 32.6% 17.5%;
+    --secondary-foreground: 210 40% 98%;
+    --muted: 217.2 32.6% 17.5% / 40%;
+    --muted-foreground: 215 20.2% 75%;
+    --accent: 38 42% 54%; 
+    --accent-foreground: 210 40% 98%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 217.2 32.6% 17.5%;
+    --input: 217.2 32.6% 17.5%;
+    --ring: 343 59% 45%;
     --radius: 1rem;
   }
 }
@@ -34,17 +34,17 @@
   }
 
   html {
-    /* FONDO DE ACEITE VERTIDO FORZADO */
-    background-image: linear-gradient(rgba(106, 27, 49, 0.4), rgba(106, 27, 49, 0.4)), url('https://images.unsplash.com/photo-1517524006039-e8d449339052?q=80&w=1920&auto=format&fit=crop') !important;
+    /* FONDO DE PLANO TÉCNICO (BLUEPRINT) FORZADO */
+    background-image: url('https://images.unsplash.com/photo-1534972195531-d756b9bfa9f2?q=80&w=1920&auto=format&fit=crop') !important;
     background-size: cover !important;
     background-position: center !important;
     background-attachment: fixed !important;
     background-repeat: no-repeat !important;
-    background-color: #000 !important;
+    background-color: #001f2d !important; /* Azul oscuro de plano */
   }
 
   body {
-    @apply text-[#1a1f36] bg-transparent;
+    @apply text-foreground bg-transparent;
     font-family: 'PT Sans', sans-serif;
     min-height: 100vh;
     overflow-x: hidden;
@@ -71,17 +71,17 @@ div[data-sidebar="provider"],
 }
 
 .sidebar-container {
-  background-color: rgba(255, 255, 255, 0.15) !important;
-  backdrop-filter: blur(20px) !important;
-  border-right: 1px solid rgba(255, 255, 255, 0.1) !important;
+  background-color: rgba(0, 31, 45, 0.4) !important;
+  backdrop-filter: blur(25px) !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.05) !important;
 }
 
-/* EFECTO DE CRISTAL ESMERILADO PARA TARJETAS */
+/* EFECTO DE CRISTAL OSCURO PARA TARJETAS */
 .card, [role="dialog"], [data-sidebar="sidebar"], .bg-card {
-  background-color: rgba(255, 255, 255, 0.85) !important;
-  backdrop-filter: blur(12px) !important;
-  border: 1px solid rgba(188, 149, 92, 0.3) !important; /* Borde en Oro */
-  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.2) !important;
+  background-color: rgba(0, 31, 45, 0.8) !important;
+  backdrop-filter: blur(15px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  box-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.4) !important;
 }
 
 .font-black {
@@ -93,7 +93,7 @@ div[data-sidebar="provider"],
 }
 
 .section-title {
-  @apply flex items-center gap-2 text-[#1a1f36] font-bold;
+  @apply flex items-center gap-2 text-foreground font-bold;
 }
 
 .section-title::before {
@@ -108,4 +108,13 @@ div[data-sidebar="provider"],
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+/* AJUSTES ADICIONALES PARA TEXTOS SOBRE FONDO OSCURO */
+h1, h2, h3, h4, p, span, label {
+  text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+}
+
+.text-muted-foreground {
+  color: rgba(255, 255, 255, 0.6) !important;
 }

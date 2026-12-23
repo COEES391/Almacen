@@ -3,15 +3,15 @@
   "placeholderImages": [
     {
       "id": "main-background",
-      "description": "Aceite de motor premium siendo vertido, fondo temático de alta resolución",
-      "imageUrl": "https://images.unsplash.com/photo-1517524006039-e8d449339052?q=80&w=1920&auto=format&fit=crop",
-      "imageHint": "engine oil pouring"
+      "description": "Plano técnico blueprint azul oscuro con pistón y gota de aceite",
+      "imageUrl": "https://images.unsplash.com/photo-1534972195531-d756b9bfa9f2?q=80&w=1920&auto=format&fit=crop",
+      "imageHint": "technical blueprint"
     },
     {
       "id": "login-background",
-      "description": "Aceite de motor premium siendo vertido, fondo temático de lubricantes",
-      "imageUrl": "https://images.unsplash.com/photo-1517524006039-e8d449339052?q=80&w=1920&auto=format&fit=crop",
-      "imageHint": "engine oil pouring"
+      "description": "Plano técnico blueprint azul oscuro con pistón y gota de aceite",
+      "imageUrl": "https://images.unsplash.com/photo-1534972195531-d756b9bfa9f2?q=80&w=1920&auto=format&fit=crop",
+      "imageHint": "technical blueprint"
     },
     {
       "id": "avatar-admin",
