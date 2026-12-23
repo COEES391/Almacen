@@ -271,8 +271,8 @@ export default function DashboardPage() {
                     </DialogHeader>
                     
                     <div className="flex-1 overflow-hidden p-6 bg-white">
-                        <ScrollArea type="always" className="max-h-[440px] w-full pr-8">
-                            <div className="space-y-3">
+                        <ScrollArea type="always" className="max-h-[440px] w-full">
+                            <div className="space-y-3 pr-6">
                                 {lowStockProducts.length > 0 ? (
                                     lowStockProducts.map(product => {
                                         const total = product.locations.reduce((s, l) => s + l.quantity, 0);
