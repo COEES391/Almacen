@@ -68,8 +68,8 @@ export default function DashboardPage() {
             {/* Header Section */}
             <Card className="border-none shadow-sm overflow-hidden bg-[#f3f4f6]">
                 <CardContent className="p-0 flex items-center">
-                    <div className="p-8 flex items-center gap-4 sm:gap-8">
-                         {/* Illustration on the left */}
+                    <div className="p-8 flex items-center gap-4 sm:gap-8 w-full">
+                         {/* Illustration on the left - specifically as requested */}
                          <div className="flex items-end gap-2 shrink-0">
                             <div className="w-14 h-14 sm:w-20 sm:h-20 bg-white shadow-sm border-2 border-dashed border-primary/20 rounded-full flex items-center justify-center">
                                 <Package className="h-7 w-7 sm:h-10 sm:w-10 text-primary/60" />
@@ -123,35 +123,35 @@ export default function DashboardPage() {
                 </CardContent>
             </Card>
 
-            {/* Main Table Card with LEFT vertical scrollbar */}
-            <Card className="border-none shadow-sm overflow-hidden">
-                <CardContent className="p-0">
-                    <div className="p-6 border-b flex items-center justify-between bg-white">
-                        <div className="flex items-center gap-3">
-                            <div className="w-1 h-6 bg-primary rounded-full" />
-                            <h2 className="text-2xl font-black text-[#1a1f36]">Existencias</h2>
-                        </div>
-                        <div className="flex items-center gap-3">
-                            <Button variant="outline" className="border-green-600/30 text-green-700 hover:bg-green-50 font-bold gap-2">
-                                <FileSpreadsheet className="h-4 w-4" />
-                                Exportar Excel
-                            </Button>
-                            <Button variant="outline" className="border-primary/30 text-primary hover:bg-red-50 font-bold gap-2">
-                                <FileText className="h-4 w-4" />
-                                Exportar PDF
-                            </Button>
-                        </div>
+            {/* Main Table Card - localized scrollbar */}
+            <Card className="border-none shadow-sm overflow-hidden bg-white">
+                <div className="p-6 border-b flex items-center justify-between bg-white">
+                    <div className="flex items-center gap-3">
+                        <div className="w-1 h-6 bg-primary rounded-full" />
+                        <h2 className="text-2xl font-black text-[#1a1f36]">Existencias</h2>
                     </div>
-                    {/* Contenedor con scroll vertical a la IZQUIERDA usando direction: rtl */}
+                    <div className="flex items-center gap-3">
+                        <Button variant="outline" className="border-green-600/30 text-green-700 hover:bg-green-50 font-bold gap-2 h-9">
+                            <FileSpreadsheet className="h-4 w-4" />
+                            Exportar Excel
+                        </Button>
+                        <Button variant="outline" className="border-primary/30 text-primary hover:bg-red-50 font-bold gap-2 h-9">
+                            <FileText className="h-4 w-4" />
+                            Exportar PDF
+                        </Button>
+                    </div>
+                </div>
+                <CardContent className="p-0">
+                    {/* The scrollbar is placed on the LEFT of the table container only */}
                     <div 
-                        className="overflow-y-auto max-h-[600px] border-l" 
+                        className="overflow-y-auto max-h-[500px]" 
                         style={{ direction: 'rtl' }}
                     >
-                        {/* Restauramos la dirección a ltr para el contenido de la tabla */}
-                        <div style={{ direction: 'ltr' }}>
+                        {/* We reset the direction to ltr for the table content */}
+                        <div style={{ direction: 'ltr' }} className="p-4">
                             <div className="overflow-x-auto">
                                 <Table>
-                                    <TableHeader className="bg-[#f9fafb]">
+                                    <TableHeader className="bg-[#f9fafb] sticky top-0 z-10 shadow-sm">
                                         <TableRow className="hover:bg-transparent border-none">
                                             <TableHead className="font-bold text-[#4b5563] uppercase text-xs">Imagen</TableHead>
                                             <TableHead className="font-bold text-[#4b5563] uppercase text-xs">Producto</TableHead>
@@ -221,6 +221,11 @@ export default function DashboardPage() {
                                 </Table>
                             </div>
                         </div>
+                    </div>
+                    {/* Synchronized status dot at the bottom left of the card */}
+                    <div className="p-4 bg-muted/20 flex items-center gap-2">
+                        <div className="h-2 w-2 rounded-full bg-green-500 animate-pulse" />
+                        <span className="text-[10px] font-black uppercase text-muted-foreground">Sincronizado en tiempo real</span>
                     </div>
                 </CardContent>
             </Card>
