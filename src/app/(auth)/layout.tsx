@@ -25,11 +25,11 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         </div>
       )}
 
-      {/* Main Container - The Portal */}
-      <div className="relative z-10 flex w-full max-w-[1000px] flex-col lg:flex-row bg-white/95 backdrop-blur-sm rounded-[3rem] shadow-[0_25px_80px_-15px_rgba(0,0,0,0.6)] overflow-hidden min-h-[600px] border border-white/20">
+      {/* Main Container - The Portal - Updated with requested transparency */}
+      <div className="relative z-10 flex w-full max-w-[1000px] flex-col lg:flex-row bg-white/80 backdrop-blur-md rounded-[3rem] shadow-[0_25px_80px_-15px_rgba(0,0,0,0.6)] overflow-hidden min-h-[600px] border border-white/20">
         
         {/* Left Section: Visual Branding & Atmosphere */}
-        <div className="relative hidden lg:flex w-[50%] flex-col p-12 justify-between bg-[#002b2d] border-r border-white/5">
+        <div className="relative hidden lg:flex w-[50%] flex-col p-12 justify-between bg-[#002b2d]/95 border-r border-white/5">
           {/* Subtle industrial pattern */}
           <div className="absolute inset-0 opacity-10 pointer-events-none mix-blend-overlay">
              <Image 
@@ -49,10 +49,10 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
                 LUBATOL <span className="text-accent">PRO</span>
               </h1>
             </div>
-            <p className="text-white/60 text-[11px] font-bold uppercase tracking-[0.25em] italic ml-14">
+            <p className="text-white/70 text-[11px] font-black uppercase tracking-[0.2em] italic ml-14">
               Lubatol Sistema de Control
             </p>
-            <div className="h-1 w-24 bg-accent rounded-full mt-4 ml-14 opacity-80" />
+            <div className="h-1.5 w-24 bg-accent rounded-full mt-4 ml-14 opacity-100" />
           </div>
 
           <div className="relative z-20 space-y-4">
@@ -62,17 +62,17 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
               RENDIMIENTO
             </h2>
             <div className="flex items-center gap-2 text-white/30 text-[9px] font-black uppercase tracking-[0.4em]">
-              <span>Inventory</span>
+              <span>INVENTORY</span>
               <span className="w-8 h-[1px] bg-white/20" />
-              <span>Control</span>
+              <span>CONTROL</span>
               <span className="w-8 h-[1px] bg-white/20" />
-              <span>Speed</span>
+              <span>SPEED</span>
             </div>
           </div>
         </div>
 
-        {/* Right Section: Authentic Login Form */}
-        <div className="flex-1 flex flex-col items-center justify-center p-8 sm:p-12 md:p-16">
+        {/* Right Section: Transparent Area for Auth Form */}
+        <div className="flex-1 flex flex-col items-center justify-center p-8 sm:p-12 md:p-16 bg-white/40">
           {/* Mobile Branding */}
           <div className="flex lg:hidden flex-col items-center mb-10 text-center">
             <div className="bg-primary/5 p-3 rounded-2xl border border-primary/10 mb-2">
