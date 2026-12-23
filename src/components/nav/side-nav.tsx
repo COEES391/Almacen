@@ -1,3 +1,4 @@
+
 'use client'
 
 import { usePathname } from 'next/navigation'
@@ -26,7 +27,7 @@ export function SideNav({ role }: SideNavProps) {
   const navItems = allNavItems.filter(item => item.roles.includes(role));
 
   return (
-    <SidebarMenu className="space-y-0.5">
+    <SidebarMenu className="space-y-1">
       {navItems.map((item) => {
         const isActive = pathname === item.href;
         return (
@@ -35,14 +36,14 @@ export function SideNav({ role }: SideNavProps) {
               <SidebarMenuButton 
                 isActive={isActive} 
                 className={cn(
-                  "flex items-center gap-2.5 px-3 py-4 rounded-lg transition-all",
+                  "flex items-center gap-3 px-4 py-6 rounded-lg transition-all",
                   isActive 
-                    ? "bg-[#fde7ec] text-primary font-bold shadow-none" 
+                    ? "bg-[#fde7ec] text-primary font-black shadow-none" 
                     : "text-[#64748b] hover:bg-muted/50"
                 )}
               >
-                <item.icon className={cn("h-3.5 w-3.5 shrink-0", isActive ? "text-primary" : "text-[#94a3b8]")} />
-                <span className="text-[12px]">{item.label}</span>
+                <item.icon className={cn("h-5 w-5 shrink-0", isActive ? "text-primary" : "text-[#94a3b8]")} />
+                <span className="text-[14px] uppercase tracking-tight">{item.label}</span>
               </SidebarMenuButton>
             </Link>
           </SidebarMenuItem>
