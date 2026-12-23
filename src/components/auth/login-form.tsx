@@ -1,10 +1,8 @@
-
 'use client';
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { DropIcon } from '@/components/icons';
@@ -82,74 +80,77 @@ export function LoginForm() {
   };
 
   return (
-    <Card className="w-full border-none shadow-[0_20px_60px_-15px_rgba(0,0,0,0.3)] rounded-[3rem] py-16 px-10 bg-white/95 backdrop-blur-md flex flex-col justify-center min-h-[700px]">
-      <form onSubmit={handleLogin} className="space-y-10">
-        <CardHeader className="text-center p-0 space-y-6">
-            <div className="mx-auto bg-[#002b2d] p-5 rounded-full w-fit mb-2 shadow-xl">
-                <DropIcon className="h-10 w-10 text-white"/>
-            </div>
-          <div className="space-y-1">
-            <CardTitle className="text-5xl font-black text-[#002b2d] tracking-tighter uppercase italic leading-none">
-                INICIAR SESIÓN
-            </CardTitle>
-            <CardDescription className="text-[#64748b] font-bold text-[11px] uppercase tracking-[0.3em] flex items-center justify-center gap-2">
-                <ShieldCheck className="h-3 w-3 text-[#f05a30]" />
-                Acceso de personal autorizado
-            </CardDescription>
-          </div>
-        </CardHeader>
-        
-        <CardContent className="grid gap-8 p-0 pt-6">
-          <div className="grid gap-3">
-            <Label htmlFor="username" className="text-[11px] font-black text-[#64748b] uppercase tracking-[0.15em] ml-2">Identificador de Usuario</Label>
+    <div className="flex flex-col items-center w-full space-y-12">
+      {/* Icono de Gota Superior */}
+      <div className="bg-[#002b2d] p-6 rounded-full shadow-2xl">
+        <DropIcon className="h-12 w-12 text-white" />
+      </div>
+
+      <div className="text-center space-y-3">
+        <h2 className="text-5xl font-black text-[#002b2d] tracking-tighter uppercase italic leading-none">
+          INICIAR SESIÓN
+        </h2>
+        <div className="flex items-center justify-center gap-2 text-[#64748b] font-bold text-[12px] uppercase tracking-[0.2em]">
+          <ShieldCheck className="h-4 w-4 text-[#f05a30]" />
+          ACCESO DE PERSONAL AUTORIZADO
+        </div>
+      </div>
+
+      <form onSubmit={handleLogin} className="w-full space-y-10">
+        <div className="space-y-8">
+          <div className="space-y-3">
+            <Label className="text-[12px] font-black text-[#64748b] uppercase tracking-[0.15em] ml-4">
+              IDENTIFICADOR DE USUARIO
+            </Label>
             <Input 
-              id="username" 
               type="text" 
-              placeholder="p. ej. admin_lubatol" 
+              placeholder="admin" 
               required 
-              className="bg-[#f8fafc] border-2 border-transparent focus:border-[#006064]/20 h-16 rounded-2xl px-8 text-[#002b2d] font-bold text-lg focus-visible:ring-0 transition-all"
+              className="bg-[#f1f5f9] border-none h-16 rounded-[2rem] px-8 text-[#002b2d] font-bold text-lg focus-visible:ring-2 focus-visible:ring-[#002b2d]/10 transition-all"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
             />
           </div>
-          <div className="grid gap-3">
-            <Label htmlFor="password" className="text-[11px] font-black text-[#64748b] uppercase tracking-[0.15em] ml-2">Clave de Seguridad</Label>
+
+          <div className="space-y-3">
+            <Label className="text-[12px] font-black text-[#64748b] uppercase tracking-[0.15em] ml-4">
+              CLAVE DE SEGURIDAD
+            </Label>
             <div className="relative">
-                <Input 
-                  id="password" 
-                  type={showPassword ? "text" : "password"} 
-                  placeholder="••••••••"
-                  required 
-                  className="bg-[#f8fafc] border-2 border-transparent focus:border-[#006064]/20 h-16 rounded-2xl px-8 text-[#002b2d] font-bold text-lg pr-14 focus-visible:ring-0 transition-all"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                />
-                <button 
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-5 top-1/2 -translate-y-1/2 text-[#64748b]/40 hover:text-[#002b2d] transition-colors"
-                >
-                  {showPassword ? <EyeOff className="h-6 w-6" /> : <Eye className="h-6 w-6" />}
-                </button>
+              <Input 
+                type={showPassword ? "text" : "password"} 
+                placeholder="•••••"
+                required 
+                className="bg-[#f1f5f9] border-none h-16 rounded-[2rem] px-8 text-[#002b2d] font-bold text-lg pr-16 focus-visible:ring-2 focus-visible:ring-[#002b2d]/10 transition-all"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+              <button 
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-6 top-1/2 -translate-y-1/2 text-[#64748b]/60 hover:text-[#002b2d] transition-colors"
+              >
+                {showPassword ? <EyeOff className="h-6 w-6" /> : <Eye className="h-6 w-6" />}
+              </button>
             </div>
           </div>
-        </CardContent>
-        
-        <div className="pt-4">
+        </div>
+
+        <div className="pt-6">
           <Button 
             type="submit" 
-            className="w-full bg-[#f05a30] text-white hover:bg-[#d94826] h-20 rounded-2xl text-2xl font-black uppercase italic shadow-[0_10px_30px_rgba(240,90,48,0.3)] transition-all active:scale-[0.97] hover:shadow-[0_15px_40px_rgba(240,90,48,0.4)]" 
+            className="w-full bg-[#f05a30] text-white hover:bg-[#d94826] h-20 rounded-[2rem] text-2xl font-black uppercase italic shadow-[0_15px_35px_rgba(240,90,48,0.4)] transition-transform active:scale-[0.98]" 
             disabled={isLoading}
           >
             {isLoading ? (
               <Loader2 className="h-8 w-8 animate-spin" />
             ) : 'ENTRAR AL SISTEMA'}
           </Button>
-          <p className="text-center mt-8 text-[10px] text-[#94a3b8] font-bold uppercase tracking-widest">
+          <p className="text-center mt-10 text-[10px] text-[#94a3b8] font-bold uppercase tracking-[0.2em]">
             Lubricantes Automotrices de Toluca S.A. de C.V.
           </p>
         </div>
       </form>
-    </Card>
+    </div>
   );
 }

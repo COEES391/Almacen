@@ -1,4 +1,3 @@
-
 'use client';
 
 import Image from 'next/image';
@@ -21,29 +20,31 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             priority
             data-ai-hint={bgImage.imageHint}
           />
-          {/* Overlay institucional profundo */}
-          <div className="absolute inset-0 bg-gradient-to-r from-[#002b2d]/90 via-[#002b2d]/70 to-transparent" />
+          {/* Overlay institucional profundo para que coincida con la imagen */}
+          <div className="absolute inset-0 bg-[#002b2d]/85" />
         </div>
       )}
 
       {/* Branding Superior Izquierdo (Réplica exacta de la imagen) */}
-      <div className="absolute top-10 left-10 md:top-16 md:left-16 z-20 flex flex-col gap-4">
-        <div className="flex items-center gap-4">
-          <div className="bg-white/10 p-2 rounded-full backdrop-blur-md">
+      <div className="absolute top-12 left-12 md:top-20 md:left-24 z-20 flex flex-col gap-6">
+        <div className="flex items-center gap-5">
+          <div className="bg-transparent border-4 border-white/20 p-2 rounded-full">
             <DropIcon className="h-10 w-10 text-white" />
           </div>
-          <h1 className="text-4xl md:text-6xl font-black tracking-tighter text-white uppercase italic leading-none">
-            LUBATOL <span className="text-white/80">PRO</span>
+          <h1 className="text-5xl md:text-7xl font-black tracking-tighter text-white uppercase italic leading-none">
+            LUBATOL <span className="text-white">PRO</span>
           </h1>
         </div>
         {/* Línea naranja característica */}
-        <div className="h-2.5 w-32 bg-[#f05a30] rounded-full shadow-[0_0_15px_rgba(240,90,48,0.5)]" />
+        <div className="h-3 w-40 bg-[#f05a30] rounded-full shadow-[0_0_20px_rgba(240,90,48,0.6)]" />
       </div>
 
-      {/* Contenedor del formulario a la derecha */}
-      <div className="relative z-10 flex w-full items-center justify-end px-6 md:px-20 lg:px-40 py-10">
-        <div className="animate-in fade-in slide-in-from-right-20 duration-500 w-full max-w-[480px]">
-            {children}
+      {/* Contenedor del formulario a la derecha (Réplica exacta de la curva blanca) */}
+      <div className="relative z-10 flex w-full items-center justify-end">
+        <div className="h-[92vh] w-full max-w-[550px] bg-white rounded-l-[5rem] shadow-[-20px_0_60px_rgba(0,0,0,0.4)] flex flex-col items-center justify-center p-12 mr-0 translate-x-1">
+            <div className="w-full max-w-[400px]">
+                {children}
+            </div>
         </div>
       </div>
     </div>
