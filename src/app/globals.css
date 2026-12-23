@@ -6,7 +6,7 @@
   :root {
     --background: 0 0% 100% / 0%;
     --foreground: 224 71.4% 4.1%;
-    --card: 0 0% 100% / 90%;
+    --card: 0 0% 100% / 92%;
     --card-foreground: 224 71.4% 4.1%;
     --popover: 0 0% 100% / 95%;
     --popover-foreground: 224 71.4% 4.1%;
@@ -33,8 +33,8 @@
   }
 
   html {
-    /* FONDO TEXTURIZADO CON LOS COLORES OFICIALES DEL ESTADO DE MÉXICO */
-    background-image: url('https://images.unsplash.com/photo-1541701494587-cb58502866ab?q=80&w=1920&auto=format&fit=crop') !important;
+    /* FONDO TEMÁTICO DE ACEITE AUTOMOTRIZ CON FILTRO OSCURECIDO PARA CONTRASTE */
+    background-image: linear-gradient(rgba(106, 27, 49, 0.4), rgba(106, 27, 49, 0.2)), url('https://images.unsplash.com/photo-1517524006039-e8d449339052?q=80&w=1920&auto=format&fit=crop') !important;
     background-size: cover !important;
     background-position: center !important;
     background-attachment: fixed !important;
@@ -86,14 +86,14 @@
 .card, [role="dialog"], [data-sidebar="sidebar"], .bg-card, .bg-white {
   background-color: rgba(255, 255, 255, 0.94) !important;
   backdrop-filter: blur(16px) !important;
-  border: 1px solid rgba(188, 149, 92, 0.3) !important; /* Borde sutil Oro Edomex */
-  box-shadow: 0 8px 32px 0 rgba(106, 27, 49, 0.12) !important; /* Sombra en Guinda */
+  border: 1px solid rgba(188, 149, 92, 0.4) !important; /* Borde Oro Edomex más visible */
+  box-shadow: 0 8px 32px 0 rgba(106, 27, 49, 0.15) !important; /* Sombra en Guinda */
 }
 
 .sidebar-container {
-  background-color: rgba(255, 255, 255, 0.85) !important;
+  background-color: rgba(255, 255, 255, 0.88) !important;
   backdrop-filter: blur(24px) !important;
-  border-right: 1px solid rgba(188, 149, 92, 0.2) !important;
+  border-right: 1px solid rgba(188, 149, 92, 0.3) !important;
 }
 
 main, 
