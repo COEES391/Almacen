@@ -4,17 +4,17 @@
 
 @layer base {
   :root {
-    --background: 210 20% 98%;
+    --background: 0 0% 100% / 0%;
     --foreground: 224 71.4% 4.1%;
-    --card: 0 0% 100%;
+    --card: 0 0% 100% / 85%;
     --card-foreground: 224 71.4% 4.1%;
-    --popover: 0 0% 100%;
+    --popover: 0 0% 100% / 95%;
     --popover-foreground: 224 71.4% 4.1%;
     --primary: 346 77% 50%;
     --primary-foreground: 210 20% 98%;
-    --secondary: 217 100% 95%;
+    --secondary: 217 100% 95% / 80%;
     --secondary-foreground: 217 100% 40%;
-    --muted: 210 20% 96%;
+    --muted: 210 20% 96% / 50%;
     --muted-foreground: 215.4 16.3% 46.9%;
     --accent: 38 92% 50%;
     --accent-foreground: 210 20% 98%;
@@ -32,20 +32,23 @@
     @apply border-border;
   }
 
-  html, body {
-    @apply text-[#1a1f36];
-    font-family: 'PT Sans', sans-serif;
-    overflow-x: hidden;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-    
-    /* FONDO LUBATOL TEMÁTICO - LIMPIO Y PROFESIONAL (Basado en propuesta) */
+  html {
+    /* FORZAR FONDO A NIVEL RAÍZ */
     background-image: url('https://images.unsplash.com/photo-1585832770484-7383395d3744?q=80&w=1920&auto=format&fit=crop') !important;
     background-size: cover !important;
     background-position: center !important;
     background-attachment: fixed !important;
     background-repeat: no-repeat !important;
-    background-color: #f8fafc !important; 
+    background-color: white !important;
+  }
+
+  body {
+    @apply text-[#1a1f36] bg-transparent;
+    font-family: 'PT Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
   }
 
   html::-webkit-scrollbar, body::-webkit-scrollbar {
@@ -79,22 +82,23 @@
   scrollbar-width: none;
 }
 
-/* Transparencia y Efecto Cristal para resaltar sobre fondo claro */
-.card, [role="dialog"], .bg-card, .bg-white {
+/* Transparencia y Efecto Cristal para resaltar sobre fondo */
+.card, [role="dialog"], [data-sidebar="sidebar"], .bg-card, .bg-white {
   background-color: rgba(255, 255, 255, 0.85) !important;
   backdrop-filter: blur(12px) !important;
   border: 1px solid rgba(255, 255, 255, 0.4) !important;
-  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.1) !important;
 }
 
 .sidebar-container {
-  background-color: rgba(255, 255, 255, 0.75) !important;
-  backdrop-filter: blur(20px) !important;
-  border-right: 1px solid rgba(0, 0, 0, 0.05) !important;
+  background-color: rgba(255, 255, 255, 0.7) !important;
+  backdrop-filter: blur(16px) !important;
 }
 
-/* Eliminación de fondos que tapan la imagen */
-main, .bg-black\/5, .bg-muted\/20 {
+/* Asegurar que el contenido principal sea transparente para dejar ver el body */
+main, 
+.sidebar-wrapper, 
+[data-sidebar="wrapper"],
+.bg-background {
   background-color: transparent !important;
 }
 

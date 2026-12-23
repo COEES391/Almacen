@@ -10,9 +10,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const { role } = useRole();
 
   return (
-    <SidebarProvider defaultOpen={true}>
+    <SidebarProvider defaultOpen={true} className="bg-transparent">
       <div className="min-h-screen flex w-full bg-transparent overflow-hidden no-scrollbar">
-        <Sidebar className="border-r sidebar-container w-64 shrink-0 no-scrollbar">
+        <Sidebar className="border-r sidebar-container w-64 shrink-0 no-scrollbar bg-transparent">
           <SidebarHeader className="p-4 pt-6 pb-2 bg-transparent">
             <Link href="/dashboard" className="flex items-center gap-2.5">
               <div className="bg-primary/10 p-1.5 rounded-lg">
