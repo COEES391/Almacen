@@ -110,10 +110,10 @@ export default function DashboardPage() {
     }
 
     return (
-        <div className="space-y-6 max-w-[1200px] mx-auto pb-10">
+        <div className="space-y-8 max-w-[1200px] mx-auto pb-20">
             {/* Header */}
             <div className="flex items-center justify-between">
-                <h1 className="section-title text-xl">Tablero de almacén</h1>
+                <h1 className="section-title text-2xl text-white">Tablero de almacén</h1>
                 <div className="flex items-center gap-1.5 bg-white px-3 py-1.5 rounded-full shadow-sm border border-muted">
                     <div className="h-1.5 w-1.5 rounded-full bg-[#22c55e] animate-pulse" />
                     <span className="text-[10px] font-bold text-[#1a1f36] uppercase tracking-wider">Sincronizado en tiempo real</span>
@@ -121,22 +121,22 @@ export default function DashboardPage() {
             </div>
 
             {/* Top Grid: Disponibilidad & Atención prioritaria */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                 {/* Disponibilidad Chart */}
                 <Card className="border-none shadow-sm rounded-xl overflow-hidden bg-white">
                     <CardHeader className="pb-0 pt-6 px-6">
-                        <CardTitle className="section-title text-sm">Disponibilidad</CardTitle>
+                        <CardTitle className="section-title text-sm text-primary">Disponibilidad</CardTitle>
                     </CardHeader>
                     <CardContent className="pt-2 flex flex-col sm:flex-row items-center justify-around py-8 gap-6">
-                        <div className="relative h-40 w-40 shrink-0">
+                        <div className="relative h-44 w-44 shrink-0">
                             <ResponsiveContainer width="100%" height="100%">
                                 <PieChart>
                                     <Pie
                                         data={chartData}
                                         cx="50%"
                                         cy="50%"
-                                        innerRadius={55}
-                                        outerRadius={75}
+                                        innerRadius={60}
+                                        outerRadius={80}
                                         paddingAngle={0}
                                         dataKey="value"
                                         stroke="none"
@@ -183,7 +183,7 @@ export default function DashboardPage() {
                 {/* Atención prioritaria */}
                 <Card className="border-none shadow-sm rounded-xl overflow-hidden bg-white">
                     <CardHeader className="pb-4 pt-6 px-6">
-                        <CardTitle className="section-title text-sm">Atención prioritaria</CardTitle>
+                        <CardTitle className="section-title text-sm text-primary">Atención prioritaria</CardTitle>
                     </CardHeader>
                     <CardContent className="px-6 pb-6 space-y-4">
                         <div className="bg-[#fff7ed] p-4 rounded-xl flex items-center justify-between border border-orange-100 shadow-sm">
@@ -242,7 +242,7 @@ export default function DashboardPage() {
 
             {/* Existencias */}
             <div className="space-y-4">
-                <h2 className="section-title text-xl">Existencias actuales</h2>
+                <h2 className="section-title text-2xl text-white">Existencias actuales</h2>
 
                 <Card className="border-none shadow-sm rounded-xl overflow-hidden bg-white">
                     <div className="p-5 border-b flex flex-col md:flex-row items-center justify-between gap-6 bg-white/50">
@@ -256,13 +256,9 @@ export default function DashboardPage() {
                             />
                         </div>
                         <div className="flex items-center gap-3 w-full md:w-auto">
-                            <Button variant="outline" className="flex-1 md:flex-none border-green-600/30 text-green-700 hover:bg-green-50 font-black gap-2 h-11 px-6 rounded-xl text-[11px] uppercase tracking-wider">
+                            <Button onClick={handleExportAlertsExcel} variant="outline" className="flex-1 md:flex-none border-green-600/30 text-green-700 hover:bg-green-50 font-black gap-2 h-11 px-6 rounded-xl text-[11px] uppercase tracking-wider">
                                 <FileSpreadsheet className="h-4 w-4" />
                                 Excel
-                            </Button>
-                            <Button variant="outline" className="flex-1 md:flex-none border-primary/30 text-primary hover:bg-[#fde7ec] font-black gap-2 h-11 px-6 rounded-xl text-[11px] uppercase tracking-wider">
-                                <FileText className="h-4 w-4" />
-                                PDF
                             </Button>
                         </div>
                     </div>

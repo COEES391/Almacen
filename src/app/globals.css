@@ -33,18 +33,14 @@
   }
 
   html, body {
-    overflow: hidden !important;
-    height: 100% !important;
-    width: 100% !important;
+    height: 100%;
+    width: 100%;
     margin: 0;
     padding: 0;
-    touch-action: none;
-    -webkit-overflow-scrolling: none;
-    overscroll-behavior: none;
   }
 
   html {
-    background-color: #002b2d !important;
+    background-color: #002b2d;
   }
 
   body {
@@ -78,7 +74,7 @@
 }
 
 .sidebar-container {
-  background-color: rgba(255, 255, 255, 0.9) !important;
+  background-color: rgba(255, 255, 255, 0.95) !important;
   backdrop-filter: blur(12px) !important;
 }
 
@@ -97,7 +93,7 @@
 }
 
 .section-title {
-  @apply flex items-center gap-2 text-primary font-bold;
+  @apply flex items-center gap-2 font-bold;
 }
 
 .section-title::before {
@@ -105,7 +101,6 @@
   @apply w-[3px] h-4 bg-accent rounded-full;
 }
 
-/* Reducir tiempos de animación para que sea "veloz" */
 .animate-in {
   animation-duration: 150ms !important;
 }

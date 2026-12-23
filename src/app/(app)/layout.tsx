@@ -11,9 +11,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const { role } = useRole();
 
   return (
-    <SidebarProvider defaultOpen={true} className="bg-transparent h-screen overflow-hidden">
-      <div className="h-screen flex w-full bg-transparent overflow-hidden">
-        <Sidebar className="border-r sidebar-container w-64 shrink-0 no-scrollbar bg-transparent h-full">
+    <SidebarProvider defaultOpen={true} className="bg-transparent min-h-screen">
+      <div className="flex w-full bg-transparent min-h-screen">
+        <Sidebar className="border-r sidebar-container w-64 shrink-0 no-scrollbar bg-transparent">
           <SidebarHeader className="p-4 pt-6 pb-2 bg-transparent">
             <Link href="/dashboard" className="flex items-center gap-2.5">
               <div className="bg-primary/10 p-1.5 rounded-lg">
@@ -37,12 +37,10 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
              </div>
           </SidebarFooter>
         </Sidebar>
-        <main className="flex-1 flex flex-col h-full overflow-hidden bg-transparent">
-          <ScrollArea className="flex-1 h-full bg-transparent">
-            <div className="p-4 sm:p-6 lg:p-8 bg-transparent">
+        <main className="flex-1 flex flex-col min-h-screen bg-transparent">
+            <div className="p-4 sm:p-6 lg:p-8 bg-transparent w-full">
               {children}
             </div>
-          </ScrollArea>
         </main>
       </div>
     </SidebarProvider>
