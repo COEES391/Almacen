@@ -3,9 +3,9 @@
   "placeholderImages": [
     {
       "id": "login-background",
-      "description": "Automóvil deportivo en taller moderno con detalles de lubricantes",
-      "imageUrl": "https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?q=80&w=1920&auto=format&fit=crop",
-      "imageHint": "sports car garage oil"
+      "description": "Motor de automóvil deportivo moderno con detalles de aceite y lubricación",
+      "imageUrl": "https://images.unsplash.com/photo-1486006920555-c77dcf18193c?q=80&w=1920&auto=format&fit=crop",
+      "imageHint": "sport car engine oil"
     },
     {
       "id": "avatar-admin",
