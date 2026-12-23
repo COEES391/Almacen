@@ -3,9 +3,9 @@
   "placeholderImages": [
     {
       "id": "login-background",
-      "description": "Automóvil deportivo en taller moderno con garrafas de aceite lubricante",
-      "imageUrl": "https://images.unsplash.com/photo-1603584173870-7f3ae9f27427?q=80&w=1920&auto=format&fit=crop",
-      "imageHint": "sports car garage"
+      "description": "Automóvil deportivo en taller moderno con detalles de lubricantes",
+      "imageUrl": "https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?q=80&w=1920&auto=format&fit=crop",
+      "imageHint": "sports car garage oil"
     },
     {
       "id": "avatar-admin",

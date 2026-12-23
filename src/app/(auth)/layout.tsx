@@ -17,28 +17,28 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             src={bgImage.imageUrl}
             alt={bgImage.description}
             fill
-            className="object-cover opacity-30"
+            className="object-cover"
             priority
             data-ai-hint={bgImage.imageHint}
           />
-          {/* Overlay to match the dark teal theme */}
-          <div className="absolute inset-0 bg-[#002b2d]/60" />
+          {/* Overlay exacto de la imagen */}
+          <div className="absolute inset-0 bg-[#002b2d]/80" />
         </div>
       )}
 
-      {/* Top Left Branding */}
-      <div className="absolute top-10 left-10 z-20 flex flex-col gap-2">
+      {/* Branding superior izquierdo */}
+      <div className="absolute top-12 left-12 z-20 flex flex-col gap-3">
         <div className="flex items-center gap-3">
-          <DropIcon className="h-8 w-8 text-white" />
-          <span className="text-3xl font-black tracking-tighter text-white uppercase italic">LUBATOL PRO</span>
+          <DropIcon className="h-9 w-9 text-white" />
+          <span className="text-4xl font-black tracking-tighter text-white uppercase italic">LUBATOL PRO</span>
         </div>
-        {/* Underline beneath brand name */}
-        <div className="h-1.5 w-16 bg-[#f05a30] rounded-full shadow-[0_0_10px_rgba(240,90,48,0.5)]" />
+        {/* Línea naranja característica */}
+        <div className="h-2 w-20 bg-[#f05a30] rounded-full" />
       </div>
 
-      {/* Form Container aligned to the right side exactly as image */}
-      <div className="relative z-10 flex w-full items-center justify-end px-10 md:px-20 lg:px-32">
-        <div className="animate-in fade-in slide-in-from-right-10 duration-200">
+      {/* Contenedor del formulario alineado a la derecha */}
+      <div className="relative z-10 flex w-full items-center justify-end px-4 md:px-20 lg:px-32 py-10">
+        <div className="animate-in fade-in slide-in-from-right-10 duration-300 w-full max-w-[450px]">
             {children}
         </div>
       </div>
