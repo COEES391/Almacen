@@ -3,7 +3,7 @@
 import { useState, useMemo } from 'react';
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { collection } from 'firebase/firestore';
-import { Loader2, Package, AlertTriangle, FileSpreadsheet, FileText, CheckCircle2, ChevronRight, Search, Box, X } from 'lucide-react';
+import { Loader2, Package, AlertTriangle, FileSpreadsheet, FileText, CheckCircle2, ChevronRight, Search, Box } from 'lucide-react';
 import type { Product } from '@/lib/definitions';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
@@ -262,7 +262,7 @@ export default function DashboardPage() {
 
             {/* Modal de Alertas */}
             <Dialog open={isAlertsOpen} onOpenChange={setIsAlertsOpen}>
-                <DialogContent className="max-w-2xl max-h-[80vh] overflow-hidden flex flex-col p-0">
+                <DialogContent className="max-w-2xl max-h-[80vh] overflow-hidden flex flex-col p-0 shadow-2xl border-primary/20">
                     <DialogHeader className="p-6 bg-primary/5 border-b">
                         <DialogTitle className="section-title text-xl text-primary">Atención Prioritaria</DialogTitle>
                         <DialogDescription className="font-bold text-muted-foreground">
@@ -270,17 +270,17 @@ export default function DashboardPage() {
                         </DialogDescription>
                     </DialogHeader>
                     
-                    <div className="flex-1 overflow-hidden p-6">
-                        <ScrollArea className="max-h-[440px] pr-4">
+                    <div className="flex-1 overflow-hidden p-6 bg-white">
+                        <ScrollArea type="always" className="max-h-[440px] w-full pr-8">
                             <div className="space-y-3">
                                 {lowStockProducts.length > 0 ? (
                                     lowStockProducts.map(product => {
                                         const total = product.locations.reduce((s, l) => s + l.quantity, 0);
                                         const unit = product.locations[0]?.unit || 'piezas';
                                         return (
-                                            <div key={product.id} className="flex items-center justify-between p-4 border rounded-xl bg-destructive/5 border-destructive/10">
+                                            <div key={product.id} className="flex items-center justify-between p-4 border rounded-xl bg-destructive/5 border-destructive/10 hover:shadow-md transition-shadow">
                                                 <div className="flex items-center gap-4">
-                                                    <div className="bg-white p-2 rounded-lg shadow-sm">
+                                                    <div className="bg-white p-2 rounded-lg shadow-sm border border-destructive/10">
                                                         <AlertTriangle className="h-5 w-5 text-primary" />
                                                     </div>
                                                     <div>
@@ -309,7 +309,7 @@ export default function DashboardPage() {
                         <Button 
                             variant="outline" 
                             onClick={() => setIsAlertsOpen(false)}
-                            className="font-black text-[11px] uppercase border-primary/20 hover:bg-primary/5"
+                            className="font-black text-[11px] uppercase border-primary/20 hover:bg-primary/5 px-8"
                         >
                             Cerrar Ventana
                         </Button>
