@@ -37,29 +37,22 @@
     width: 100%;
     margin: 0;
     padding: 0;
+    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none; /* IE and Edge */
+  }
+
+  html::-webkit-scrollbar, body::-webkit-scrollbar {
+    display: none; /* Chrome, Safari and Opera */
   }
 
   html {
     background-color: #002b2d;
+    overflow-x: hidden;
   }
 
   body {
     @apply text-foreground bg-transparent;
     font-family: 'Helvetica', 'Arial', sans-serif;
-  }
-
-  ::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
-  }
-
-  ::-webkit-scrollbar-track {
-    background: transparent;
-  }
-
-  ::-webkit-scrollbar-thumb {
-    background: #006064 !important;
-    border-radius: 10px;
   }
 }
 
