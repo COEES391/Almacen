@@ -205,13 +205,13 @@ export default function DashboardPage() {
             </div>
 
             {/* Inventory List Section - Rectangular and complete view */}
-            <Card className="border-none shadow-md rounded-2xl bg-white overflow-hidden flex flex-col mb-12">
-                <CardHeader className="py-2 px-4 border-b bg-primary/5 flex-shrink-0">
+            <Card className="border-none shadow-md rounded-2xl bg-white overflow-hidden mb-12">
+                <CardHeader className="py-2 px-4 border-b bg-primary/5">
                     <CardTitle className="text-[10px] font-black text-primary uppercase tracking-widest flex items-center gap-2">
                         <ClipboardList className="h-3 w-3" /> Catálogo de Existencias en Tiempo Real
                     </CardTitle>
                 </CardHeader>
-                <div className="p-3 border-b flex items-center justify-between gap-4 bg-white flex-shrink-0">
+                <div className="p-3 border-b flex items-center justify-between gap-4 bg-white">
                     <div className="relative flex-1">
                         <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                         <Input 
@@ -225,9 +225,9 @@ export default function DashboardPage() {
                         <FileSpreadsheet className="h-4 w-4" /> EXCEL
                     </Button>
                 </div>
-                <CardContent className="p-0 flex-1 overflow-hidden">
-                    <ScrollArea type="always" className="h-[400px] w-full bg-white pr-4">
-                        <div className="p-4 space-y-3 pb-40">
+                <CardContent className="p-0">
+                    <ScrollArea type="always" className="h-[500px] w-full bg-white pr-4">
+                        <div className="p-4 space-y-3 pb-[300px]">
                             {filteredProducts.map((product) => {
                                 const total = product.locations.reduce((s, l) => s + l.quantity, 0);
                                 const isOutOfStock = total === 0;
