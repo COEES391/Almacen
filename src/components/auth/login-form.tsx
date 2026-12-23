@@ -10,7 +10,7 @@ import { useFirestore } from '@/firebase';
 import { collection, query, where, getDocs } from 'firebase/firestore';
 import { useRole } from '@/lib/role-context';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Eye, EyeOff, ShieldCheck } from 'lucide-react';
+import { Loader2, Eye, EyeOff } from 'lucide-react';
 
 export function LoginForm() {
   const [username, setUsername] = useState('admin');
@@ -51,11 +51,12 @@ export function LoginForm() {
 
         toast({
           title: "Acceso autorizado",
-          description: `Sincronizando perfil de ${userData.name}...`,
+          description: `Bienvenido, ${userData.name}.`,
         });
 
         router.push('/dashboard');
       } else {
+        // Fallback para admin por defecto si no hay base de datos poblada
         if (username === 'admin' && password === '12345') {
             setRole('Admin');
             router.push('/dashboard');
@@ -64,15 +65,15 @@ export function LoginForm() {
 
         toast({
           variant: "destructive",
-          title: "Error de credenciales",
-          description: "El usuario o la contraseña no son correctos.",
+          title: "Error de acceso",
+          description: "Credenciales no válidas.",
         });
       }
     } catch (error) {
       toast({
         variant: "destructive",
-        title: "Error de conexión",
-        description: "No se pudo establecer comunicación con el servidor central.",
+        title: "Error de sistema",
+        description: "No se pudo conectar con el servidor.",
       });
     } finally {
       setIsLoading(false);
@@ -80,75 +81,71 @@ export function LoginForm() {
   };
 
   return (
-    <div className="flex flex-col items-center w-full space-y-12">
-      {/* Icono de Gota Superior */}
-      <div className="bg-[#002b2d] p-6 rounded-full shadow-2xl">
-        <DropIcon className="h-12 w-12 text-white" />
+    <div className="flex flex-col items-center w-full">
+      {/* Icono de Gota Superior en Círculo */}
+      <div className="bg-[#eef2f3] p-4 rounded-full mb-6">
+        <DropIcon className="h-10 w-10 text-[#002b2d]" />
       </div>
 
-      <div className="text-center space-y-3">
-        <h2 className="text-5xl font-black text-[#002b2d] tracking-tighter uppercase italic leading-none">
-          INICIAR SESIÓN
+      <div className="text-center space-y-2 mb-10">
+        <h2 className="text-3xl font-black text-[#002b2d] tracking-tight">
+          Iniciar sesión
         </h2>
-        <div className="flex items-center justify-center gap-2 text-[#64748b] font-bold text-[12px] uppercase tracking-[0.2em]">
-          <ShieldCheck className="h-4 w-4 text-[#f05a30]" />
-          ACCESO DE PERSONAL AUTORIZADO
-        </div>
+        <p className="text-muted-foreground font-medium text-sm">
+          Ingresa tus credenciales para continuar.
+        </p>
       </div>
 
-      <form onSubmit={handleLogin} className="w-full space-y-10">
-        <div className="space-y-8">
-          <div className="space-y-3">
-            <Label className="text-[12px] font-black text-[#64748b] uppercase tracking-[0.15em] ml-4">
-              IDENTIFICADOR DE USUARIO
+      <form onSubmit={handleLogin} className="w-full space-y-6">
+        <div className="space-y-4">
+          <div className="space-y-2">
+            <Label className="text-sm font-black text-[#002b2d] uppercase tracking-tight">
+              Usuario
             </Label>
             <Input 
               type="text" 
-              placeholder="admin" 
+              placeholder="Escribe tu usuario" 
               required 
-              className="bg-[#f1f5f9] border-none h-16 rounded-[2rem] px-8 text-[#002b2d] font-bold text-lg focus-visible:ring-2 focus-visible:ring-[#002b2d]/10 transition-all"
+              className="bg-[#f8fafb] border-muted h-12 rounded-xl px-4 text-[#002b2d] font-medium"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
             />
           </div>
 
-          <div className="space-y-3">
-            <Label className="text-[12px] font-black text-[#64748b] uppercase tracking-[0.15em] ml-4">
-              CLAVE DE SEGURIDAD
+          <div className="space-y-2">
+            <Label className="text-sm font-black text-[#002b2d] uppercase tracking-tight">
+              Contraseña
             </Label>
             <div className="relative">
               <Input 
                 type={showPassword ? "text" : "password"} 
-                placeholder="•••••"
+                placeholder="Escribe tu contraseña"
                 required 
-                className="bg-[#f1f5f9] border-none h-16 rounded-[2rem] px-8 text-[#002b2d] font-bold text-lg pr-16 focus-visible:ring-2 focus-visible:ring-[#002b2d]/10 transition-all"
+                className="bg-[#f8fafb] border-muted h-12 rounded-xl px-4 text-[#002b2d] font-medium pr-12"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
               />
               <button 
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-6 top-1/2 -translate-y-1/2 text-[#64748b]/60 hover:text-[#002b2d] transition-colors"
+                className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-[#002b2d]"
               >
-                {showPassword ? <EyeOff className="h-6 w-6" /> : <Eye className="h-6 w-6" />}
+                {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
               </button>
             </div>
           </div>
         </div>
 
-        <div className="pt-6">
+        <div className="pt-4">
           <Button 
             type="submit" 
-            className="w-full bg-[#f05a30] text-white hover:bg-[#d94826] h-20 rounded-[2rem] text-2xl font-black uppercase italic shadow-[0_15px_35px_rgba(240,90,48,0.4)] transition-transform active:scale-[0.98]" 
+            className="w-full bg-[#f05a30] text-white hover:bg-[#d94826] h-14 rounded-xl text-lg font-bold shadow-lg" 
             disabled={isLoading}
           >
             {isLoading ? (
-              <Loader2 className="h-8 w-8 animate-spin" />
-            ) : 'ENTRAR AL SISTEMA'}
+              <Loader2 className="h-6 w-6 animate-spin" />
+            ) : 'Iniciar sesión'}
           </Button>
-          <p className="text-center mt-10 text-[10px] text-[#94a3b8] font-bold uppercase tracking-[0.2em]">
-            Lubricantes Automotrices de Toluca S.A. de C.V.
-          </p>
         </div>
       </form>
     </div>
