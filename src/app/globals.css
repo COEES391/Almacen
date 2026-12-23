@@ -60,8 +60,8 @@
 
   /* Estilos para las barras de desplazamiento internas */
   ::-webkit-scrollbar {
-    width: 14px;
-    height: 14px;
+    width: 12px;
+    height: 12px;
   }
 
   ::-webkit-scrollbar-track {
@@ -72,7 +72,7 @@
   ::-webkit-scrollbar-thumb {
     background: #6A1B31 !important; /* Guinda */
     border-radius: 10px;
-    border: 3px solid transparent;
+    border: 2px solid transparent;
     background-clip: padding-box;
   }
 
@@ -82,7 +82,7 @@
 
   /* Firefox */
   * {
-    scrollbar-width: auto;
+    scrollbar-width: thin;
     scrollbar-color: #6A1B31 rgba(0, 0, 0, 0.05);
   }
 }
@@ -111,15 +111,16 @@ div[data-sidebar="provider"],
 
 .sidebar-container {
   background-color: rgba(255, 255, 255, 0.8) !important;
-  backdrop-filter: blur(20px) !important;
+  backdrop-filter: blur(12px) !important;
   border-right: 1px solid rgba(106, 27, 49, 0.1) !important;
 }
 
 .card, [role="dialog"], [data-sidebar="sidebar"], .bg-card {
   background-color: rgba(255, 255, 255, 0.75) !important;
-  backdrop-filter: blur(12px) !important;
+  backdrop-filter: blur(8px) !important;
   border: 1px solid rgba(188, 149, 92, 0.2) !important;
   box-shadow: 0 4px 20px 0 rgba(0, 0, 0, 0.05) !important;
+  transition: all 150ms ease-out;
 }
 
 /* Forzar que los menús desplegables (Select) sean opacos */
