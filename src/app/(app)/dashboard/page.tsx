@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useMemo } from 'react';
@@ -110,7 +111,7 @@ export default function DashboardPage() {
     }
 
     return (
-        <div className="space-y-4 max-w-[1400px] mx-auto pb-24">
+        <div className="space-y-4 max-w-[1400px] mx-auto pb-8">
             <div className="flex items-center justify-between">
                 <h1 className="text-xl font-black text-white uppercase tracking-tighter italic">
                     <span className="border-l-4 border-accent pl-3">TABLERO DE ALMACÉN</span>
@@ -121,7 +122,6 @@ export default function DashboardPage() {
                 </div>
             </div>
 
-            {/* Top Stats Section */}
             <div className="grid grid-cols-1 lg:grid-cols-5 gap-4">
                 <Card className="lg:col-span-3 border-none shadow-md rounded-2xl bg-white overflow-hidden">
                     <CardHeader className="py-2 px-4 border-b bg-primary/5">
@@ -129,7 +129,7 @@ export default function DashboardPage() {
                             <Box className="h-3 w-3" /> Disponibilidad
                         </CardTitle>
                     </CardHeader>
-                    <CardContent className="py-3 flex items-center justify-around">
+                    <CardContent className="py-2 flex items-center justify-around">
                         <div className="relative h-24 w-24 shrink-0">
                             <ResponsiveContainer width="100%" height="100%">
                                 <PieChart>
@@ -179,7 +179,7 @@ export default function DashboardPage() {
                             <AlertTriangle className="h-3 w-3" /> Atención Prioritaria
                         </CardTitle>
                     </CardHeader>
-                    <CardContent className="py-3 px-4 space-y-2">
+                    <CardContent className="py-2 px-4 space-y-2">
                         <div className="bg-orange-50 border border-orange-100 p-2 rounded-xl flex items-center justify-between">
                             <div className="flex items-center gap-2">
                                 <div className="bg-white p-1 rounded shadow-sm"><Box className="h-4 w-4 text-orange-500" /></div>
@@ -204,8 +204,7 @@ export default function DashboardPage() {
                 </Card>
             </div>
 
-            {/* Inventory List Section - Rectangular and complete view */}
-            <Card className="border-none shadow-md rounded-2xl bg-white overflow-hidden mb-12">
+            <Card className="border-none shadow-md rounded-2xl bg-white overflow-hidden mb-8">
                 <CardHeader className="py-2 px-4 border-b bg-primary/5">
                     <CardTitle className="text-[10px] font-black text-primary uppercase tracking-widest flex items-center gap-2">
                         <ClipboardList className="h-3 w-3" /> Catálogo de Existencias en Tiempo Real
@@ -215,19 +214,19 @@ export default function DashboardPage() {
                     <div className="relative flex-1">
                         <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                         <Input 
-                            placeholder="Filtrar catálogo por nombre o SKU..." 
-                            className="pl-11 h-10 bg-[#f8fafc] border-primary/10 rounded-full text-[12px] font-medium"
+                            placeholder="Filtrar catálogo..." 
+                            className="pl-11 h-9 bg-[#f8fafc] border-primary/10 rounded-full text-[11px] font-medium"
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
                         />
                     </div>
-                    <Button onClick={handleExportAlertsExcel} variant="outline" className="border-green-600/30 text-green-700 font-black gap-2 h-10 px-4 rounded-xl text-[10px] uppercase">
+                    <Button onClick={handleExportAlertsExcel} variant="outline" className="border-green-600/30 text-green-700 font-black gap-2 h-9 px-4 rounded-xl text-[9px] uppercase">
                         <FileSpreadsheet className="h-4 w-4" /> EXCEL
                     </Button>
                 </div>
                 <CardContent className="p-0">
-                    <ScrollArea type="always" className="h-[500px] w-full bg-white pr-4">
-                        <div className="p-4 space-y-3 pb-[300px]">
+                    <ScrollArea type="always" className="h-[380px] w-full bg-white pr-4">
+                        <div className="p-4 space-y-3 pb-[200px]">
                             {filteredProducts.map((product) => {
                                 const total = product.locations.reduce((s, l) => s + l.quantity, 0);
                                 const isOutOfStock = total === 0;
@@ -281,9 +280,9 @@ export default function DashboardPage() {
                             })}
                             
                             {filteredProducts.length === 0 && (
-                                <div className="py-24 text-center opacity-30">
-                                    <Package className="h-16 w-16 mx-auto mb-4" />
-                                    <p className="font-black uppercase tracking-[0.2em]">Sin resultados</p>
+                                <div className="py-12 text-center opacity-30">
+                                    <Package className="h-10 w-10 mx-auto mb-2" />
+                                    <p className="font-black text-[10px] uppercase tracking-[0.2em]">Sin resultados</p>
                                 </div>
                             )}
                         </div>
