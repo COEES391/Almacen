@@ -21,8 +21,10 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             priority
             data-ai-hint={bgImage.imageHint}
           />
-          {/* Cinematic dark teal overlay */}
-          <div className="absolute inset-0 bg-gradient-to-br from-[#002b2d]/90 via-[#002b2d]/85 to-[#002b2d]/95" />
+          {/* Cinematic dark teal overlay - Opacidad reducida para ver el auto */}
+          <div className="absolute inset-0 bg-[#002b2d]/40" />
+          {/* Gradient for branding readability */}
+          <div className="absolute inset-0 bg-gradient-to-r from-[#002b2d]/60 to-transparent" />
         </div>
       )}
 
@@ -39,7 +41,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           </div>
         </div>
         {/* Accent Orange Line */}
-        <div className="h-2 w-32 bg-[#f05a30] rounded-full" />
+        <div className="h-2 w-40 bg-[#f05a30] rounded-full" />
       </div>
 
       {/* Right Side Form Container */}
@@ -51,8 +53,8 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
 
       {/* Footer Branding */}
       <div className="absolute bottom-10 left-12 z-20 hidden md:block">
-        <p className="text-white/20 text-[9px] font-black uppercase tracking-widest italic">
-          High Performance Systems
+        <p className="text-white/30 text-[9px] font-black uppercase tracking-widest italic">
+          HIGH PERFORMANCE SYSTEMS
         </p>
       </div>
     </div>
