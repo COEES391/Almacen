@@ -1,27 +1,26 @@
-
 {
   "placeholderImages": [
     {
+      "id": "main-background",
+      "description": "Fondo técnico minimalista de productos LUBATOL sobre lienzo blanco",
+      "imageUrl": "https://images.unsplash.com/photo-1580273916550-e323be2ae537?q=80&w=1920&auto=format&fit=crop",
+      "imageHint": "engine oil jugs"
+    },
+    {
       "id": "login-background",
-      "description": "Aceite de motor premium siendo vertido, fondo temático de lubricantes",
+      "description": "Aceite de motor siendo vertido",
       "imageUrl": "https://images.unsplash.com/photo-1635843104391-729450091386?q=80&w=1920&auto=format&fit=crop",
       "imageHint": "engine oil pouring"
     },
     {
-      "id": "main-background",
-      "description": "Imagen de fondo principal con temática de mantenimiento y aceites automotrices",
-      "imageUrl": "https://images.unsplash.com/photo-1580273916550-e323be2ae537?q=80&w=1920&auto=format&fit=crop",
-      "imageHint": "car oil change"
-    },
-    {
       "id": "avatar-admin",
-      "description": "Avatar para el rol de Administrador de LUBATOL",
+      "description": "Avatar para el rol de Administrador",
       "imageUrl": "https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&q=80&w=200&h=200",
       "imageHint": "businessman portrait"
     },
     {
       "id": "avatar-empleado",
-      "description": "Avatar para el rol de Empleado técnico de LUBATOL",
+      "description": "Avatar para el rol de Empleado",
       "imageUrl": "https://images.unsplash.com/photo-1530046339160-ce3e5b0c7a2f?auto=format&fit=crop&q=80&w=200&h=200",
       "imageHint": "mechanic portrait"
     }

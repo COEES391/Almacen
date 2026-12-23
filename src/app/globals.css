@@ -6,15 +6,15 @@
   :root {
     --background: 0 0% 100% / 0%;
     --foreground: 224 71.4% 4.1%;
-    --card: 0 0% 100% / 85%;
+    --card: 0 0% 100% / 80%;
     --card-foreground: 224 71.4% 4.1%;
-    --popover: 0 0% 100% / 95%;
+    --popover: 0 0% 100% / 90%;
     --popover-foreground: 224 71.4% 4.1%;
     --primary: 221.2 83.2% 53.3%;
     --primary-foreground: 210 20% 98%;
     --secondary: 210 40% 96.1%;
     --secondary-foreground: 222.2 47.4% 11.2%;
-    --muted: 210 40% 96.1% / 50%;
+    --muted: 210 40% 96.1% / 40%;
     --muted-foreground: 215.4 16.3% 46.9%;
     --accent: 36 100% 50%;
     --accent-foreground: 222.2 47.4% 11.2%;
@@ -33,15 +33,13 @@
   }
 
   html {
-    /* IMAGEN DE FONDO: ACEITE DE MOTOR EN ALTA RESOLUCIÓN */
-    background-image: 
-      linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), 
-      url('https://images.unsplash.com/photo-1635843104391-729450091386?q=80&w=1920&auto=format&fit=crop') !important;
+    /* FONDO TÉCNICO MINIMALISTA (TAL CUAL LA PROPUESTA) */
+    background-image: url('https://images.unsplash.com/photo-1580273916550-e323be2ae537?q=80&w=1920&auto=format&fit=crop') !important;
     background-size: cover !important;
     background-position: center !important;
     background-attachment: fixed !important;
     background-repeat: no-repeat !important;
-    background-color: #000 !important;
+    background-color: #f8fafc !important;
   }
 
   body {
@@ -56,6 +54,30 @@
   html::-webkit-scrollbar, body::-webkit-scrollbar {
     display: none;
   }
+}
+
+/* FORZAR TRANSPARENCIA EN CONTENEDORES DE NEXTJS Y SIDEBAR */
+main, 
+.sidebar-wrapper, 
+[data-sidebar="wrapper"],
+div[data-sidebar="provider"],
+.min-h-screen,
+#__next {
+  background-color: transparent !important;
+}
+
+.sidebar-container {
+  background-color: rgba(255, 255, 255, 0.6) !important;
+  backdrop-filter: blur(20px) !important;
+  border-right: 1px solid rgba(0, 0, 0, 0.05) !important;
+}
+
+/* EFECTO DE CRISTAL ESMERILADO MEJORADO PARA EL FONDO CLARO */
+.card, [role="dialog"], [data-sidebar="sidebar"], .bg-card, .bg-white {
+  background-color: rgba(255, 255, 255, 0.75) !important;
+  backdrop-filter: blur(16px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.4) !important;
+  box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07) !important;
 }
 
 .font-black {
@@ -82,31 +104,6 @@
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
-}
-
-/* EFECTO DE CRISTAL ESMERILADO PARA TARJETAS */
-.card, [role="dialog"], [data-sidebar="sidebar"], .bg-card, .bg-white {
-  background-color: rgba(255, 255, 255, 0.8) !important;
-  backdrop-filter: blur(12px) !important;
-  border: 1px solid rgba(255, 255, 255, 0.2) !important;
-  box-shadow: 0 4px 20px 0 rgba(0, 0, 0, 0.1) !important;
-}
-
-.sidebar-container {
-  background-color: rgba(255, 255, 255, 0.75) !important;
-  backdrop-filter: blur(20px) !important;
-  border-right: 1px solid rgba(0, 0, 0, 0.05) !important;
-}
-
-/* TRANSPARENCIA TOTAL EN LAYOUTS PRINCIPALES */
-main, 
-.sidebar-wrapper, 
-[data-sidebar="wrapper"],
-.bg-background,
-.min-h-screen,
-#__next,
-div[data-sidebar="provider"] {
-  background-color: transparent !important;
 }
 
 [data-radix-scroll-area-viewport] {
