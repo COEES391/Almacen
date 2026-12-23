@@ -10,19 +10,19 @@
     --card-foreground: 224 71.4% 4.1%;
     --popover: 0 0% 100% / 95%;
     --popover-foreground: 224 71.4% 4.1%;
-    --primary: 350 70% 30%; /* Guinda Institucional */
+    --primary: 343 59% 26%; /* Guinda Oficial Edomex #6a1b31 */
     --primary-foreground: 210 20% 98%;
-    --secondary: 217 100% 95% / 80%;
-    --secondary-foreground: 350 70% 20%;
+    --secondary: 36 42% 95% / 80%;
+    --secondary-foreground: 343 59% 15%;
     --muted: 210 20% 96% / 50%;
     --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 45 100% 45%; /* Oro Institucional */
+    --accent: 36 42% 55%; /* Oro Oficial Edomex #bc955c */
     --accent-foreground: 210 20% 98%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 210 20% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 350 70% 30%;
+    --border: 36 42% 85%;
+    --input: 36 42% 85%;
+    --ring: 343 59% 26%;
     --radius: 0.75rem;
   }
 }
@@ -33,13 +33,13 @@
   }
 
   html {
-    /* FONDO INSPIRADO EN COLORES INSTITUCIONALES EDOMEX */
-    background-image: url('https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=1920&auto=format&fit=crop') !important;
+    /* FONDO TEXTURIZADO CON LOS COLORES OFICIALES DEL ESTADO DE MÉXICO */
+    background-image: url('https://images.unsplash.com/photo-1541701494587-cb58502866ab?q=80&w=1920&auto=format&fit=crop') !important;
     background-size: cover !important;
     background-position: center !important;
     background-attachment: fixed !important;
     background-repeat: no-repeat !important;
-    background-color: #4c0b16 !important; /* Respaldo Guinda */
+    background-color: #6a1b31 !important; /* Respaldo Guinda Oficial */
   }
 
   body {
@@ -82,18 +82,18 @@
   scrollbar-width: none;
 }
 
-/* Efecto Cristal Institucional */
+/* Efecto Cristal Institucional con bordes en Oro */
 .card, [role="dialog"], [data-sidebar="sidebar"], .bg-card, .bg-white {
-  background-color: rgba(255, 255, 255, 0.92) !important;
-  backdrop-filter: blur(12px) !important;
-  border: 1px solid rgba(179, 142, 93, 0.2) !important; /* Borde sutil Oro */
-  box-shadow: 0 8px 32px 0 rgba(76, 11, 22, 0.15) !important;
+  background-color: rgba(255, 255, 255, 0.94) !important;
+  backdrop-filter: blur(16px) !important;
+  border: 1px solid rgba(188, 149, 92, 0.3) !important; /* Borde sutil Oro Edomex */
+  box-shadow: 0 8px 32px 0 rgba(106, 27, 49, 0.12) !important; /* Sombra en Guinda */
 }
 
 .sidebar-container {
-  background-color: rgba(255, 255, 255, 0.8) !important;
-  backdrop-filter: blur(20px) !important;
-  border-right: 1px solid rgba(179, 142, 93, 0.1) !important;
+  background-color: rgba(255, 255, 255, 0.85) !important;
+  backdrop-filter: blur(24px) !important;
+  border-right: 1px solid rgba(188, 149, 92, 0.2) !important;
 }
 
 main, 
