@@ -100,9 +100,9 @@ export function ProductsTable({ products, onEdit, role = 'Admin' }: ProductsTabl
     );
     
     return (
-        <div className="rounded-md border">
+        <div className="rounded-md">
             <Table>
-                <TableHeader className="bg-muted/30">
+                <TableHeader className="bg-muted/30 sticky top-0 z-10 shadow-sm backdrop-blur-md">
                     <TableRow>
                         <TableHead className="w-[80px]">Ref.</TableHead>
                         <TableHead>Producto</TableHead>
