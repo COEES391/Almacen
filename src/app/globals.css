@@ -10,7 +10,7 @@
     --card-foreground: 224 71.4% 4.1%;
     --popover: 0 0% 100%;
     --popover-foreground: 224 71.4% 4.1%;
-    --primary: 346 77% 50%; /* Color rojo corporativo suave */
+    --primary: 346 77% 50%;
     --primary-foreground: 210 20% 98%;
     --secondary: 217 100% 95%;
     --secondary-foreground: 217 100% 40%;
@@ -22,8 +22,8 @@
     --destructive-foreground: 210 20% 98%;
     --border: 214.3 31.8% 91.4%;
     --input: 214.3 31.8% 91.4%;
-    --ring: 217 100% 40%;
-    --radius: 0.5rem;
+    --ring: 346 77% 50%;
+    --radius: 0.75rem;
   }
 }
 
@@ -32,7 +32,7 @@
     @apply border-border;
   }
   body {
-    @apply bg-[#f0f2f5] text-[#1a1f36];
+    @apply bg-[#f4f7fa] text-[#1a1f36];
     font-family: 'PT Sans', sans-serif;
   }
 }
@@ -41,25 +41,16 @@
   font-weight: 900;
 }
 
-/* Estilo mejorado para el scrollbar en el lado izquierdo (RTL) */
-[style*="direction: rtl"]::-webkit-scrollbar {
-  width: 12px;
-}
-[style*="direction: rtl"]::-webkit-scrollbar-track {
-  background: #f1f5f9;
-  border-radius: 10px;
-}
-[style*="direction: rtl"]::-webkit-scrollbar-thumb {
-  background: #94a3b8;
-  border-radius: 10px;
-  border: 3px solid #f1f5f9;
-}
-[style*="direction: rtl"]::-webkit-scrollbar-thumb:hover {
-  background: #64748b;
+.font-headline {
+  font-family: 'PT Sans', sans-serif;
 }
 
-/* Soporte para Firefox */
-[style*="direction: rtl"] {
-  scrollbar-width: auto;
-  scrollbar-color: #94a3b8 #f1f5f9;
+/* Red Vertical Bar Style */
+.section-title {
+  @apply flex items-center gap-3 text-[#1a1f36] font-bold;
+}
+
+.section-title::before {
+  content: '';
+  @apply w-1.5 h-6 bg-primary rounded-full;
 }
