@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { collection } from 'firebase/firestore';
 import type { Product } from "@/lib/definitions";
-import { PlusCircle, Barcode, X, Loader2 } from "lucide-react";
+import { PlusCircle, Barcode, X, Loader2, ListFilter } from "lucide-react";
 import { useRole } from "@/lib/role-context";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import {
@@ -121,6 +121,7 @@ export default function ProductsPage() {
                 )}
             </div>
 
+            {/* Cuadro de Filtros */}
             <Card className="border-none shadow-md overflow-hidden">
                 <CardHeader className="pb-3 bg-muted/20">
                     <CardTitle className="text-base sm:text-lg">Filtros Rápidos</CardTitle>
@@ -165,7 +166,14 @@ export default function ProductsPage() {
                 </CardContent>
             </Card>
 
-            <Card className="shadow-lg border-none overflow-hidden">
+            {/* Cuadro de Resultados - Ahora con el mismo estilo que el de Filtros */}
+            <Card className="border-none shadow-md overflow-hidden">
+                <CardHeader className="pb-3 bg-muted/20">
+                    <CardTitle className="text-base sm:text-lg flex items-center gap-2">
+                        <ListFilter className="h-4 w-4 text-primary" />
+                        Listado de Inventario ({filteredProducts.length})
+                    </CardTitle>
+                </CardHeader>
                 <CardContent className="p-0">
                     <ScrollArea type="always" className="h-[850px] w-full">
                         <ProductsTable products={filteredProducts} onEdit={handleEditProduct} role={role} />
