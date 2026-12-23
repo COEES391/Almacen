@@ -1,3 +1,4 @@
+
 {
   "placeholderImages": [
     {
@@ -8,9 +9,9 @@
     },
     {
       "id": "login-background",
-      "description": "Fondo minimalista profesional con textura técnica clara",
-      "imageUrl": "https://images.unsplash.com/photo-1554034483-04fda0d3507b?q=80&w=1920&auto=format&fit=crop",
-      "imageHint": "white technical texture"
+      "description": "Mecánico vertiendo aceite de motor Mobil 1, tema automotriz profesional",
+      "imageUrl": "https://images.unsplash.com/photo-1517524006039-e8d449339052?q=80&w=1920&auto=format&fit=crop",
+      "imageHint": "engine oil pouring"
     },
     {
       "id": "avatar-admin",
