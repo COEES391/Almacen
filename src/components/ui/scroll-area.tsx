@@ -33,15 +33,17 @@ const ScrollBar = React.forwardRef<
     className={cn(
       "flex touch-none select-none transition-colors z-50",
       orientation === "vertical" &&
-        "h-full w-3 border-l border-l-transparent p-[2px]",
+        "h-full w-[14px] border-l border-l-transparent p-[2px]",
       orientation === "horizontal" &&
-        "h-3 flex-col border-t border-t-transparent p-[2px]",
+        "h-[14px] flex-col border-t border-t-transparent p-[2px]",
       className
     )}
     {...props}
   >
-    {/* El thumb ahora usa el color primario (Guinda) con mayor visibilidad */}
-    <ScrollAreaPrimitive.ScrollAreaThumb className="relative flex-1 rounded-full bg-primary shadow-sm transition-colors hover:bg-primary/80" />
+    {/* El thumb ahora tiene una altura mínima para ser más "largo" y visible */}
+    <ScrollAreaPrimitive.ScrollAreaThumb 
+      className="relative flex-1 rounded-full bg-primary shadow-sm transition-colors hover:bg-primary/80 min-h-[50px] min-w-[50px]" 
+    />
   </ScrollAreaPrimitive.ScrollAreaScrollbar>
 ))
 ScrollBar.displayName = ScrollAreaPrimitive.ScrollAreaScrollbar.displayName

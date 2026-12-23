@@ -58,20 +58,21 @@
     font-family: 'PT Sans', sans-serif;
   }
 
-  /* Estilos para las barras de desplazamiento internas (solo las que usemos con ScrollArea) */
+  /* Estilos para las barras de desplazamiento internas */
   ::-webkit-scrollbar {
-    width: 10px;
-    height: 10px;
+    width: 14px;
+    height: 14px;
   }
 
   ::-webkit-scrollbar-track {
-    background: transparent;
+    background: rgba(0, 0, 0, 0.05);
+    border-radius: 10px;
   }
 
   ::-webkit-scrollbar-thumb {
     background: #6A1B31 !important; /* Guinda */
     border-radius: 10px;
-    border: 2px solid rgba(255, 255, 255, 0.1);
+    border: 3px solid transparent;
     background-clip: padding-box;
   }
 
@@ -81,8 +82,8 @@
 
   /* Firefox */
   * {
-    scrollbar-width: thin;
-    scrollbar-color: #6A1B31 transparent;
+    scrollbar-width: auto;
+    scrollbar-color: #6A1B31 rgba(0, 0, 0, 0.05);
   }
 }
 
