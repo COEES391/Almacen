@@ -40,19 +40,21 @@
     background-position: center !important;
     background-attachment: fixed !important;
     background-repeat: no-repeat !important;
+    overflow: hidden; /* Quita la barra de toda la pantalla */
+    height: 100%;
   }
 
   body {
     @apply text-foreground bg-transparent;
     font-family: 'PT Sans', sans-serif;
-    min-height: 100vh;
-    overflow-x: hidden;
+    height: 100%;
+    overflow: hidden; /* Quita la barra de toda la pantalla */
   }
 
-  /* Estilos para la barra de desplazamiento global (Navegador) */
+  /* Estilos para las barras de desplazamiento internas */
   ::-webkit-scrollbar {
-    width: 10px;
-    height: 10px;
+    width: 8px;
+    height: 8px;
   }
 
   ::-webkit-scrollbar-track {
@@ -60,21 +62,32 @@
   }
 
   ::-webkit-scrollbar-thumb {
-    background: hsl(var(--primary) / 0.6);
+    background: hsl(var(--primary));
     border-radius: 10px;
     border: 2px solid transparent;
     background-clip: padding-box;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: hsl(var(--primary));
+    background: hsl(var(--primary) / 0.8);
     background-clip: padding-box;
   }
 
   /* Firefox */
   * {
     scrollbar-width: thin;
-    scrollbar-color: hsl(var(--primary) / 0.6) transparent;
+    scrollbar-color: hsl(var(--primary)) transparent;
+  }
+}
+
+@layer utilities {
+  /* Clase para ocultar barras de desplazamiento cuando sea necesario */
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
   }
 }
 
