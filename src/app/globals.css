@@ -10,13 +10,13 @@
     --card-foreground: 222 47% 11%;
     --popover: 0 0% 100%;
     --popover-foreground: 222 47% 11%;
-    --primary: 184 100% 10%; /* Verde Azulado muy oscuro #002b2d */
+    --primary: 184 100% 10%; /* Dark Teal #002b2d */
     --primary-foreground: 210 20% 98%;
     --secondary: 210 40% 96.1%;
     --secondary-foreground: 222 47% 11.2%;
     --muted: 210 40% 96.1% / 60%;
     --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 12 87% 56%; /* Naranja Lubatol #f05a30 */
+    --accent: 12 87% 56%; /* Lubatol Orange #f05a30 */
     --accent-foreground: 210 20% 98%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 210 20% 98%;

@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState } from 'react';
@@ -52,7 +51,7 @@ export function LoginForm() {
 
         toast({
           title: "Acceso autorizado",
-          description: `Bienvenido al sistema, ${userData.name}.`,
+          description: `Bienvenido, ${userData.name}.`,
         });
 
         router.push('/dashboard');
@@ -66,14 +65,14 @@ export function LoginForm() {
         toast({
           variant: "destructive",
           title: "Error de acceso",
-          description: "Las credenciales no coinciden con nuestros registros.",
+          description: "Credenciales incorrectas.",
         });
       }
     } catch (error) {
       toast({
         variant: "destructive",
         title: "Error de conexión",
-        description: "No se pudo sincronizar con el servidor central.",
+        description: "No se pudo conectar con el servidor.",
       });
     } finally {
       setIsLoading(false);
@@ -82,77 +81,73 @@ export function LoginForm() {
 
   return (
     <div className="flex flex-col items-center w-full">
-      {/* Header del Formulario */}
-      <div className="flex flex-col items-center mb-12">
-        <div className="bg-[#002b2d]/5 p-5 rounded-3xl mb-6">
-          <DropIcon className="h-12 w-12 text-[#002b2d] stroke-[2]" />
+      {/* Header Icon */}
+      <div className="flex flex-col items-center mb-10">
+        <div className="bg-[#f1f5f9] p-4 rounded-full mb-6">
+          <DropIcon className="h-10 w-10 text-[#002b2d]" />
         </div>
-        <h2 className="text-3xl font-black text-[#002b2d] tracking-tighter italic uppercase text-center">
+        <h2 className="text-2xl font-black text-[#002b2d] tracking-tighter italic uppercase text-center">
           Acceso al Sistema
         </h2>
-        <div className="h-1 w-12 bg-[#f05a30] rounded-full mt-2" />
+        <div className="h-1 w-10 bg-[#f05a30] rounded-full mt-2" />
       </div>
 
       <form onSubmit={handleLogin} className="w-full space-y-8">
         <div className="space-y-6">
-          <div className="space-y-2">
-            <Label className="text-[13px] font-black text-[#002b2d] uppercase tracking-widest ml-1">
+          <div className="space-y-3">
+            <Label className="text-[11px] font-black text-[#002b2d] uppercase tracking-[0.2em] ml-1">
               Nombre de Usuario
             </Label>
             <Input 
               type="text" 
-              placeholder="Ingresa tu ID" 
+              placeholder="admin" 
               required 
-              className="bg-[#f8fafc] border-2 border-transparent focus:border-[#f05a30]/20 focus:bg-white h-16 rounded-3xl px-6 text-[#002b2d] font-bold transition-all"
+              className="bg-[#f8fafc] border-none h-14 rounded-2xl px-6 text-[#002b2d] font-bold"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
             />
           </div>
 
-          <div className="space-y-2">
-            <Label className="text-[13px] font-black text-[#002b2d] uppercase tracking-widest ml-1">
+          <div className="space-y-3">
+            <Label className="text-[11px] font-black text-[#002b2d] uppercase tracking-[0.2em] ml-1">
               Código de Seguridad
             </Label>
             <div className="relative">
               <Input 
                 type={showPassword ? "text" : "password"} 
-                placeholder="Ingresa tu clave"
+                placeholder="•••••"
                 required 
-                className="bg-[#f8fafc] border-2 border-transparent focus:border-[#f05a30]/20 focus:bg-white h-16 rounded-3xl px-6 text-[#002b2d] font-bold pr-16 transition-all"
+                className="bg-[#f8fafc] border-none h-14 rounded-2xl px-6 text-[#002b2d] font-bold pr-14"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
               />
               <button 
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-6 top-1/2 -translate-y-1/2 text-[#94a3b8] hover:text-[#f05a30] transition-colors"
+                className="absolute right-5 top-1/2 -translate-y-1/2 text-muted-foreground/50 hover:text-[#f05a30]"
               >
-                {showPassword ? <EyeOff className="h-6 w-6" /> : <Eye className="h-6 w-6" />}
+                {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
               </button>
             </div>
           </div>
         </div>
 
-        <div className="pt-4">
+        <div className="pt-6">
           <Button 
             type="submit" 
-            className="w-full bg-[#f05a30] text-white hover:bg-[#d94826] h-16 rounded-3xl text-lg font-black uppercase italic shadow-xl shadow-[#f05a30]/30 transition-all active:scale-[0.98] gap-3" 
+            className="w-full bg-[#f05a30] text-white hover:bg-[#d94826] h-14 rounded-2xl text-md font-black uppercase italic gap-2 shadow-lg" 
             disabled={isLoading}
           >
             {isLoading ? (
-              <Loader2 className="h-6 w-6 animate-spin" />
+              <Loader2 className="h-5 w-5 animate-spin" />
             ) : (
               <>
-                <ShieldCheck className="h-5 w-5" />
+                <ShieldCheck className="h-4 w-4" />
                 Validar Acceso
               </>
             )}
           </Button>
         </div>
-
-        <p className="text-center text-[10px] text-muted-foreground font-bold uppercase tracking-widest mt-4">
-          Secure Cloud Authorization
-        </p>
       </form>
     </div>
   );
