@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useMemo } from 'react';
@@ -205,8 +204,8 @@ export default function DashboardPage() {
                 </Card>
             </div>
 
-            {/* Inventory List Section */}
-            <Card className="border-none shadow-md rounded-2xl bg-white overflow-hidden flex flex-col">
+            {/* Inventory List Section - Rectangular and complete view */}
+            <Card className="border-none shadow-md rounded-2xl bg-white overflow-hidden flex flex-col mb-8">
                 <CardHeader className="py-2 px-4 border-b bg-primary/5 flex-shrink-0">
                     <CardTitle className="text-[10px] font-black text-primary uppercase tracking-widest flex items-center gap-2">
                         <ClipboardList className="h-3 w-3" /> Catálogo de Existencias en Tiempo Real
@@ -227,8 +226,8 @@ export default function DashboardPage() {
                     </Button>
                 </div>
                 <CardContent className="p-0 flex-1 overflow-hidden">
-                    <ScrollArea type="always" className="h-[520px] w-full bg-white pr-4">
-                        <div className="p-4 space-y-3 pb-10">
+                    <ScrollArea type="always" className="h-[420px] w-full bg-white pr-4">
+                        <div className="p-4 space-y-3 pb-20">
                             {filteredProducts.map((product) => {
                                 const total = product.locations.reduce((s, l) => s + l.quantity, 0);
                                 const isOutOfStock = total === 0;
