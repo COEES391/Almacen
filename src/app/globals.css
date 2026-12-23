@@ -33,13 +33,15 @@
   }
 
   html {
-    /* FONDO TEMÁTICO DE ACEITE AUTOMOTRIZ CON FILTRO OSCURECIDO PARA CONTRASTE */
-    background-image: linear-gradient(rgba(106, 27, 49, 0.4), rgba(106, 27, 49, 0.2)), url('https://images.unsplash.com/photo-1517524006039-e8d449339052?q=80&w=1920&auto=format&fit=crop') !important;
+    /* FORZADO DE IMAGEN: ACEITE DE MOTOR VERTIÉNDOSE EN ALTA RESOLUCIÓN */
+    background-image: 
+      linear-gradient(rgba(106, 27, 49, 0.5), rgba(106, 27, 49, 0.3)), 
+      url('https://images.unsplash.com/photo-1517524006039-e8d449339052?q=80&w=1920&auto=format&fit=crop') !important;
     background-size: cover !important;
     background-position: center !important;
     background-attachment: fixed !important;
     background-repeat: no-repeat !important;
-    background-color: #6a1b31 !important; /* Respaldo Guinda Oficial */
+    background-color: #6a1b31 !important;
   }
 
   body {
@@ -84,22 +86,24 @@
 
 /* Efecto Cristal Institucional con bordes en Oro */
 .card, [role="dialog"], [data-sidebar="sidebar"], .bg-card, .bg-white {
-  background-color: rgba(255, 255, 255, 0.94) !important;
-  backdrop-filter: blur(16px) !important;
-  border: 1px solid rgba(188, 149, 92, 0.4) !important; /* Borde Oro Edomex más visible */
-  box-shadow: 0 8px 32px 0 rgba(106, 27, 49, 0.15) !important; /* Sombra en Guinda */
+  background-color: rgba(255, 255, 255, 0.9) !important;
+  backdrop-filter: blur(12px) !important;
+  border: 1px solid rgba(188, 149, 92, 0.4) !important;
+  box-shadow: 0 8px 32px 0 rgba(106, 27, 49, 0.2) !important;
 }
 
 .sidebar-container {
-  background-color: rgba(255, 255, 255, 0.88) !important;
-  backdrop-filter: blur(24px) !important;
+  background-color: rgba(255, 255, 255, 0.85) !important;
+  backdrop-filter: blur(20px) !important;
   border-right: 1px solid rgba(188, 149, 92, 0.3) !important;
 }
 
+/* Forzar transparencia en los layouts de Next.js */
 main, 
 .sidebar-wrapper, 
 [data-sidebar="wrapper"],
-.bg-background {
+.bg-background,
+#__next {
   background-color: transparent !important;
 }
 
