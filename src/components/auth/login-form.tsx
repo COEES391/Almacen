@@ -143,7 +143,7 @@ export function LoginForm() {
             ) : (
               <>
                 <ShieldCheck className="h-5 w-5" />
-                Validar Acceso
+                INICIAR SESIÓN
               </>
             )}
           </Button>
