@@ -4,7 +4,7 @@
 import { useState, useMemo } from 'react';
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { collection } from 'firebase/firestore';
-import { Loader2, Package, AlertTriangle, FileSpreadsheet, CheckCircle2, ChevronRight, Search, Box, XCircle, Warehouse } from 'lucide-react';
+import { Loader2, Package, AlertTriangle, FileSpreadsheet, CheckCircle2, Search, Box, XCircle, Warehouse, ClipboardList } from 'lucide-react';
 import type { Product } from '@/lib/definitions';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
@@ -111,7 +111,7 @@ export default function DashboardPage() {
     }
 
     return (
-        <div className="space-y-3 max-w-[1400px] mx-auto pb-6 no-scrollbar">
+        <div className="space-y-4 max-w-[1400px] mx-auto pb-6">
             <div className="flex items-center justify-between">
                 <h1 className="text-xl font-black text-white uppercase tracking-tighter italic">
                     <span className="border-l-4 border-accent pl-3">TABLERO DE ALMACÉN</span>
@@ -123,7 +123,7 @@ export default function DashboardPage() {
             </div>
 
             {/* Top Stats Section */}
-            <div className="grid grid-cols-1 lg:grid-cols-5 gap-3">
+            <div className="grid grid-cols-1 lg:grid-cols-5 gap-4">
                 <Card className="lg:col-span-3 border-none shadow-md rounded-2xl bg-white overflow-hidden">
                     <CardHeader className="py-2 px-4 border-b bg-primary/5">
                         <CardTitle className="text-[10px] font-black text-primary uppercase tracking-widest flex items-center gap-2">
@@ -205,9 +205,14 @@ export default function DashboardPage() {
                 </Card>
             </div>
 
-            {/* Inventory List Section */}
+            {/* Inventory List Section - Wrapped in a Rectangular Box consistent with top cards */}
             <Card className="border-none shadow-md rounded-2xl bg-white overflow-hidden">
-                <div className="p-3 border-b flex items-center justify-between bg-primary/5 gap-4">
+                <CardHeader className="py-2 px-4 border-b bg-primary/5">
+                    <CardTitle className="text-[10px] font-black text-primary uppercase tracking-widest flex items-center gap-2">
+                        <ClipboardList className="h-3 w-3" /> Catálogo de Existencias en Tiempo Real
+                    </CardTitle>
+                </CardHeader>
+                <div className="p-3 border-b flex items-center justify-between gap-4">
                     <div className="relative flex-1">
                         <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                         <Input 
@@ -222,8 +227,8 @@ export default function DashboardPage() {
                     </Button>
                 </div>
                 <CardContent className="p-0">
-                    <ScrollArea type="always" className="h-[520px] w-full px-4 py-4">
-                        <div className="space-y-2 pr-6">
+                    <ScrollArea type="always" className="h-[480px] w-full px-4 py-4">
+                        <div className="space-y-3 pr-6">
                             {filteredProducts.map((product) => {
                                 const total = product.locations.reduce((s, l) => s + l.quantity, 0);
                                 const isOutOfStock = total === 0;
@@ -231,7 +236,7 @@ export default function DashboardPage() {
                                 const unit = product.locations[0]?.unit || 'piezas';
                                 
                                 return (
-                                    <div key={product.id} className="flex items-center bg-white border border-muted/30 hover:border-primary/20 hover:shadow-sm transition-all rounded-xl p-3 gap-6 group">
+                                    <div key={product.id} className="flex items-center bg-white border border-muted/30 hover:border-primary/20 hover:shadow-md transition-all rounded-xl p-3 gap-6 group">
                                         <div className="w-14 h-14 bg-muted/20 rounded-lg flex items-center justify-center p-1 shrink-0 overflow-hidden shadow-sm">
                                             {product.imageUrl ? (
                                                 <img src={product.imageUrl} alt={product.name} className="h-full w-full object-contain" />
@@ -244,7 +249,7 @@ export default function DashboardPage() {
                                             <h3 className="text-[14px] font-black text-primary truncate uppercase tracking-tight group-hover:text-accent transition-colors">
                                                 {product.name}
                                             </h3>
-                                            <p className="text-[10px] font-bold text-muted-foreground mt-1 uppercase tracking-widest">
+                                            <p className="text-[10px] font-bold text-muted-foreground mt-1 uppercase tracking-widest bg-muted/40 w-fit px-2 rounded">
                                                 SKU: {product.sku}
                                             </p>
                                         </div>
@@ -275,8 +280,15 @@ export default function DashboardPage() {
                                     </div>
                                 );
                             })}
+                            
+                            {filteredProducts.length === 0 && (
+                                <div className="py-20 text-center opacity-30">
+                                    <Package className="h-16 w-16 mx-auto mb-4" />
+                                    <p className="font-black uppercase tracking-[0.2em]">Sin resultados</p>
+                                </div>
+                            )}
                         </div>
-                        <ScrollBar orientation="vertical" className="bg-muted/10 w-2.5" />
+                        <ScrollBar orientation="vertical" />
                     </ScrollArea>
                 </CardContent>
             </Card>
