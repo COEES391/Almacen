@@ -56,7 +56,6 @@ export function LoginForm() {
 
         router.push('/dashboard');
       } else {
-        // Fallback para admin por defecto si no hay base de datos poblada
         if (username === 'admin' && password === '12345') {
             setRole('Admin');
             router.push('/dashboard');
@@ -82,38 +81,38 @@ export function LoginForm() {
 
   return (
     <div className="flex flex-col items-center w-full">
-      {/* Icono de Gota Superior en Círculo */}
-      <div className="bg-[#eef2f3] p-4 rounded-full mb-6">
-        <DropIcon className="h-10 w-10 text-[#002b2d]" />
+      {/* Icono de Gota en Círculo (Igual a la imagen) */}
+      <div className="bg-[#eef5f5] p-5 rounded-full mb-8">
+        <DropIcon className="h-10 w-10 text-[#002b2d] stroke-[2]" />
       </div>
 
       <div className="text-center space-y-2 mb-10">
-        <h2 className="text-3xl font-black text-[#002b2d] tracking-tight">
+        <h2 className="text-4xl font-black text-[#002b2d] tracking-tighter">
           Iniciar sesión
         </h2>
-        <p className="text-muted-foreground font-medium text-sm">
+        <p className="text-[#64748b] font-medium text-sm">
           Ingresa tus credenciales para continuar.
         </p>
       </div>
 
       <form onSubmit={handleLogin} className="w-full space-y-6">
-        <div className="space-y-4">
+        <div className="space-y-5">
           <div className="space-y-2">
-            <Label className="text-sm font-black text-[#002b2d] uppercase tracking-tight">
+            <Label className="text-[15px] font-black text-[#002b2d]">
               Usuario
             </Label>
             <Input 
               type="text" 
               placeholder="Escribe tu usuario" 
               required 
-              className="bg-[#f8fafb] border-muted h-12 rounded-xl px-4 text-[#002b2d] font-medium"
+              className="bg-[#f1f5f9] border-none h-14 rounded-2xl px-5 text-[#002b2d] font-medium placeholder:text-[#94a3b8] focus-visible:ring-1 focus-visible:ring-[#002b2d]/20"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
             />
           </div>
 
           <div className="space-y-2">
-            <Label className="text-sm font-black text-[#002b2d] uppercase tracking-tight">
+            <Label className="text-[15px] font-black text-[#002b2d]">
               Contraseña
             </Label>
             <div className="relative">
@@ -121,14 +120,14 @@ export function LoginForm() {
                 type={showPassword ? "text" : "password"} 
                 placeholder="Escribe tu contraseña"
                 required 
-                className="bg-[#f8fafb] border-muted h-12 rounded-xl px-4 text-[#002b2d] font-medium pr-12"
+                className="bg-[#f1f5f9] border-none h-14 rounded-2xl px-5 text-[#002b2d] font-medium placeholder:text-[#94a3b8] pr-14 focus-visible:ring-1 focus-visible:ring-[#002b2d]/20"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
               />
               <button 
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-[#002b2d]"
+                className="absolute right-5 top-1/2 -translate-y-1/2 text-[#94a3b8] hover:text-[#002b2d] transition-colors"
               >
                 {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
               </button>
@@ -136,10 +135,10 @@ export function LoginForm() {
           </div>
         </div>
 
-        <div className="pt-4">
+        <div className="pt-6">
           <Button 
             type="submit" 
-            className="w-full bg-[#f05a30] text-white hover:bg-[#d94826] h-14 rounded-xl text-lg font-bold shadow-lg" 
+            className="w-full bg-[#f05a30] text-white hover:bg-[#d94826] h-16 rounded-2xl text-lg font-black shadow-lg shadow-[#f05a30]/20 transition-all active:scale-[0.98]" 
             disabled={isLoading}
           >
             {isLoading ? (
