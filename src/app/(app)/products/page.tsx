@@ -168,9 +168,10 @@ export default function ProductsPage() {
 
             <Card className="shadow-lg border-none overflow-hidden">
                 <CardContent className="p-0">
-                    <ScrollArea className="h-[650px] w-full pr-4">
+                    {/* Se añade type="always" y se aumenta la altura a 750px */}
+                    <ScrollArea type="always" className="h-[750px] w-full pr-4">
                         <ProductsTable products={filteredProducts} onEdit={handleEditProduct} role={role} />
-                        <ScrollBar orientation="vertical" className="bg-muted/10" />
+                        <ScrollBar orientation="vertical" className="bg-muted/30" />
                     </ScrollArea>
                 </CardContent>
             </Card>
