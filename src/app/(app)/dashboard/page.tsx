@@ -62,28 +62,28 @@ export default function DashboardPage() {
 
     return (
         <div className="flex flex-col gap-10">
-            {/* Page Title */}
+            {/* Page Title with side bar */}
             <div className="flex items-center gap-4">
                 <div className="w-1.5 h-10 bg-primary rounded-full" />
                 <h1 className="text-4xl font-black tracking-tight text-[#1a1f36]">Tablero de almacén</h1>
             </div>
 
-            {/* Quick Actions Buttons */}
+            {/* Quick Actions Buttons Row */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <Link href="/stock-in" className="w-full">
-                    <Button variant="outline" className="w-full h-24 text-xl font-bold gap-4 border-2 border-primary/20 bg-primary/5 hover:bg-primary/10 transition-all rounded-xl">
+                    <Button variant="outline" className="w-full h-24 text-xl font-bold gap-4 border-2 border-primary/20 bg-primary/5 hover:bg-primary/10 transition-all rounded-xl shadow-sm">
                         <ArrowDownToLine className="h-8 w-8 text-primary" />
                         Entrada de stock
                     </Button>
                 </Link>
                 <Link href="/stock-out" className="w-full">
-                    <Button variant="outline" className="w-full h-24 text-xl font-bold gap-4 border-2 border-muted hover:border-primary/30 transition-all rounded-xl">
+                    <Button variant="outline" className="w-full h-24 text-xl font-bold gap-4 border-2 border-muted hover:border-primary/30 transition-all rounded-xl shadow-sm">
                         <ArrowUpFromLine className="h-8 w-8 text-[#1a1f36]" />
                         Salida de stock
                     </Button>
                 </Link>
                 <Link href="/alerts" className="w-full">
-                    <Button variant="outline" className="w-full h-24 text-xl font-bold gap-4 border-2 border-accent/20 bg-accent/5 hover:bg-accent/10 transition-all text-accent rounded-xl justify-between px-6">
+                    <Button variant="outline" className="w-full h-24 text-xl font-bold gap-4 border-2 border-accent/20 bg-accent/5 hover:bg-accent/10 transition-all text-accent rounded-xl justify-between px-6 shadow-sm">
                         <div className="flex items-center gap-4">
                             <AlertTriangle className="h-8 w-8" />
                             <span>{lowStockProducts.length} alertas activas</span>

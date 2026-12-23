@@ -23,7 +23,6 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const { role } = useRole();
 
   useEffect(() => {
-    // Restoration system for interactivity
     const restoreInteraction = () => {
       document.body.style.pointerEvents = 'auto';
     };
@@ -59,7 +58,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         </div>
         <div className="flex items-center gap-4">
           <div className="hidden md:flex flex-col items-end">
-            <span className="text-xs font-bold text-[#1a1f36]">{role}</span>
+            <span className="text-xs font-bold text-[#1a1f36] uppercase tracking-widest opacity-60">Sistema v2.5</span>
           </div>
         </div>
       </header>
