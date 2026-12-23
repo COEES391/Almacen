@@ -12,6 +12,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { PieChart, Pie, Cell, ResponsiveContainer } from 'recharts';
 import { useToast } from '@/hooks/use-toast';
+import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
 import * as XLSX from 'xlsx';
 import {
     Dialog,
@@ -111,7 +112,6 @@ export default function DashboardPage() {
 
     return (
         <div className="space-y-3 max-w-[1200px] mx-auto pb-4 no-scrollbar">
-            {/* Header Compacto */}
             <div className="flex items-center justify-between">
                 <h1 className="section-title text-xl text-white">Tablero de almacén</h1>
                 <div className="flex items-center gap-1.5 bg-white/10 px-3 py-1 rounded-full border border-white/10">
@@ -120,9 +120,7 @@ export default function DashboardPage() {
                 </div>
             </div>
 
-            {/* Top Grid Compacto */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-                {/* Disponibilidad Compacta */}
                 <Card className="border-none shadow-sm rounded-xl overflow-hidden bg-white">
                     <CardHeader className="pb-0 pt-3 px-4">
                         <CardTitle className="section-title text-[11px] text-primary">Disponibilidad</CardTitle>
@@ -180,7 +178,6 @@ export default function DashboardPage() {
                     </CardContent>
                 </Card>
 
-                {/* Atención prioritaria Compacta */}
                 <Card className="border-none shadow-sm rounded-xl overflow-hidden bg-white">
                     <CardHeader className="pb-1 pt-3 px-4">
                         <CardTitle className="section-title text-[11px] text-primary">Atención prioritaria</CardTitle>
@@ -240,7 +237,6 @@ export default function DashboardPage() {
                 </Card>
             </div>
 
-            {/* Existencias Compactas */}
             <div className="space-y-2">
                 <Card className="border-none shadow-sm rounded-xl overflow-hidden bg-white">
                     <div className="p-2.5 border-b flex items-center justify-between gap-3 bg-white/50">
@@ -258,67 +254,69 @@ export default function DashboardPage() {
                             Excel
                         </Button>
                     </div>
-                    <CardContent className="p-2">
-                        <div className="space-y-1.5">
-                            {filteredProducts.map((product) => {
-                                const total = product.locations.reduce((s, l) => s + l.quantity, 0);
-                                const isOutOfStock = total === 0;
-                                const isLow = !isOutOfStock && total <= (product.minStockThreshold || 10);
-                                const unit = product.locations[0]?.unit || 'piezas';
-                                
-                                return (
-                                    <div key={product.id} className="flex items-center bg-white border border-[#f1f5f9] hover:border-primary/10 transition-all rounded-lg p-2 gap-3 group">
-                                        <div className="w-10 h-10 bg-[#f8fafc] rounded border flex items-center justify-center p-0.5 shrink-0 overflow-hidden shadow-sm">
-                                            {product.imageUrl ? (
-                                                <img src={product.imageUrl} alt={product.name} className="h-full w-full object-contain" />
-                                            ) : (
-                                                <Package className="h-5 w-5 text-muted-foreground/20" />
-                                            )}
-                                        </div>
-                                        
-                                        <div className="flex-1 min-w-0">
-                                            <h3 className="text-[12px] font-black text-[#1a1f36] truncate leading-tight group-hover:text-primary transition-colors">{product.name}</h3>
-                                            <p className="text-[8px] font-bold text-muted-foreground mt-0.5 uppercase tracking-widest bg-muted/40 w-fit px-1 rounded">SKU: {product.sku}</p>
-                                        </div>
+                    <CardContent className="p-0">
+                        <ScrollArea className="h-[480px] w-full px-2 py-2">
+                            <div className="space-y-1.5 pr-4">
+                                {filteredProducts.map((product) => {
+                                    const total = product.locations.reduce((s, l) => s + l.quantity, 0);
+                                    const isOutOfStock = total === 0;
+                                    const isLow = !isOutOfStock && total <= (product.minStockThreshold || 10);
+                                    const unit = product.locations[0]?.unit || 'piezas';
+                                    
+                                    return (
+                                        <div key={product.id} className="flex items-center bg-white border border-[#f1f5f9] hover:border-primary/10 transition-all rounded-lg p-2 gap-3 group">
+                                            <div className="w-10 h-10 bg-[#f8fafc] rounded border flex items-center justify-center p-0.5 shrink-0 overflow-hidden shadow-sm">
+                                                {product.imageUrl ? (
+                                                    <img src={product.imageUrl} alt={product.name} className="h-full w-full object-contain" />
+                                                ) : (
+                                                    <Package className="h-5 w-5 text-muted-foreground/20" />
+                                                )}
+                                            </div>
+                                            
+                                            <div className="flex-1 min-w-0">
+                                                <h3 className="text-[12px] font-black text-[#1a1f36] truncate leading-tight group-hover:text-primary transition-colors">{product.name}</h3>
+                                                <p className="text-[8px] font-bold text-muted-foreground mt-0.5 uppercase tracking-widest bg-muted/40 w-fit px-1 rounded">SKU: {product.sku}</p>
+                                            </div>
 
-                                        <div className="hidden sm:flex px-3 border-x border-[#f1f5f9] flex-col justify-center h-8 min-w-[100px]">
-                                            <span className="text-[7px] font-black text-muted-foreground uppercase leading-none">Bodega</span>
-                                            <span className="font-black text-[#1a1f36] uppercase text-[9px] mt-0.5 truncate">
-                                                {product.locations[0]?.warehouse || 'OFICINA 1'}
-                                            </span>
-                                        </div>
+                                            <div className="hidden sm:flex px-3 border-x border-[#f1f5f9] flex-col justify-center h-8 min-w-[100px]">
+                                                <span className="text-[7px] font-black text-muted-foreground uppercase leading-none">Bodega</span>
+                                                <span className="font-black text-[#1a1f36] uppercase text-[9px] mt-0.5 truncate">
+                                                    {product.locations[0]?.warehouse || 'OFICINA 1'}
+                                                </span>
+                                            </div>
 
-                                        <div className="flex items-baseline gap-1 px-2 min-w-[70px] justify-end">
-                                            <span className={cn("text-lg font-black", isOutOfStock ? "text-red-500" : "text-[#1a1f36]")}>{total}</span>
-                                            <span className="text-[8px] font-black text-[#1a1f36] lowercase">{unit}</span>
-                                        </div>
+                                            <div className="flex items-baseline gap-1 px-2 min-w-[70px] justify-end">
+                                                <span className={cn("text-lg font-black", isOutOfStock ? "text-red-500" : "text-[#1a1f36]")}>{total}</span>
+                                                <span className="text-[8px] font-black text-[#1a1f36] lowercase">{unit}</span>
+                                            </div>
 
-                                        <div className="shrink-0 min-w-[90px] flex justify-end">
-                                            <Badge className={cn(
-                                                "px-2 py-0.5 rounded-full font-black text-[8px] gap-1 border-none shadow-none uppercase tracking-tighter",
-                                                isOutOfStock ? "bg-red-100 text-red-700" : 
-                                                isLow ? "bg-orange-100 text-orange-700" : 
-                                                "bg-[#e7f5ed] text-[#2d9d5c]"
-                                            )}>
-                                                {isOutOfStock ? 'Sin stock' : isLow ? 'Bajo' : 'OK'}
-                                            </Badge>
+                                            <div className="shrink-0 min-w-[90px] flex justify-end">
+                                                <Badge className={cn(
+                                                    "px-2 py-0.5 rounded-full font-black text-[8px] gap-1 border-none shadow-none uppercase tracking-tighter",
+                                                    isOutOfStock ? "bg-red-100 text-red-700" : 
+                                                    isLow ? "bg-orange-100 text-orange-700" : 
+                                                    "bg-[#e7f5ed] text-[#2d9d5c]"
+                                                )}>
+                                                    {isOutOfStock ? 'Sin stock' : isLow ? 'Bajo' : 'OK'}
+                                                </Badge>
+                                            </div>
                                         </div>
+                                    );
+                                })}
+
+                                {filteredProducts.length === 0 && (
+                                    <div className="py-10 text-center space-y-1 opacity-30">
+                                        <Search className="h-8 w-8 mx-auto text-muted-foreground" />
+                                        <p className="font-black text-[10px] uppercase tracking-widest">Sin resultados</p>
                                     </div>
-                                );
-                            })}
-
-                            {filteredProducts.length === 0 && (
-                                <div className="py-10 text-center space-y-1 opacity-30">
-                                    <Search className="h-8 w-8 mx-auto text-muted-foreground" />
-                                    <p className="font-black text-[10px] uppercase tracking-widest">Sin resultados</p>
-                                </div>
-                            )}
-                        </div>
+                                )}
+                            </div>
+                            <ScrollBar orientation="vertical" className="bg-muted/10 w-2.5" />
+                        </ScrollArea>
                     </CardContent>
                 </Card>
             </div>
 
-            {/* Modal de Alertas (Sin cambios en funcionalidad) */}
             <Dialog open={isAlertsOpen} onOpenChange={setIsAlertsOpen}>
                 <DialogContent className="max-w-xl overflow-hidden flex flex-col p-0 shadow-2xl border-primary/20">
                     <DialogHeader className={cn("p-4 border-b", alertFilter === 'none' ? "bg-red-50" : alertFilter === 'low' ? "bg-orange-50" : "bg-primary/5")}>

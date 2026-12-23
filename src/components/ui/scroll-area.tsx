@@ -40,7 +40,6 @@ const ScrollBar = React.forwardRef<
     )}
     {...props}
   >
-    {/* El thumb ahora tiene una altura mínima para ser más "largo" y visible */}
     <ScrollAreaPrimitive.ScrollAreaThumb 
       className="relative flex-1 rounded-full bg-primary shadow-sm transition-colors hover:bg-primary/80 min-h-[50px] min-w-[50px]" 
     />
