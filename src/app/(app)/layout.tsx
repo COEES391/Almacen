@@ -11,29 +11,32 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
   return (
     <SidebarProvider defaultOpen={true}>
-      <div className="min-h-screen flex w-full bg-[#f4f7fa] overflow-hidden no-scrollbar">
-        <Sidebar className="border-r bg-white w-52 shrink-0 no-scrollbar">
+      <div className="min-h-screen flex w-full bg-transparent overflow-hidden no-scrollbar">
+        <Sidebar className="border-r bg-white/90 backdrop-blur-md w-64 shrink-0 no-scrollbar">
           <SidebarHeader className="p-4 pt-6 pb-2">
             <Link href="/dashboard" className="flex items-center gap-2.5">
               <div className="bg-primary/5 p-1 rounded-lg">
-                <Logo className="h-5 w-5 text-primary" />
+                <Logo className="h-6 w-6 text-primary" />
               </div>
-              <span className="text-base font-bold tracking-tight text-[#1a1f36]">LUBATOL PRO</span>
+              <span className="text-xl font-black tracking-tighter text-[#1a1f36]">LUBATOL PRO</span>
             </Link>
           </SidebarHeader>
           <SidebarContent className="px-2 pt-4 no-scrollbar">
             <SideNav role={role} />
           </SidebarContent>
-          <SidebarFooter className="p-4 border-t bg-white flex flex-row items-center gap-2">
-             <div className="h-6 w-6 rounded-full bg-[#1a1f36] flex items-center justify-center">
-                <span className="text-white text-[8px] font-bold">N</span>
+          <SidebarFooter className="p-4 border-t bg-white/50 flex flex-row items-center gap-2">
+             <div className="h-8 w-8 rounded-full bg-[#1a1f36] flex items-center justify-center">
+                <span className="text-white text-[10px] font-black">L</span>
              </div>
-             <span className="text-[8px] font-bold text-muted-foreground/60 uppercase tracking-widest">
-               LUBATOL PRO V1.0
-             </span>
+             <div className="flex flex-col">
+               <span className="text-[10px] font-black text-[#1a1f36] leading-none uppercase">Lubatol Pro</span>
+               <span className="text-[8px] font-bold text-muted-foreground/60 uppercase tracking-widest mt-1">
+                 Versión 1.0
+               </span>
+             </div>
           </SidebarFooter>
         </Sidebar>
-        <main className="flex-1 flex flex-col overflow-hidden no-scrollbar">
+        <main className="flex-1 flex flex-col overflow-hidden no-scrollbar bg-black/5">
           <div className="flex-1 overflow-y-auto p-4 sm:p-6 no-scrollbar">
             {children}
           </div>
