@@ -81,51 +81,50 @@ export function LoginForm() {
   };
 
   return (
-    <div className="flex flex-col items-center w-full">
-      {/* Icono de Gota Superior */}
-      <div className="flex flex-col items-center mb-8">
-        <div className="bg-[#f1f5f9] p-4 rounded-full mb-4">
-          <DropIcon className="h-10 w-10 text-[#002b2d]" />
-        </div>
-        <h2 className="text-2xl font-black text-[#002b2d] tracking-tighter italic uppercase text-center leading-none">
+    <div className="flex flex-col w-full animate-in fade-in slide-in-from-bottom-4 duration-700">
+      <div className="flex flex-col mb-10">
+        <h2 className="text-3xl font-black text-[#1a1f36] tracking-tighter italic uppercase leading-none">
           Iniciar Sesión
         </h2>
-        <div className="h-1 w-10 bg-[#f05a30] rounded-full mt-2" />
+        <div className="h-1.5 w-12 bg-accent rounded-full mt-3 shadow-[0_4px_12px_rgba(240,90,48,0.3)]" />
+        <p className="mt-4 text-xs font-bold text-muted-foreground uppercase tracking-wider">
+          Ingrese sus credenciales de almacén.
+        </p>
       </div>
 
       <form onSubmit={handleLogin} className="w-full space-y-6">
         <div className="space-y-4">
           <div className="space-y-2">
-            <Label className="text-[10px] font-black text-[#002b2d]/50 uppercase tracking-widest ml-1">
-              Usuario
+            <Label className="text-[10px] font-black text-primary/40 uppercase tracking-widest ml-1">
+              Usuario de Sistema
             </Label>
             <Input 
               type="text" 
               placeholder="admin" 
               required 
-              className="bg-[#f8fafc] border-muted h-12 rounded-xl px-5 text-[#002b2d] font-bold text-md focus:ring-2 focus:ring-[#f05a30]"
+              className="bg-[#f8fafc] border-[#f1f5f9] h-14 rounded-2xl px-6 text-primary font-bold text-md focus:ring-2 focus:ring-accent/20 focus:border-accent transition-all"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
             />
           </div>
 
           <div className="space-y-2">
-            <Label className="text-[10px] font-black text-[#002b2d]/50 uppercase tracking-widest ml-1">
-              Contraseña
+            <Label className="text-[10px] font-black text-primary/40 uppercase tracking-widest ml-1">
+              Contraseña Segura
             </Label>
             <div className="relative">
               <Input 
                 type={showPassword ? "text" : "password"} 
                 placeholder="•••••"
                 required 
-                className="bg-[#f8fafc] border-muted h-12 rounded-xl px-5 text-[#002b2d] font-bold text-md pr-12 focus:ring-2 focus:ring-[#f05a30]"
+                className="bg-[#f8fafc] border-[#f1f5f9] h-14 rounded-2xl px-6 text-primary font-bold text-md pr-14 focus:ring-2 focus:ring-accent/20 focus:border-accent transition-all"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
               />
               <button 
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-[#002b2d]/20 hover:text-[#f05a30]"
+                className="absolute right-5 top-1/2 -translate-y-1/2 text-primary/20 hover:text-accent transition-colors"
               >
                 {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
               </button>
@@ -133,27 +132,33 @@ export function LoginForm() {
           </div>
         </div>
 
-        <div className="pt-4">
+        <div className="pt-6">
           <Button 
             type="submit" 
-            className="w-full bg-[#f05a30] text-white hover:bg-[#d94826] h-14 rounded-xl text-md font-black uppercase italic gap-2 shadow-lg transition-transform active:scale-[0.98]" 
+            className="w-full bg-accent text-white hover:bg-accent/90 h-16 rounded-2xl text-lg font-black uppercase italic gap-3 shadow-[0_10px_25px_-5px_rgba(240,90,48,0.4)] transition-all active:scale-[0.97]" 
             disabled={isLoading}
           >
             {isLoading ? (
-              <Loader2 className="h-5 w-5 animate-spin" />
+              <Loader2 className="h-6 w-6 animate-spin" />
             ) : (
               <>
-                <ShieldCheck className="h-4 w-4" />
-                Validar Acceso
+                <ShieldCheck className="h-5 w-5" />
+                Acceder al Inventario
               </>
             )}
           </Button>
         </div>
       </form>
 
-      <p className="mt-10 text-[9px] font-bold text-[#002b2d]/20 uppercase tracking-widest">
-        lubatol pro © v1.0
-      </p>
+      <div className="mt-12 pt-8 border-t border-muted/50 flex items-center justify-between">
+        <p className="text-[10px] font-black text-primary/20 uppercase tracking-widest italic">
+          Lubatol Pro v1.0
+        </p>
+        <div className="flex gap-2">
+          <div className="h-1.5 w-1.5 rounded-full bg-green-500 animate-pulse" />
+          <span className="text-[8px] font-black text-muted-foreground uppercase tracking-widest">Servidor Activo</span>
+        </div>
+      </div>
     </div>
   );
 }
