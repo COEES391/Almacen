@@ -41,7 +41,7 @@ const ScrollBar = React.forwardRef<
     {...props}
   >
     <ScrollAreaPrimitive.ScrollAreaThumb 
-      className="relative flex-1 rounded-full bg-primary shadow-sm transition-colors hover:bg-primary/80 min-h-[50px] min-w-[50px]" 
+      className="relative flex-1 rounded-full bg-accent shadow-md transition-colors hover:bg-accent/80 min-h-[50px] min-w-[50px]" 
     />
   </ScrollAreaPrimitive.ScrollAreaScrollbar>
 ))
