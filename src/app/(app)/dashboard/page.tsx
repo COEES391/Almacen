@@ -1,41 +1,22 @@
+
 'use client';
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { collection } from 'firebase/firestore';
-import { Loader2, Box, Package, AlertTriangle, FileSpreadsheet, FileText, MoreHorizontal } from 'lucide-react';
+import { Loader2, Package, AlertTriangle, FileSpreadsheet, FileText, CheckCircle2, ChevronRight, Search, Box } from 'lucide-react';
 import type { Product } from '@/lib/definitions';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import { ProductForm } from '@/components/products/product-form';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-} from '@/components/ui/dialog';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { PieChart, Pie, Cell, ResponsiveContainer, Text } from 'recharts';
+import Link from 'next/link';
 
 export default function DashboardPage() {
     const db = useFirestore();
-    const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
-    const [isDialogOpen, setIsDialogOpen] = useState(false);
+    const [searchTerm, setSearchTerm] = useState('');
 
     const productsQuery = useMemoFirebase(() => {
         if (!db) return null;
@@ -45,15 +26,27 @@ export default function DashboardPage() {
     const { data: productsData, isLoading } = useCollection<Product>(productsQuery);
     const products = productsData || [];
 
-    const lowStockCount = products.filter(p => {
+    const lowStockProducts = products.filter(p => {
         const total = p.locations.reduce((s, l) => s + l.quantity, 0);
         return total <= (p.minStockThreshold || 10);
-    }).length;
+    });
 
-    const handleEdit = (product: Product) => {
-        setSelectedProduct(product);
-        setIsDialogOpen(true);
-    };
+    const lowStockCount = lowStockProducts.length;
+    const sufficientStockCount = products.length - lowStockCount;
+
+    const filteredProducts = useMemo(() => {
+        if (!searchTerm) return products;
+        const term = searchTerm.toLowerCase();
+        return products.filter(p => 
+            p.name.toLowerCase().includes(term) || 
+            p.sku.toLowerCase().includes(term)
+        );
+    }, [products, searchTerm]);
+
+    const chartData = [
+        { name: 'Poco stock', value: lowStockCount, color: '#f59e0b' },
+        { name: 'Suficiente', value: sufficientStockCount, color: '#3b82f6' },
+    ];
 
     if (isLoading) {
         return (
@@ -64,191 +57,196 @@ export default function DashboardPage() {
     }
 
     return (
-        <div className="space-y-6 max-w-7xl mx-auto">
-            {/* Header Section con ilustración a la izquierda */}
-            <Card className="border-none shadow-sm overflow-hidden bg-[#f3f4f6]">
-                <CardContent className="p-0 flex items-center">
-                    <div className="p-8 flex items-center gap-4 sm:gap-8 w-full">
-                         {/* Ilustración técnica en el lado IZQUIERDO */}
-                         <div className="flex items-end gap-2 shrink-0">
-                            <div className="w-14 h-14 sm:w-20 sm:h-20 bg-white shadow-sm border-2 border-dashed border-primary/20 rounded-full flex items-center justify-center">
-                                <Package className="h-7 w-7 sm:h-10 sm:w-10 text-primary/60" />
-                            </div>
-                            <div className="w-10 h-16 sm:w-14 sm:h-28 bg-white shadow-sm border-2 border-dashed border-primary/20 rounded-t-xl flex items-center justify-center">
-                                <Box className="h-5 w-5 sm:h-7 sm:w-7 text-primary/60" />
-                            </div>
-                         </div>
-                        
-                        <div className="space-y-2">
-                            <div className="flex items-center gap-3">
-                                <div className="w-1 h-8 bg-primary rounded-full" />
-                                <h1 className="text-3xl sm:text-4xl font-black text-[#1a1f36] tracking-tight">Inventario actual</h1>
-                            </div>
-                            <p className="text-[#4b5563] font-medium text-lg">Lista sincronizada en tiempo real.</p>
-                        </div>
-                    </div>
-                </CardContent>
-            </Card>
+        <div className="space-y-8 max-w-[1400px] mx-auto">
+            {/* Header */}
+            <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                    <div className="w-1.5 h-8 bg-primary rounded-full" />
+                    <h1 className="text-3xl font-black text-[#1a1f36] tracking-tight">Tablero de almacén</h1>
+                </div>
+                <div className="flex items-center gap-2 bg-white px-4 py-2 rounded-full shadow-sm border border-muted">
+                    <div className="h-2.5 w-2.5 rounded-full bg-[#22c55e] animate-pulse" />
+                    <span className="text-xs font-bold text-[#1a1f36]">Sincronizado en tiempo real</span>
+                </div>
+            </div>
 
-            {/* Stats Section */}
-            <Card className="border-none shadow-sm">
-                <CardContent className="p-0 grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x">
-                    <div className="p-8 flex items-center gap-6">
-                        <div className="bg-muted p-4 rounded-xl">
-                            <Package className="h-8 w-8 text-[#1a1f36]" />
+            {/* Top Grid: Disponibilidad & Atención prioritaria */}
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                {/* Disponibilidad Chart */}
+                <Card className="lg:col-span-2 border-none shadow-sm overflow-hidden">
+                    <CardHeader className="pb-0 pt-6 px-8">
+                        <div className="flex items-center gap-2">
+                            <div className="w-1 h-5 bg-primary rounded-full" />
+                            <CardTitle className="text-xl font-bold text-[#1a1f36]">Disponibilidad</CardTitle>
                         </div>
-                        <div>
-                            <div className="text-4xl font-black text-[#1a1f36]">{products.length}</div>
-                            <div className="text-sm font-bold text-muted-foreground uppercase tracking-wider">Productos totales</div>
+                    </CardHeader>
+                    <CardContent className="p-8 flex flex-col md:flex-row items-center gap-8">
+                        <div className="relative h-64 w-64 shrink-0">
+                            <ResponsiveContainer width="100%" height="100%">
+                                <PieChart>
+                                    <Pie
+                                        data={chartData}
+                                        cx="50%"
+                                        cy="50%"
+                                        innerRadius={75}
+                                        outerRadius={100}
+                                        paddingAngle={0}
+                                        dataKey="value"
+                                        stroke="none"
+                                    >
+                                        {chartData.map((entry, index) => (
+                                            <Cell key={`cell-${index}`} fill={entry.color} />
+                                        ))}
+                                    </Pie>
+                                </PieChart>
+                            </ResponsiveContainer>
+                            <div className="absolute inset-0 flex flex-col items-center justify-center">
+                                <span className="text-5xl font-black text-[#1a1f36] leading-none">{products.length}</span>
+                                <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider mt-1">Productos totales</span>
+                            </div>
                         </div>
-                    </div>
-                    <div className="p-8 flex items-center gap-6">
-                        <div className="bg-muted p-4 rounded-xl">
-                            <Box className="h-8 w-8 text-[#1a1f36]" />
+                        <div className="space-y-6 flex-1">
+                            <div className="flex items-start gap-4">
+                                <div className="h-4 w-4 rounded bg-[#f59e0b] mt-1" />
+                                <div>
+                                    <div className="text-lg font-black text-[#1a1f36]">{lowStockCount} artículos con poco stock</div>
+                                    <div className="text-sm font-bold text-muted-foreground">≈ {Math.round((lowStockCount/products.length)*100 || 0)}%</div>
+                                </div>
+                            </div>
+                            <div className="flex items-start gap-4">
+                                <div className="h-4 w-4 rounded bg-[#3b82f6] mt-1" />
+                                <div>
+                                    <div className="text-lg font-black text-[#1a1f36]">{sufficientStockCount} artículos con stock suficiente</div>
+                                    <div className="text-sm font-bold text-muted-foreground">≈ {Math.round((sufficientStockCount/products.length)*100 || 0)}%</div>
+                                </div>
+                            </div>
                         </div>
-                        <div>
-                            <div className="text-4xl font-black text-[#1a1f36]">{lowStockCount}</div>
-                            <div className="text-sm font-bold text-muted-foreground uppercase tracking-wider">Artículos con poco stock</div>
-                        </div>
-                    </div>
-                    <div className="p-8 flex items-center gap-6">
-                        <div className="bg-muted p-4 rounded-xl">
-                            <AlertTriangle className="h-8 w-8 text-primary" />
-                        </div>
-                        <div>
-                            <div className="text-4xl font-black text-primary">32</div>
-                            <div className="text-sm font-bold text-muted-foreground uppercase tracking-wider">Alertas activas</div>
-                        </div>
-                    </div>
-                </CardContent>
-            </Card>
+                    </CardContent>
+                </Card>
 
-            {/* Main Table Card con SCROLLBAR A LA IZQUIERDA */}
-            <Card className="border-none shadow-sm overflow-hidden bg-white">
-                <div className="p-6 border-b flex items-center justify-between bg-white">
+                {/* Atención prioritaria */}
+                <Card className="border-none shadow-sm overflow-hidden">
+                    <CardHeader className="pb-4 pt-6 px-8">
+                        <div className="flex items-center gap-2">
+                            <div className="w-1 h-5 bg-primary rounded-full" />
+                            <CardTitle className="text-xl font-bold text-[#1a1f36]">Atención prioritaria</CardTitle>
+                        </div>
+                    </CardHeader>
+                    <CardContent className="p-6 space-y-4">
+                        <div className="bg-[#fef2f2] p-5 rounded-2xl flex items-center justify-between group border border-primary/5">
+                            <div className="flex items-center gap-4">
+                                <div className="bg-white p-3 rounded-xl shadow-sm">
+                                    <Box className="h-6 w-6 text-[#f59e0b]" />
+                                </div>
+                                <div className="max-w-[120px]">
+                                    <div className="text-sm font-black text-[#1a1f36] leading-tight">{lowStockCount} artículos con poco stock</div>
+                                </div>
+                            </div>
+                            <Button variant="default" size="sm" className="bg-primary hover:bg-primary/90 rounded-lg h-9 px-4 font-bold text-xs" asChild>
+                                <Link href="/alerts">Revisar <ChevronRight className="ml-1 h-4 w-4" /></Link>
+                            </Button>
+                        </div>
+                        <div className="bg-[#fff7ed] p-5 rounded-2xl flex items-center justify-between group border border-orange-100">
+                            <div className="flex items-center gap-4">
+                                <div className="bg-white p-3 rounded-xl shadow-sm">
+                                    <AlertTriangle className="h-6 w-6 text-primary" />
+                                </div>
+                                <div className="max-w-[120px]">
+                                    <div className="text-sm font-black text-[#1a1f36] leading-tight">32 alertas activas</div>
+                                </div>
+                            </div>
+                            <Button variant="default" size="sm" className="bg-primary hover:bg-primary/90 rounded-lg h-9 px-4 font-bold text-xs" asChild>
+                                <Link href="/alerts">Revisar <ChevronRight className="ml-1 h-4 w-4" /></Link>
+                            </Button>
+                        </div>
+                    </CardContent>
+                </Card>
+            </div>
+
+            {/* Consulta de existencias */}
+            <div className="space-y-6">
+                <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                        <div className="w-1 h-6 bg-primary rounded-full" />
-                        <h2 className="text-2xl font-black text-[#1a1f36]">Existencias</h2>
-                    </div>
-                    <div className="flex items-center gap-3">
-                        <Button variant="outline" className="border-green-600/30 text-green-700 hover:bg-green-50 font-bold gap-2 h-9">
-                            <FileSpreadsheet className="h-4 w-4" />
-                            Exportar Excel
-                        </Button>
-                        <Button variant="outline" className="border-primary/30 text-primary hover:bg-red-50 font-bold gap-2 h-9">
-                            <FileText className="h-4 w-4" />
-                            Exportar PDF
-                        </Button>
+                        <div className="w-1.5 h-8 bg-primary rounded-full" />
+                        <h2 className="text-2xl font-black text-[#1a1f36]">Consulta de existencias</h2>
                     </div>
                 </div>
-                <CardContent className="p-0">
-                    {/* Contenedor con scrollbar en el lado IZQUIERDO mediante direction: rtl */}
-                    <div 
-                        className="overflow-y-auto max-h-[600px] border-l-4 border-muted/5" 
-                        style={{ direction: 'rtl' }}
-                    >
-                        {/* Restauramos la dirección ltr para el contenido interno de la tabla */}
-                        <div style={{ direction: 'ltr' }} className="p-4">
-                            <div className="overflow-x-auto">
-                                <Table>
-                                    <TableHeader className="bg-[#f9fafb] sticky top-0 z-10 shadow-sm">
-                                        <TableRow className="hover:bg-transparent border-none">
-                                            <TableHead className="font-bold text-[#4b5563] uppercase text-xs">Imagen</TableHead>
-                                            <TableHead className="font-bold text-[#4b5563] uppercase text-xs">Producto</TableHead>
-                                            <TableHead className="font-bold text-[#4b5563] uppercase text-xs">SKU</TableHead>
-                                            <TableHead className="font-bold text-[#4b5563] uppercase text-xs">Proveedor</TableHead>
-                                            <TableHead className="font-bold text-[#4b5563] uppercase text-xs">Almacén</TableHead>
-                                            <TableHead className="text-right font-bold text-[#4b5563] uppercase text-xs">Cantidad</TableHead>
-                                            <TableHead className="font-bold text-[#4b5563] uppercase text-xs">Estado</TableHead>
-                                            <TableHead className="text-right font-bold text-[#4b5563] uppercase text-xs">Acciones</TableHead>
-                                        </TableRow>
-                                    </TableHeader>
-                                    <TableBody>
-                                        {products.map((product) => {
-                                            const total = product.locations.reduce((s, l) => s + l.quantity, 0);
-                                            const isLow = total <= (product.minStockThreshold || 10);
-                                            return (
-                                                <TableRow key={product.id} className="hover:bg-[#f9fafb] border-b transition-colors">
-                                                    <TableCell>
-                                                        <div className="w-16 h-12 bg-white rounded border flex items-center justify-center p-1 overflow-hidden shadow-sm">
-                                                            {product.imageUrl ? (
-                                                                <img src={product.imageUrl} alt={product.name} className="h-full w-full object-contain" />
-                                                            ) : (
-                                                                <Package className="h-6 w-6 text-muted-foreground/30" />
-                                                            )}
-                                                        </div>
-                                                    </TableCell>
-                                                    <TableCell className="font-black text-[#1a1f36]">{product.name}</TableCell>
-                                                    <TableCell>
-                                                        <Badge variant="secondary" className="bg-[#f3f4f6] text-[#4b5563] border-none font-bold">
-                                                            {product.sku}
-                                                        </Badge>
-                                                    </TableCell>
-                                                    <TableCell className="font-medium text-[#4b5563]">{product.supplier}</TableCell>
-                                                    <TableCell className="font-medium text-[#4b5563] uppercase text-[10px] leading-tight max-w-[120px]">
-                                                        {product.locations[0]?.warehouse || 'Almacén 1'}
-                                                    </TableCell>
-                                                    <TableCell className="text-right font-black text-[#1a1f36]">
-                                                        {total} piezas
-                                                    </TableCell>
-                                                    <TableCell>
-                                                        <Badge className={cn(
-                                                            "px-3 py-1 rounded-full font-bold text-[11px] gap-2 border-none",
-                                                            isLow ? "bg-red-100 text-red-700" : "bg-[#e7f5ed] text-[#2d9d5c]"
-                                                        )}>
-                                                            <div className={cn("h-2 w-2 rounded-full", isLow ? "bg-red-600" : "bg-[#2d9d5c]")} />
-                                                            {isLow ? 'Stock bajo' : 'En stock'}
-                                                        </Badge>
-                                                    </TableCell>
-                                                    <TableCell className="text-right">
-                                                        <DropdownMenu>
-                                                            <DropdownMenuTrigger asChild>
-                                                                <Button variant="ghost" size="icon" className="h-8 w-8 text-[#1a1f36]">
-                                                                    <MoreHorizontal className="h-5 w-5" />
-                                                                </Button>
-                                                            </DropdownMenuTrigger>
-                                                            <DropdownMenuContent align="end">
-                                                                <DropdownMenuItem onClick={() => handleEdit(product)}>
-                                                                    Editar Ficha
-                                                                </DropdownMenuItem>
-                                                            </DropdownMenuContent>
-                                                        </DropdownMenu>
-                                                    </TableCell>
-                                                </TableRow>
-                                            );
-                                        })}
-                                    </TableBody>
-                                </Table>
-                            </div>
+
+                <Card className="border-none shadow-sm overflow-hidden bg-white">
+                    <div className="p-6 border-b flex flex-col md:flex-row items-center justify-between gap-4">
+                        <div className="relative w-full md:w-[400px]">
+                            <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                            <Input 
+                                placeholder="Buscar por producto o SKU" 
+                                className="pl-11 h-12 bg-[#f8fafc] border-muted rounded-xl"
+                                value={searchTerm}
+                                onChange={(e) => setSearchTerm(e.target.value)}
+                            />
+                        </div>
+                        <div className="flex items-center gap-3 w-full md:w-auto">
+                            <Button variant="outline" className="flex-1 md:flex-none border-[#2d9d5c]/30 text-[#2d9d5c] hover:bg-[#e7f5ed] font-bold gap-2 h-11 px-6 rounded-xl">
+                                <FileSpreadsheet className="h-4 w-4" />
+                                Exportar Excel
+                            </Button>
+                            <Button variant="outline" className="flex-1 md:flex-none border-primary/30 text-primary hover:bg-[#fde7ec] font-bold gap-2 h-11 px-6 rounded-xl">
+                                <FileText className="h-4 w-4" />
+                                Exportar PDF
+                            </Button>
                         </div>
                     </div>
-                    {/* Indicador de sincronización */}
-                    <div className="p-4 bg-muted/20 flex items-center gap-2">
-                        <div className="h-2 w-2 rounded-full bg-green-500 animate-pulse" />
-                        <span className="text-[10px] font-black uppercase text-muted-foreground">Sincronizado en tiempo real</span>
-                    </div>
-                </CardContent>
-            </Card>
+                    <CardContent className="p-6 space-y-4">
+                        {filteredProducts.map((product) => {
+                            const total = product.locations.reduce((s, l) => s + l.quantity, 0);
+                            const isLow = total <= (product.minStockThreshold || 10);
+                            const unit = product.locations[0]?.unit || 'piezas';
+                            
+                            return (
+                                <div key={product.id} className="flex flex-col md:flex-row items-center bg-white border border-muted hover:border-primary/20 hover:shadow-md transition-all rounded-2xl p-5 gap-6">
+                                    <div className="w-20 h-16 bg-[#f8fafc] rounded-xl border flex items-center justify-center p-2 shrink-0">
+                                        {product.imageUrl ? (
+                                            <img src={product.imageUrl} alt={product.name} className="h-full w-full object-contain" />
+                                        ) : (
+                                            <Package className="h-8 w-8 text-muted-foreground/30" />
+                                        )}
+                                    </div>
+                                    
+                                    <div className="flex-1 min-w-0 text-center md:text-left">
+                                        <h3 className="text-xl font-black text-[#1a1f36] truncate">{product.name}</h3>
+                                        <p className="text-sm font-bold text-muted-foreground mt-0.5 uppercase tracking-wide">SKU: {product.sku}</p>
+                                    </div>
 
-            <Dialog open={isDialogOpen} onOpenChange={(open) => {
-                setIsDialogOpen(open);
-                if (!open) {
-                    document.body.style.pointerEvents = 'auto';
-                }
-            }}>
-                <DialogContent className="sm:max-w-[500px]">
-                    <DialogHeader>
-                        <DialogTitle>Editar Producto</DialogTitle>
-                        <DialogDescription>Actualice la información del inventario en tiempo real.</DialogDescription>
-                    </DialogHeader>
-                    {selectedProduct && (
-                        <ProductForm 
-                            product={selectedProduct} 
-                            onSuccess={() => setIsDialogOpen(false)} 
-                        />
-                    )}
-                </DialogContent>
-            </Dialog>
+                                    <div className="flex flex-col items-center md:items-start px-8 border-x border-muted hidden md:flex">
+                                        <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Bodega</span>
+                                        <span className="font-bold text-[#1a1f36] uppercase text-sm">{product.locations[0]?.warehouse || 'Oficina 1'}</span>
+                                    </div>
+
+                                    <div className="flex items-center gap-2 px-4 shrink-0">
+                                        <span className="text-3xl font-black text-[#1a1f36]">{total}</span>
+                                        <span className="text-lg font-bold text-[#1a1f36] lowercase">{unit}</span>
+                                    </div>
+
+                                    <div className="shrink-0">
+                                        <Badge className={cn(
+                                            "px-5 py-2 rounded-full font-bold text-sm gap-2 border-none shadow-sm",
+                                            isLow ? "bg-red-100 text-red-700" : "bg-[#e7f5ed] text-[#2d9d5c]"
+                                        )}>
+                                            <CheckCircle2 className={cn("h-4 w-4", isLow ? "text-red-600" : "text-[#2d9d5c]")} />
+                                            {isLow ? 'Stock bajo' : 'En stock'}
+                                        </Badge>
+                                    </div>
+                                </div>
+                            );
+                        })}
+
+                        {filteredProducts.length === 0 && (
+                            <div className="py-20 text-center space-y-3 opacity-50">
+                                <Search className="h-12 w-12 mx-auto text-muted-foreground" />
+                                <p className="font-bold text-lg">No se encontraron productos coincidentes</p>
+                            </div>
+                        )}
+                    </CardContent>
+                </Card>
+            </div>
         </div>
     );
 }
