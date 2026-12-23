@@ -55,8 +55,8 @@
 
   /* Barras de desplazamiento internas en color Guinda para contraste */
   ::-webkit-scrollbar {
-    width: 10px;
-    height: 10px;
+    width: 12px;
+    height: 12px;
   }
 
   ::-webkit-scrollbar-track {
@@ -65,10 +65,10 @@
 
   ::-webkit-scrollbar-thumb {
     background: #6A1B31 !important;
-    border-radius: 10px;
-    border: 2px solid transparent;
+    border-radius: 12px;
+    border: 3px solid transparent;
     background-clip: padding-box;
-    min-height: 80px;
+    min-height: 100px; /* Barra más larga */
   }
 
   ::-webkit-scrollbar-thumb:hover {
