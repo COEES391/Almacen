@@ -10,68 +10,72 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
 
   return (
     <div className="relative flex min-h-screen w-full items-center justify-center bg-[#001a1c] p-4 sm:p-6 md:p-10">
-      {/* Cinematic Background Layer */}
+      {/* Background Layer - Automotive Warehouse & Car */}
       {bgImage && (
         <div className="absolute inset-0 z-0 overflow-hidden">
           <Image
             src={bgImage.imageUrl}
             alt={bgImage.description}
             fill
-            className="object-cover scale-105 blur-[2px]"
+            className="object-cover scale-105"
             priority
-            data-ai-hint="engine oil"
+            data-ai-hint="automotive oil warehouse"
           />
-          <div className="absolute inset-0 bg-gradient-to-br from-[#002b2d]/90 via-[#002b2d]/70 to-[#001a1c]/90" />
+          {/* Professional Overlay for visibility */}
+          <div className="absolute inset-0 bg-gradient-to-br from-[#002b2d]/80 via-[#002b2d]/40 to-[#001a1c]/90" />
         </div>
       )}
 
-      {/* Main Portal Container */}
-      <div className="relative z-10 flex w-full max-w-[1100px] flex-col lg:flex-row bg-white rounded-[2.5rem] shadow-[0_20px_60px_-15px_rgba(0,0,0,0.5)] overflow-hidden min-h-[650px]">
+      {/* Main Container - The Portal */}
+      <div className="relative z-10 flex w-full max-w-[1000px] flex-col lg:flex-row bg-white/95 backdrop-blur-sm rounded-[3rem] shadow-[0_25px_80px_-15px_rgba(0,0,0,0.6)] overflow-hidden min-h-[600px] border border-white/20">
         
-        {/* Left Section: Branding & Visuals */}
-        <div className="relative hidden lg:flex w-full lg:w-[55%] flex-col p-12 justify-between overflow-hidden bg-[#002b2d]">
-          {/* Subtle Background Pattern for Left side */}
-          <div className="absolute inset-0 opacity-20 pointer-events-none">
+        {/* Left Section: Visual Branding & Atmosphere */}
+        <div className="relative hidden lg:flex w-[50%] flex-col p-12 justify-between bg-[#002b2d] border-r border-white/5">
+          {/* Subtle industrial pattern */}
+          <div className="absolute inset-0 opacity-10 pointer-events-none mix-blend-overlay">
              <Image 
-               src="https://images.unsplash.com/photo-1517524006039-e8d449339052?q=80&w=1000&auto=format&fit=crop" 
-               alt="Engine detail" 
+               src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?q=80&w=1000&auto=format&fit=crop" 
+               alt="Industrial texture" 
                fill 
                className="object-cover"
              />
           </div>
 
-          <div className="relative z-20 flex flex-col gap-4">
-            <div className="flex items-center gap-4">
-              <div className="bg-white/10 backdrop-blur-md p-3 rounded-2xl border border-white/20 shadow-xl">
-                <DropIcon className="h-10 w-10 text-white" />
+          <div className="relative z-20">
+            <div className="flex items-center gap-4 mb-2">
+              <div className="bg-accent p-2 rounded-xl shadow-[0_0_20px_rgba(240,90,48,0.5)]">
+                <DropIcon className="h-8 w-8 text-white" />
               </div>
-              <div>
-                <h1 className="text-4xl font-black tracking-tighter text-white uppercase italic leading-none">
-                  LUBATOL <span className="text-[#f05a30]">PRO</span>
-                </h1>
-                <p className="text-white/60 text-[11px] font-bold uppercase tracking-[0.2em] italic mt-1">
-                  Lubatol Sistema de Control
-                </p>
-              </div>
+              <h1 className="text-4xl font-black tracking-tighter text-white uppercase italic">
+                LUBATOL <span className="text-accent">PRO</span>
+              </h1>
             </div>
-            <div className="h-1.5 w-32 bg-[#f05a30] rounded-full shadow-[0_0_15px_rgba(240,90,48,0.6)]" />
+            <p className="text-white/60 text-[11px] font-bold uppercase tracking-[0.25em] italic ml-14">
+              Lubatol Sistema de Control
+            </p>
+            <div className="h-1 w-24 bg-accent rounded-full mt-4 ml-14 opacity-80" />
           </div>
 
-          <div className="relative z-20 space-y-6">
-            <h2 className="text-5xl font-black text-white leading-tight uppercase italic tracking-tighter opacity-90">
-              Precisión <br />
-              en cada <span className="text-[#f05a30]">Gota.</span>
+          <div className="relative z-20 space-y-4">
+            <h2 className="text-5xl font-black text-white leading-[1.1] uppercase italic tracking-tighter">
+              LOGÍSTICA <br />
+              <span className="text-accent">DE ALTO</span> <br />
+              RENDIMIENTO
             </h2>
-            <p className="text-white/40 text-xs font-medium uppercase tracking-[0.2em]">
-              Gestión Avanzada de Inventarios Automotrices
-            </p>
+            <div className="flex items-center gap-2 text-white/30 text-[9px] font-black uppercase tracking-[0.4em]">
+              <span>Inventory</span>
+              <span className="w-8 h-[1px] bg-white/20" />
+              <span>Control</span>
+              <span className="w-8 h-[1px] bg-white/20" />
+              <span>Speed</span>
+            </div>
           </div>
         </div>
 
-        {/* Right Section: Auth Form */}
-        <div className="flex-1 flex flex-col items-center justify-center p-8 sm:p-12 md:p-16 bg-white">
-          {/* Branding for Mobile view */}
-          <div className="flex lg:hidden flex-col items-center mb-10 gap-2">
+        {/* Right Section: Authentic Login Form */}
+        <div className="flex-1 flex flex-col items-center justify-center p-8 sm:p-12 md:p-16">
+          {/* Mobile Branding */}
+          <div className="flex lg:hidden flex-col items-center mb-10 text-center">
             <div className="bg-primary/5 p-3 rounded-2xl border border-primary/10 mb-2">
               <DropIcon className="h-10 w-10 text-primary" />
             </div>
@@ -83,17 +87,19 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             </p>
           </div>
 
-          <div className="w-full max-w-[400px]">
+          <div className="w-full max-w-[360px]">
             {children}
           </div>
         </div>
       </div>
 
-      {/* Floating Decorative Elements */}
-      <div className="absolute top-10 right-10 hidden xl:block opacity-20 pointer-events-none">
-        <p className="text-white text-[10px] font-black uppercase tracking-[0.5em] [writing-mode:vertical-rl]">
-          RELIABILITY • QUALITY • PERFORMANCE
+      {/* Industrial Tag */}
+      <div className="absolute bottom-6 left-1/2 -translate-x-1/2 hidden xl:flex items-center gap-3 opacity-20 pointer-events-none">
+        <div className="h-[1px] w-20 bg-white" />
+        <p className="text-white text-[8px] font-black uppercase tracking-[0.6em]">
+          ENGINEERED FOR WAREHOUSE PRECISION
         </p>
+        <div className="h-[1px] w-20 bg-white" />
       </div>
     </div>
   );

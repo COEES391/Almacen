@@ -3,9 +3,9 @@
   "placeholderImages": [
     {
       "id": "login-background",
-      "description": "Automóvil deportivo en taller con garrafa de aceite de motor",
-      "imageUrl": "https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?q=80&w=1920&auto=format&fit=crop",
-      "imageHint": "sports car oil"
+      "description": "Almacén automotriz moderno con estanterías de aceite y coche deportivo",
+      "imageUrl": "https://images.unsplash.com/photo-1503376780353-7e6692767b70?q=80&w=1920&auto=format&fit=crop",
+      "imageHint": "modern sports car workshop"
     },
     {
       "id": "avatar-admin",
