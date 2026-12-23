@@ -83,10 +83,10 @@ export default function DashboardPage() {
         });
     };
 
-    // Colores actualizados: Guinda Institucional en lugar de azul
+    // Colores actualizados: Verde Manzana para suficiente stock
     const chartData = [
         { name: 'Poco stock', value: lowStockCount, color: '#f59e0b' },
-        { name: 'Suficiente', value: sufficientStockCount, color: '#6A1B31' },
+        { name: 'Suficiente', value: sufficientStockCount, color: '#84cc16' },
     ];
 
     if (isLoading) {
@@ -151,7 +151,7 @@ export default function DashboardPage() {
                                 </div>
                             </div>
                             <div className="flex items-start gap-3">
-                                <div className="h-3 w-3 rounded-sm bg-[#6A1B31] mt-0.5" />
+                                <div className="h-3 w-3 rounded-sm bg-[#84cc16] mt-0.5" />
                                 <div>
                                     <div className="text-[11px] font-bold text-[#1a1f36]">{sufficientStockCount} artículos con stock suficiente</div>
                                     <div className="text-[9px] font-bold text-muted-foreground">≈ {Math.round((sufficientStockCount/products.length)*100 || 0)}%</div>
