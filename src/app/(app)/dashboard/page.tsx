@@ -205,14 +205,14 @@ export default function DashboardPage() {
                 </Card>
             </div>
 
-            {/* Inventory List Section - Wrapped in a Rectangular Box consistent with top cards */}
-            <Card className="border-none shadow-md rounded-2xl bg-white overflow-hidden">
-                <CardHeader className="py-2 px-4 border-b bg-primary/5">
+            {/* Inventory List Section */}
+            <Card className="border-none shadow-md rounded-2xl bg-white overflow-hidden flex flex-col">
+                <CardHeader className="py-2 px-4 border-b bg-primary/5 flex-shrink-0">
                     <CardTitle className="text-[10px] font-black text-primary uppercase tracking-widest flex items-center gap-2">
                         <ClipboardList className="h-3 w-3" /> Catálogo de Existencias en Tiempo Real
                     </CardTitle>
                 </CardHeader>
-                <div className="p-3 border-b flex items-center justify-between gap-4 bg-white">
+                <div className="p-3 border-b flex items-center justify-between gap-4 bg-white flex-shrink-0">
                     <div className="relative flex-1">
                         <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                         <Input 
@@ -226,9 +226,9 @@ export default function DashboardPage() {
                         <FileSpreadsheet className="h-4 w-4" /> EXCEL
                     </Button>
                 </div>
-                <CardContent className="p-0">
-                    <ScrollArea type="always" className="h-[520px] w-full bg-white">
-                        <div className="p-4 space-y-3">
+                <CardContent className="p-0 flex-1 overflow-hidden">
+                    <ScrollArea type="always" className="h-[520px] w-full bg-white pr-4">
+                        <div className="p-4 space-y-3 pb-10">
                             {filteredProducts.map((product) => {
                                 const total = product.locations.reduce((s, l) => s + l.quantity, 0);
                                 const isOutOfStock = total === 0;
@@ -288,7 +288,7 @@ export default function DashboardPage() {
                                 </div>
                             )}
                         </div>
-                        <ScrollBar orientation="vertical" className="bg-muted/10" />
+                        <ScrollBar orientation="vertical" className="bg-muted/10 right-1" />
                     </ScrollArea>
                 </CardContent>
             </Card>
