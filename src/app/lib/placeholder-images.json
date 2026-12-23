@@ -2,14 +2,8 @@
 {
   "placeholderImages": [
     {
-      "id": "main-background",
-      "description": "Fondo minimalista profesional con textura técnica clara",
-      "imageUrl": "https://images.unsplash.com/photo-1554034483-04fda0d3507b?q=80&w=1920&auto=format&fit=crop",
-      "imageHint": "white technical texture"
-    },
-    {
       "id": "login-background",
-      "description": "Automóvil deportivo de lujo en un taller moderno con iluminación profesional",
+      "description": "Automóvil deportivo en taller moderno con garrafas de aceite lubricante",
       "imageUrl": "https://images.unsplash.com/photo-1603584173870-7f3ae9f27427?q=80&w=1920&auto=format&fit=crop",
       "imageHint": "sports car garage"
     },

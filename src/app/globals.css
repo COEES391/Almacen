@@ -45,7 +45,7 @@
   }
 
   html {
-    background-color: #f8f9fa !important;
+    background-color: #002b2d !important;
   }
 
   body {
@@ -63,15 +63,11 @@
   }
 
   ::-webkit-scrollbar-thumb {
-    background: #6A1B31 !important;
+    background: #006064 !important;
     border-radius: 12px;
     border: 3px solid transparent;
     background-clip: padding-box;
     min-height: 100px;
-  }
-
-  ::-webkit-scrollbar-thumb:hover {
-    background: #4a1222 !important;
   }
 }
 
