@@ -4,16 +4,38 @@
 import { useState, useMemo } from 'react';
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { collection } from 'firebase/firestore';
-import { CheckCircle2, AlertTriangle, Loader2, MoreHorizontal } from 'lucide-react';
+import { Loader2, Box, Package, AlertTriangle, FileSpreadsheet, FileText, MoreHorizontal } from 'lucide-react';
 import type { Product } from '@/lib/definitions';
 import { Badge } from '@/components/ui/badge';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { cn } from '@/lib/utils';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { ProductForm } from '@/components/products/product-form';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from '@/components/ui/dialog';
 
 export default function DashboardPage() {
     const db = useFirestore();
+    const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+    const [isDialogOpen, setIsDialogOpen] = useState(false);
 
     const productsQuery = useMemoFirebase(() => {
         if (!db) return null;
@@ -21,20 +43,17 @@ export default function DashboardPage() {
     }, [db]);
 
     const { data: productsData, isLoading } = useCollection<Product>(productsQuery);
-    const [selectedId, setSelectedId] = useState<string | null>(null);
-
     const products = productsData || [];
-    
-    const selectedProduct = useMemo(() => {
-        if (selectedId) return products.find(p => p.id === selectedId) || products[0];
-        return products[0];
-    }, [selectedId, products]);
 
-    const lowStockProducts = products.filter(p => {
-        const totalStock = p.locations.reduce((sum, l) => sum + l.quantity, 0);
-        const threshold = p.minStockThreshold !== undefined ? p.minStockThreshold : 10;
-        return totalStock <= threshold;
-    });
+    const lowStockCount = products.filter(p => {
+        const total = p.locations.reduce((s, l) => s + l.quantity, 0);
+        return total <= (p.minStockThreshold || 10);
+    }).length;
+
+    const handleEdit = (product: Product) => {
+        setSelectedProduct(product);
+        setIsDialogOpen(true);
+    };
 
     if (isLoading) {
         return (
@@ -45,127 +64,171 @@ export default function DashboardPage() {
     }
 
     return (
-        <div className="flex flex-col h-full overflow-hidden">
-            <div className="flex-1 flex overflow-hidden">
-                {/* Left Column: Product List */}
-                <div className="w-[400px] border-r bg-white flex flex-col">
-                    <div className="p-6 border-b">
+        <div className="space-y-6 max-w-7xl mx-auto">
+            {/* Header Section */}
+            <Card className="border-none shadow-sm overflow-hidden bg-gradient-to-r from-[#e5e7eb] to-[#f3f4f6]">
+                <CardContent className="p-0 flex items-center justify-between">
+                    <div className="p-8 space-y-2">
                         <div className="flex items-center gap-3">
-                            <div className="w-1.5 h-7 bg-[#0052cc] rounded-full" />
-                            <h2 className="text-2xl font-black tracking-tight text-[#1a1f36]">Inventario actual</h2>
+                            <div className="w-1 h-8 bg-[#e11d48] rounded-full" />
+                            <h1 className="text-4xl font-black text-[#1a1f36] tracking-tight">Inventario actual</h1>
                         </div>
+                        <p className="text-[#4b5563] font-medium text-lg">Lista sincronizada en tiempo real desde Firestore.</p>
                     </div>
-                    <ScrollArea className="flex-1">
-                        <div className="p-4 space-y-2">
-                            {products.map((product) => {
-                                const total = product.locations.reduce((sum, l) => sum + l.quantity, 0);
-                                const isSelected = selectedProduct?.id === product.id;
-                                return (
-                                    <div 
-                                        key={product.id}
-                                        onClick={() => setSelectedId(product.id)}
-                                        className={cn(
-                                            "flex items-center gap-4 p-3 rounded-xl cursor-pointer transition-all border-2",
-                                            isSelected 
-                                                ? "border-[#0052cc] bg-[#f0f4f8] shadow-sm" 
-                                                : "border-transparent hover:bg-muted/50"
-                                        )}
-                                    >
-                                        <div className="h-14 w-16 bg-white rounded-lg border flex items-center justify-center overflow-hidden p-1 shadow-sm shrink-0">
-                                            {product.imageUrl ? (
-                                                <img src={product.imageUrl} alt={product.name} className="h-full w-full object-contain" />
-                                            ) : (
-                                                <div className="text-xs font-bold text-muted-foreground">{product.name.charAt(0)}</div>
-                                            )}
-                                        </div>
-                                        <div className="flex-1 min-w-0">
-                                            <div className="flex justify-between items-start">
-                                                <h3 className="font-black text-[#1a1f36] truncate leading-tight">{product.name}</h3>
-                                                <span className="font-bold text-[#1a1f36] ml-2 shrink-0">{total} piezas</span>
-                                            </div>
-                                            <p className="text-xs font-medium text-muted-foreground mt-1 uppercase tracking-wider">{product.sku}</p>
-                                        </div>
-                                    </div>
-                                );
-                            })}
-                        </div>
-                    </ScrollArea>
-                </div>
-
-                {/* Right Column: Product Detail */}
-                <div className="flex-1 bg-[#e1f0ff]/50 flex flex-col">
-                    {selectedProduct ? (
-                        <>
-                            <div className="flex-1 p-12 flex flex-col">
-                                <div className="flex flex-col lg:flex-row gap-12 items-center justify-center flex-1">
-                                    <div className="flex-1 max-w-xl aspect-square bg-white rounded-2xl shadow-xl border overflow-hidden p-8 flex items-center justify-center group">
-                                        <img 
-                                            src={selectedProduct.imageUrl || 'https://placehold.co/600x600'} 
-                                            alt={selectedProduct.name} 
-                                            className="w-full h-full object-contain transition-transform group-hover:scale-105"
-                                        />
-                                    </div>
-                                    <div className="w-full lg:w-auto space-y-6">
-                                        <div className="w-1.5 h-24 bg-[#0052cc] rounded-full hidden lg:block absolute" style={{marginLeft: '-3rem'}} />
-                                        <div className="space-y-1">
-                                            <h1 className="text-5xl font-black text-[#1a1f36] tracking-tight">{selectedProduct.name}</h1>
-                                            <p className="text-2xl font-bold text-muted-foreground uppercase tracking-widest">SKU: {selectedProduct.sku}</p>
-                                        </div>
-                                        <div className="text-7xl font-black text-[#1a1f36] flex items-baseline gap-4">
-                                            {selectedProduct.locations.reduce((s, l) => s + l.quantity, 0)}
-                                            <span className="text-3xl font-bold text-[#1a1f36] lowercase">piezas</span>
-                                        </div>
-                                        <Badge className="bg-[#28a745] text-white px-6 py-2 rounded-full font-black text-xl flex items-center gap-3 w-fit shadow-md">
-                                            <CheckCircle2 className="h-6 w-6" />
-                                            En stock
-                                        </Badge>
-                                    </div>
-                                </div>
-
-                                <div className="mt-auto grid grid-cols-3 gap-1 bg-white rounded-xl border overflow-hidden shadow-sm">
-                                    <div className="p-6 flex flex-col gap-1 border-r">
-                                        <span className="text-xs font-black text-muted-foreground uppercase tracking-widest">Proveedor</span>
-                                        <span className="text-2xl font-black text-[#1a1f36] uppercase">{selectedProduct.supplier}</span>
-                                    </div>
-                                    <div className="p-6 flex flex-col gap-1">
-                                        <span className="text-xs font-black text-muted-foreground uppercase tracking-widest">Almacén</span>
-                                        <span className="text-2xl font-black text-[#1a1f36] uppercase">
-                                            {selectedProduct.locations[0]?.warehouse || 'OFICINA 1'}
-                                        </span>
-                                    </div>
-                                    <div className="flex items-center justify-end p-6">
-                                        <Button variant="ghost" size="icon" className="h-12 w-12 text-[#1a1f36] hover:bg-[#f0f4f8]">
-                                            <MoreHorizontal className="h-8 w-8" />
-                                        </Button>
-                                    </div>
-                                </div>
+                    <div className="hidden lg:block p-4 opacity-80">
+                         {/* Placeholder for the filter/spray illustration */}
+                         <div className="flex items-end gap-2">
+                            <div className="w-24 h-24 bg-muted/20 border-2 border-dashed border-muted-foreground/30 rounded-full flex items-center justify-center">
+                                <Package className="h-12 w-12 text-muted-foreground/30" />
                             </div>
-                        </>
-                    ) : (
-                        <div className="flex-1 flex items-center justify-center text-muted-foreground font-bold">
-                            Seleccione un producto para ver los detalles
-                        </div>
-                    )}
-                </div>
-            </div>
-
-            {/* Bottom Status Bar */}
-            <div className="h-12 bg-[#1a1f36] flex items-center justify-between px-6 text-white text-sm font-bold">
-                <div className="flex items-center gap-6">
-                    <span>{products.length} productos</span>
-                    <span className="opacity-50">•</span>
-                    <span>{lowStockProducts.length} con poco stock</span>
-                    <span className="opacity-50">•</span>
-                    <span className="text-[#ff9800]">32 alertas activas</span>
-                </div>
-                <div className="flex items-center gap-4">
-                    <div className="h-4 w-px bg-white/20" />
-                    <div className="flex items-center gap-2">
-                        <CheckCircle2 className="h-4 w-4 text-[#28a745]" />
-                        <span>Sincronizado</span>
+                            <div className="w-16 h-32 bg-muted/20 border-2 border-dashed border-muted-foreground/30 rounded-t-xl flex items-center justify-center">
+                                <Box className="h-8 w-8 text-muted-foreground/30" />
+                            </div>
+                         </div>
                     </div>
-                </div>
-            </div>
+                </CardContent>
+            </Card>
+
+            {/* Stats Section */}
+            <Card className="border-none shadow-md">
+                <CardContent className="p-0 grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x">
+                    <div className="p-8 flex items-center gap-6">
+                        <div className="bg-muted p-4 rounded-xl">
+                            <Package className="h-8 w-8 text-[#1a1f36]" />
+                        </div>
+                        <div>
+                            <div className="text-4xl font-black text-[#1a1f36]">{products.length}</div>
+                            <div className="text-sm font-bold text-muted-foreground uppercase tracking-wider">Productos totales</div>
+                        </div>
+                    </div>
+                    <div className="p-8 flex items-center gap-6">
+                        <div className="bg-muted p-4 rounded-xl">
+                            <Box className="h-8 w-8 text-[#1a1f36]" />
+                        </div>
+                        <div>
+                            <div className="text-4xl font-black text-[#1a1f36]">{lowStockCount}</div>
+                            <div className="text-sm font-bold text-muted-foreground uppercase tracking-wider">Artículos con poco stock</div>
+                        </div>
+                    </div>
+                    <div className="p-8 flex items-center gap-6">
+                        <div className="bg-muted p-4 rounded-xl">
+                            <AlertTriangle className="h-8 w-8 text-[#e11d48]" />
+                        </div>
+                        <div>
+                            <div className="text-4xl font-black text-[#e11d48]">32</div>
+                            <div className="text-sm font-bold text-muted-foreground uppercase tracking-wider">Alertas activas</div>
+                        </div>
+                    </div>
+                </CardContent>
+            </Card>
+
+            {/* Main Table Card */}
+            <Card className="border-none shadow-md overflow-hidden">
+                <CardContent className="p-0">
+                    <div className="p-6 border-b flex items-center justify-between bg-white">
+                        <div className="flex items-center gap-3">
+                            <div className="w-1 h-6 bg-[#e11d48] rounded-full" />
+                            <h2 className="text-2xl font-black text-[#1a1f36]">Existencias</h2>
+                        </div>
+                        <div className="flex items-center gap-3">
+                            <Button variant="outline" className="border-green-600/30 text-green-700 hover:bg-green-50 font-bold gap-2">
+                                <FileSpreadsheet className="h-4 w-4" />
+                                Exportar Excel
+                            </Button>
+                            <Button variant="outline" className="border-[#e11d48]/30 text-[#e11d48] hover:bg-red-50 font-bold gap-2">
+                                <FileText className="h-4 w-4" />
+                                Exportar PDF
+                            </Button>
+                        </div>
+                    </div>
+                    <div className="overflow-x-auto">
+                        <Table>
+                            <TableHeader className="bg-[#f9fafb]">
+                                <TableRow className="hover:bg-transparent border-none">
+                                    <TableHead className="font-bold text-[#4b5563] uppercase text-xs">Imagen</TableHead>
+                                    <TableHead className="font-bold text-[#4b5563] uppercase text-xs">Producto</TableHead>
+                                    <TableHead className="font-bold text-[#4b5563] uppercase text-xs">SKU</TableHead>
+                                    <TableHead className="font-bold text-[#4b5563] uppercase text-xs">Proveedor</TableHead>
+                                    <TableHead className="font-bold text-[#4b5563] uppercase text-xs">Almacén</TableHead>
+                                    <TableHead className="text-right font-bold text-[#4b5563] uppercase text-xs">Cantidad</TableHead>
+                                    <TableHead className="font-bold text-[#4b5563] uppercase text-xs">Estado</TableHead>
+                                    <TableHead className="text-right font-bold text-[#4b5563] uppercase text-xs">Acciones</TableHead>
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                                {products.map((product) => {
+                                    const total = product.locations.reduce((s, l) => s + l.quantity, 0);
+                                    const isLow = total <= (product.minStockThreshold || 10);
+                                    return (
+                                        <TableRow key={product.id} className="hover:bg-[#f9fafb] border-b transition-colors">
+                                            <TableCell>
+                                                <div className="w-16 h-12 bg-white rounded border flex items-center justify-center p-1 overflow-hidden shadow-sm">
+                                                    {product.imageUrl ? (
+                                                        <img src={product.imageUrl} alt={product.name} className="h-full w-full object-contain" />
+                                                    ) : (
+                                                        <Package className="h-6 w-6 text-muted-foreground/30" />
+                                                    )}
+                                                </div>
+                                            </TableCell>
+                                            <TableCell className="font-black text-[#1a1f36]">{product.name}</TableCell>
+                                            <TableCell>
+                                                <Badge variant="secondary" className="bg-[#f3f4f6] text-[#4b5563] border-none font-bold">
+                                                    {product.sku}
+                                                </Badge>
+                                            </TableCell>
+                                            <TableCell className="font-medium text-[#4b5563]">{product.supplier}</TableCell>
+                                            <TableCell className="font-medium text-[#4b5563] uppercase text-[10px] leading-tight max-w-[120px]">
+                                                {product.locations[0]?.warehouse || 'Almacén 1'}
+                                            </TableCell>
+                                            <TableCell className="text-right font-black text-[#1a1f36]">
+                                                {total} piezas
+                                            </TableCell>
+                                            <TableCell>
+                                                <Badge className={cn(
+                                                    "px-3 py-1 rounded-full font-bold text-[11px] gap-2 border-none",
+                                                    isLow ? "bg-red-100 text-red-700" : "bg-[#e7f5ed] text-[#2d9d5c]"
+                                                )}>
+                                                    <div className={cn("h-2 w-2 rounded-full", isLow ? "bg-red-600" : "bg-[#2d9d5c]")} />
+                                                    {isLow ? 'Stock bajo' : 'En stock'}
+                                                </Badge>
+                                            </TableCell>
+                                            <TableCell className="text-right">
+                                                <DropdownMenu>
+                                                    <DropdownMenuTrigger asChild>
+                                                        <Button variant="ghost" size="icon" className="h-8 w-8 text-[#1a1f36]">
+                                                            <MoreHorizontal className="h-5 w-5" />
+                                                        </Button>
+                                                    </DropdownMenuTrigger>
+                                                    <DropdownMenuContent align="end">
+                                                        <DropdownMenuItem onClick={() => handleEdit(product)}>
+                                                            Editar Ficha
+                                                        </DropdownMenuItem>
+                                                    </DropdownMenuContent>
+                                                </DropdownMenu>
+                                            </TableCell>
+                                        </TableRow>
+                                    );
+                                })}
+                            </TableBody>
+                        </Table>
+                    </div>
+                </CardContent>
+            </Card>
+
+            <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+                <DialogContent className="sm:max-w-[500px]">
+                    <DialogHeader>
+                        <DialogTitle>Editar Producto</DialogTitle>
+                        <DialogDescription>Actualice la información del inventario en tiempo real.</DialogDescription>
+                    </DialogHeader>
+                    {selectedProduct && (
+                        <ProductForm 
+                            product={selectedProduct} 
+                            onSuccess={() => setIsDialogOpen(false)} 
+                        />
+                    )}
+                </DialogContent>
+            </Dialog>
         </div>
     );
 }
