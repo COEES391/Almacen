@@ -6,24 +6,24 @@
   :root {
     --background: 0 0% 98%;
     --foreground: 222 47% 11%;
-    --card: 0 0% 100% / 70%;
+    --card: 0 0% 100% / 75%;
     --card-foreground: 222 47% 11%;
     --popover: 0 0% 100%;
     --popover-foreground: 222 47% 11%;
-    --primary: 343 59% 26%; /* Guinda Edomex Oficial #6A1B31 */
+    --primary: 184 100% 19%; /* Teal institucional #006064 */
     --primary-foreground: 210 20% 98%;
     --secondary: 210 40% 96.1%;
     --secondary-foreground: 222 47% 11.2%;
     --muted: 210 40% 96.1% / 60%;
     --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 35 42% 55%; /* Oro Edomex Oficial #BC955C */
+    --accent: 14 100% 70%; /* Naranja botón #FF8A65 */
     --accent-foreground: 210 20% 98%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 210 20% 98%;
     --border: 214.3 31.8% 91.4%;
     --input: 214.3 31.8% 91.4%;
-    --ring: 343 59% 26%;
-    --radius: 1rem;
+    --ring: 184 100% 19%;
+    --radius: 0.5rem;
   }
 }
 
@@ -45,7 +45,7 @@
 
   html {
     background-color: #f8f9fa !important;
-    background-image: radial-gradient(circle at 100% 100%, rgba(188, 149, 92, 0.1) 0%, transparent 40%), 
+    background-image: radial-gradient(circle at 100% 100%, rgba(0, 96, 100, 0.05) 0%, transparent 40%), 
                       url('https://images.unsplash.com/photo-1554034483-04fda0d3507b?q=80&w=1920&auto=format&fit=crop') !important;
     background-size: cover !important;
     background-position: center !important;
@@ -58,22 +58,22 @@
     font-family: 'PT Sans', sans-serif;
   }
 
-  /* Estilos para las barras de desplazamiento internas */
+  /* Estilos para las barras de desplazamiento internas en color Guinda */
   ::-webkit-scrollbar {
-    width: 12px;
-    height: 12px;
+    width: 14px;
+    height: 14px;
   }
 
   ::-webkit-scrollbar-track {
-    background: rgba(0, 0, 0, 0.05);
-    border-radius: 10px;
+    background: transparent;
   }
 
   ::-webkit-scrollbar-thumb {
-    background: #6A1B31 !important; /* Guinda */
+    background: #6A1B31 !important; /* Mantenemos el Guinda para las barras por su visibilidad */
     border-radius: 10px;
-    border: 2px solid transparent;
+    border: 3px solid transparent;
     background-clip: padding-box;
+    min-height: 80px;
   }
 
   ::-webkit-scrollbar-thumb:hover {
@@ -83,7 +83,7 @@
   /* Firefox */
   * {
     scrollbar-width: thin;
-    scrollbar-color: #6A1B31 rgba(0, 0, 0, 0.05);
+    scrollbar-color: #6A1B31 transparent;
   }
 }
 
@@ -110,20 +110,19 @@ div[data-sidebar="provider"],
 }
 
 .sidebar-container {
-  background-color: rgba(255, 255, 255, 0.8) !important;
+  background-color: rgba(255, 255, 255, 0.85) !important;
   backdrop-filter: blur(12px) !important;
-  border-right: 1px solid rgba(106, 27, 49, 0.1) !important;
+  border-right: 1px solid rgba(0, 96, 100, 0.1) !important;
 }
 
 .card, [role="dialog"], [data-sidebar="sidebar"], .bg-card {
-  background-color: rgba(255, 255, 255, 0.75) !important;
+  background-color: rgba(255, 255, 255, 0.8) !important;
   backdrop-filter: blur(8px) !important;
-  border: 1px solid rgba(188, 149, 92, 0.2) !important;
+  border: 1px solid rgba(0, 96, 100, 0.1) !important;
   box-shadow: 0 4px 20px 0 rgba(0, 0, 0, 0.05) !important;
   transition: all 100ms ease-out;
 }
 
-/* Forzar que los menús desplegables (Select) sean opacos */
 [role="listbox"], .bg-popover, [data-radix-select-content] {
   background-color: white !important;
   background: white !important;
@@ -150,16 +149,4 @@ div[data-sidebar="provider"],
 
 h1, h2, h3, h4, p, span, label {
   text-shadow: none !important;
-}
-
-.text-muted-foreground {
-  color: hsl(215.4 16.3% 46.9%) !important;
-}
-
-.bg-primary {
-  background-color: #6A1B31 !important;
-}
-
-.bg-accent {
-  background-color: #BC955C !important;
 }

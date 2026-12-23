@@ -81,47 +81,49 @@ export function LoginForm() {
   };
 
   return (
-    <Card className="w-full max-w-sm">
+    <Card className="w-full max-w-md border-none shadow-2xl overflow-hidden rounded-xl">
       <form onSubmit={handleLogin}>
-        <CardHeader className="text-center">
-            <div className="mx-auto mb-4">
-                <Logo className="h-12 w-12 text-primary"/>
+        <CardHeader className="text-center pt-8">
+            <div className="mx-auto mb-6 bg-primary/5 p-4 rounded-full w-fit">
+                <Logo className="h-10 w-10 text-primary"/>
             </div>
-          <CardTitle className="text-2xl font-headline">Bienvenido a LUBATOL PRO</CardTitle>
-          <CardDescription>Ingrese sus credenciales para acceder a su cuenta.</CardDescription>
+          <CardTitle className="text-3xl font-headline font-bold text-[#004d40]">Bienvenido a LUBATOL PRO</CardTitle>
+          <CardDescription className="font-medium mt-2">Ingrese sus credenciales para acceder a su cuenta.</CardDescription>
         </CardHeader>
-        <CardContent className="grid gap-4">
+        <CardContent className="grid gap-6 px-8 py-6">
           <div className="grid gap-2">
-            <Label htmlFor="username">Usuario</Label>
+            <Label htmlFor="username" className="text-xs font-bold uppercase text-muted-foreground">Usuario</Label>
             <Input 
               id="username" 
               type="text" 
               placeholder="admin" 
               required 
+              className="bg-[#e0f2f1]/50 border-primary/20 h-11"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
             />
           </div>
           <div className="grid gap-2">
-            <Label htmlFor="password">Contraseña</Label>
+            <Label htmlFor="password" className="text-xs font-bold uppercase text-muted-foreground">Contraseña</Label>
             <Input 
               id="password" 
               type="password" 
               required 
+              className="bg-[#e0f2f1]/50 border-primary/20 h-11"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
             />
           </div>
         </CardContent>
-        <CardFooter className="flex flex-col gap-4">
+        <CardFooter className="px-8 pb-10">
           <Button 
             type="submit" 
-            className="w-full bg-accent text-accent-foreground hover:bg-accent/90" 
+            className="w-full bg-accent text-accent-foreground hover:bg-accent/90 h-12 text-lg font-bold shadow-lg" 
             disabled={isLoading}
           >
             {isLoading ? (
               <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                <Loader2 className="mr-2 h-5 w-5 animate-spin" />
                 Validando...
               </>
             ) : 'Iniciar sesión'}
