@@ -65,11 +65,11 @@ export default function DashboardPage() {
 
     return (
         <div className="space-y-6 max-w-7xl mx-auto">
-            {/* Header Section */}
+            {/* Header Section con ilustración a la izquierda */}
             <Card className="border-none shadow-sm overflow-hidden bg-[#f3f4f6]">
                 <CardContent className="p-0 flex items-center">
                     <div className="p-8 flex items-center gap-4 sm:gap-8 w-full">
-                         {/* Illustration on the left - specifically as requested */}
+                         {/* Ilustración técnica en el lado IZQUIERDO */}
                          <div className="flex items-end gap-2 shrink-0">
                             <div className="w-14 h-14 sm:w-20 sm:h-20 bg-white shadow-sm border-2 border-dashed border-primary/20 rounded-full flex items-center justify-center">
                                 <Package className="h-7 w-7 sm:h-10 sm:w-10 text-primary/60" />
@@ -123,7 +123,7 @@ export default function DashboardPage() {
                 </CardContent>
             </Card>
 
-            {/* Main Table Card - localized scrollbar */}
+            {/* Main Table Card con SCROLLBAR A LA IZQUIERDA */}
             <Card className="border-none shadow-sm overflow-hidden bg-white">
                 <div className="p-6 border-b flex items-center justify-between bg-white">
                     <div className="flex items-center gap-3">
@@ -142,12 +142,12 @@ export default function DashboardPage() {
                     </div>
                 </div>
                 <CardContent className="p-0">
-                    {/* The scrollbar is placed on the LEFT of the table container only */}
+                    {/* Contenedor con scrollbar en el lado IZQUIERDO mediante direction: rtl */}
                     <div 
-                        className="overflow-y-auto max-h-[500px]" 
+                        className="overflow-y-auto max-h-[600px] border-l-4 border-muted/5" 
                         style={{ direction: 'rtl' }}
                     >
-                        {/* We reset the direction to ltr for the table content */}
+                        {/* Restauramos la dirección ltr para el contenido interno de la tabla */}
                         <div style={{ direction: 'ltr' }} className="p-4">
                             <div className="overflow-x-auto">
                                 <Table>
@@ -222,7 +222,7 @@ export default function DashboardPage() {
                             </div>
                         </div>
                     </div>
-                    {/* Synchronized status dot at the bottom left of the card */}
+                    {/* Indicador de sincronización */}
                     <div className="p-4 bg-muted/20 flex items-center gap-2">
                         <div className="h-2 w-2 rounded-full bg-green-500 animate-pulse" />
                         <span className="text-[10px] font-black uppercase text-muted-foreground">Sincronizado en tiempo real</span>
