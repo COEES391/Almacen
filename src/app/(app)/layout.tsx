@@ -33,7 +33,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         </div>
 
         <Sidebar className="border-r sidebar-container bg-white/95 backdrop-blur-md relative overflow-hidden">
-          {/* Subtle Jug Image in Sidebar Column */}
+          {/* Subtle Jug Image in Sidebar Column - RESTORED TO SUBTLE STATE */}
           <div className="absolute bottom-0 left-0 w-full h-48 opacity-10 pointer-events-none select-none z-0">
              {oilJug && (
                <Image 
