@@ -371,6 +371,10 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
 
           <Dialog open={isPreviewOpen} onOpenChange={setIsPreviewOpen}>
               <DialogContent className="w-[98vw] sm:max-w-4xl max-h-[95vh] overflow-y-auto p-4 sm:p-8 bg-white border-none shadow-2xl rounded-none">
+                  <DialogHeader className="sr-only">
+                    <DialogTitle>Previsualización de Orden de Salida Oficial</DialogTitle>
+                  </DialogHeader>
+                  
                   {/* Formato Estilo Imagen Proporcionada */}
                   <div className="flex flex-col text-[10px] text-black font-sans leading-tight">
                     {/* Header */}

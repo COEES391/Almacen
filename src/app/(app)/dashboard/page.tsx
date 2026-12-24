@@ -251,7 +251,7 @@ export default function DashboardPage() {
             </div>
 
             {/* Catalog Section */}
-            <Card className="flex-1 min-h-0 flex flex-col border-none shadow-md rounded-2xl bg-white overflow-hidden">
+            <Card className="flex-1 min-0 flex flex-col border-none shadow-md rounded-2xl bg-white overflow-hidden">
                 <CardHeader className="flex-none py-2 px-4 border-b bg-primary/5">
                     <CardTitle className="text-[10px] font-black text-primary uppercase tracking-widest flex items-center justify-between">
                         <div className="flex items-center gap-2">
@@ -380,9 +380,9 @@ export default function DashboardPage() {
                     <DialogHeader className={cn("p-4", alertFilter === 'none' ? "bg-red-50" : alertFilter === 'low' ? "bg-orange-50" : "bg-primary/5")}>
                         <div className="flex items-center gap-3">
                             {alertFilter === 'none' ? <XCircle className="h-6 w-6 text-red-600" /> : <AlertTriangle className="h-6 w-6 text-orange-600" />}
-                            <h2 className={cn("text-lg font-black uppercase tracking-tight", alertFilter === 'none' ? "text-red-600" : "text-orange-600")}>
+                            <DialogTitle className={cn("text-lg font-black uppercase tracking-tight", alertFilter === 'none' ? "text-red-600" : "text-orange-600")}>
                                 {alertFilter === 'none' ? 'Artículos sin stock' : 'Artículos con stock bajo'}
-                            </h2>
+                            </DialogTitle>
                         </div>
                     </DialogHeader>
                     <div className="p-4 bg-white max-h-[60vh] overflow-y-auto">
