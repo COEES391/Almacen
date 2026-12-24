@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useEffect, useRef, useState, useMemo } from 'react';
@@ -487,131 +488,139 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
           </div>
 
           <Dialog open={isPreviewOpen} onOpenChange={setIsPreviewOpen}>
-              <DialogContent className="w-[98vw] sm:max-w-4xl max-h-[95vh] overflow-y-auto p-4 sm:p-8 bg-white border-none shadow-2xl rounded-none">
+              <DialogContent 
+                onInteractOutside={(e) => e.preventDefault()}
+                onEscapeKeyDown={(e) => e.preventDefault()}
+                className="w-[98vw] sm:max-w-5xl h-[98vh] flex flex-col p-0 bg-white border-none shadow-2xl rounded-none overflow-hidden"
+              >
                   <DialogHeader className="sr-only">
                     <DialogTitle>Previsualización de Orden de Salida Oficial</DialogTitle>
                   </DialogHeader>
                   
-                  <div className="flex flex-col text-[10px] text-black font-sans leading-tight">
-                    <div className="flex items-start justify-between border-b-2 border-black pb-4 mb-6">
-                      <div className="flex flex-col gap-1 w-1/3">
-                        <Logo className="h-14 w-14 text-black" />
-                      </div>
-                      <div className="flex-1 text-center">
-                        <h2 className="text-2xl font-bold uppercase">Orden de Salida</h2>
-                        <p className="font-bold text-[10px] mt-1">(ALMACÉN DE PRODUCTOS LUBATOL)</p>
-                      </div>
-                      <div className="w-1/3 flex flex-col items-end gap-2">
-                        <div className="flex gap-2 items-center">
-                          <span className="font-bold">FECHA:</span>
-                          <span className="border-b border-black min-w-[120px] text-center">{new Date().toLocaleDateString('es-MX')}</span>
+                  <div className="flex-1 overflow-y-auto px-4 sm:px-12 py-6">
+                      <div className="mx-auto max-w-4xl flex flex-col text-[10px] text-black font-sans leading-tight">
+                        <div className="flex items-start justify-between border-b-2 border-black pb-3 mb-4">
+                          <div className="flex flex-col gap-1 w-1/3">
+                            <Logo className="h-12 w-12 text-black" />
+                          </div>
+                          <div className="flex-1 text-center">
+                            <h2 className="text-xl font-bold uppercase">Orden de Salida</h2>
+                            <p className="font-bold text-[9px] mt-0.5">(ALMACÉN DE PRODUCTOS LUBATOL)</p>
+                          </div>
+                          <div className="w-1/3 flex flex-col items-end gap-1.5">
+                            <div className="flex gap-2 items-center">
+                              <span className="font-bold">FECHA:</span>
+                              <span className="border-b border-black min-w-[100px] text-center">{new Date().toLocaleDateString('es-MX')}</span>
+                            </div>
+                            <div className="flex gap-2 items-center">
+                              <span className="text-md font-bold">Nº</span>
+                              <span className="text-md font-bold border border-black px-4 bg-gray-100">{form.getValues('orderNumber')}</span>
+                            </div>
+                          </div>
                         </div>
-                        <div className="flex gap-2 items-center">
-                          <span className="text-lg font-bold">Nº</span>
-                          <span className="text-lg font-bold border border-black px-4 bg-gray-100">{form.getValues('orderNumber')}</span>
-                        </div>
-                      </div>
-                    </div>
 
-                    <div className="grid grid-cols-2 gap-x-8 gap-y-3 mb-8 p-3 border border-black rounded-lg">
-                      <div className="flex gap-2">
-                        <span className="font-bold shrink-0">DESTINO:</span>
-                        <span className="border-b border-black flex-1 uppercase">{form.getValues('actor')}</span>
-                      </div>
-                      <div className="flex gap-2">
-                        <span className="font-bold shrink-0">VÍA DE SALIDA:</span>
-                        <span className="border-b border-black flex-1 uppercase">{form.getValues('viaSalida')}</span>
-                      </div>
-                      <div className="flex gap-2">
-                        <span className="font-bold shrink-0">NOMBRE:</span>
-                        <span className="border-b border-black flex-1 uppercase">SISTEMA LUBATOL PRO</span>
-                      </div>
-                      <div className="flex gap-2">
-                        <span className="font-bold shrink-0">CHOFER:</span>
-                        <span className="border-b border-black flex-1 uppercase">{form.getValues('driverName') || 'A DESIGNAR'}</span>
-                      </div>
-                      <div className="flex gap-2">
-                        <span className="font-bold shrink-0">DIRECCIÓN:</span>
-                        <span className="border-b border-black flex-1 uppercase">{form.getValues('address') || 'N/A'}</span>
-                      </div>
-                      <div className="flex gap-2">
-                        <span className="font-bold shrink-0">VEHÍCULO:</span>
-                        <span className="border-b border-black flex-1 uppercase">{form.getValues('vehicle') || 'N/A'}</span>
-                      </div>
-                      <div className="grid grid-cols-2 gap-2 flex-1">
-                        <div className="flex gap-2">
-                          <span className="font-bold shrink-0">TELÉFONO:</span>
-                          <span className="border-b border-black flex-1">{form.getValues('phone') || 'N/A'}</span>
+                        <div className="grid grid-cols-2 gap-x-6 gap-y-2 mb-4 p-3 border border-black rounded-lg">
+                          <div className="flex gap-2">
+                            <span className="font-bold shrink-0">DESTINO:</span>
+                            <span className="border-b border-black flex-1 uppercase text-[9px]">{form.getValues('actor')}</span>
+                          </div>
+                          <div className="flex gap-2">
+                            <span className="font-bold shrink-0">VÍA DE SALIDA:</span>
+                            <span className="border-b border-black flex-1 uppercase text-[9px]">{form.getValues('viaSalida')}</span>
+                          </div>
+                          <div className="flex gap-2">
+                            <span className="font-bold shrink-0">NOMBRE:</span>
+                            <span className="border-b border-black flex-1 uppercase text-[9px]">SISTEMA LUBATOL PRO</span>
+                          </div>
+                          <div className="flex gap-2">
+                            <span className="font-bold shrink-0">CHOFER:</span>
+                            <span className="border-b border-black flex-1 uppercase text-[9px]">{form.getValues('driverName') || 'A DESIGNAR'}</span>
+                          </div>
+                          <div className="flex gap-2">
+                            <span className="font-bold shrink-0">DIRECCIÓN:</span>
+                            <span className="border-b border-black flex-1 uppercase text-[9px] truncate">{form.getValues('address') || 'N/A'}</span>
+                          </div>
+                          <div className="flex gap-2">
+                            <span className="font-bold shrink-0">VEHÍCULO:</span>
+                            <span className="border-b border-black flex-1 uppercase text-[9px]">{form.getValues('vehicle') || 'N/A'}</span>
+                          </div>
+                          <div className="grid grid-cols-2 gap-2 flex-1">
+                            <div className="flex gap-2">
+                              <span className="font-bold shrink-0">TELÉFONO:</span>
+                              <span className="border-b border-black flex-1 text-[9px]">{form.getValues('phone') || 'N/A'}</span>
+                            </div>
+                            <div className="flex gap-2">
+                              <span className="font-bold shrink-0 text-[8px]">FECHA REINGRESO:</span>
+                              <span className="border-b border-black flex-1">N/A</span>
+                            </div>
+                          </div>
+                          <div className="flex gap-2">
+                            <span className="font-bold shrink-0">PLACAS:</span>
+                            <span className="border-b border-black flex-1 uppercase text-[9px]">{form.getValues('licensePlates') || 'N/A'}</span>
+                          </div>
                         </div>
-                        <div className="flex gap-2">
-                          <span className="font-bold shrink-0">FECHA REINGRESO:</span>
-                          <span className="border-b border-black flex-1">N/A</span>
+
+                        <div className="border border-black mb-4">
+                          <div className="grid grid-cols-[70px_1fr_120px_120px] bg-gray-200 border-b border-black text-center font-bold text-[9px]">
+                            <div className="border-r border-black py-1.5">CANT.</div>
+                            <div className="border-r border-black py-1.5">DESCRIPCIÓN</div>
+                            <div className="border-r border-black py-1.5">AREA</div>
+                            <div className="py-1.5">No. DE ACTIVO FIJO</div>
+                          </div>
+                          <div className="grid grid-cols-[70px_1fr_120px_120px] border-b border-black text-center min-h-[35px] items-center">
+                            <div className="border-r border-black py-1 font-bold text-xs">{form.getValues('quantity')} {form.getValues('unit')}</div>
+                            <div className="border-r border-black py-1 px-2 text-left uppercase font-bold text-xs truncate">{selectedProduct?.name} ({selectedProduct?.sku})</div>
+                            <div className="border-r border-black py-1 uppercase text-[9px] truncate">{form.getValues('actor')}</div>
+                            <div className="py-1 font-bold text-xs">{selectedProduct?.sku}</div>
+                          </div>
+                          {[1,2,3,4,5,6].map(i => (
+                            <div key={i} className="grid grid-cols-[70px_1fr_120px_120px] border-b border-black last:border-b-0 min-h-[25px]">
+                              <div className="border-r border-black"></div>
+                              <div className="border-r border-black"></div>
+                              <div className="border-r border-black"></div>
+                              <div></div>
+                            </div>
+                          ))}
+                        </div>
+
+                        <div className="flex gap-2 mb-6 border border-black p-2.5 rounded min-h-[50px]">
+                          <span className="font-bold shrink-0 uppercase text-[9px]">Observaciones de Salida:</span>
+                          <span className="flex-1 italic text-[10px]">"{form.getValues('observations') || 'SIN OBSERVACIONES ADICIONALES'}"</span>
+                        </div>
+
+                        <div className="grid grid-cols-5 gap-3 text-center items-end mt-4 mb-4">
+                          <div className="space-y-0.5">
+                            <div className="border-t border-black pt-1.5 font-bold text-[8px] uppercase">SOLICITA:</div>
+                            <div className="text-[7px] opacity-60">NOMBRE Y FIRMA</div>
+                          </div>
+                          <div className="space-y-0.5">
+                            <div className="border-t border-black pt-1.5 font-bold text-[8px] uppercase">RECIBE:</div>
+                            <div className="text-[7px] opacity-60">NOMBRE Y FIRMA</div>
+                          </div>
+                          <div className="space-y-0.5">
+                            <div className="border-t border-black pt-1.5 font-bold text-[8px] uppercase">AUTORIZA:</div>
+                            <div className="text-[7px] opacity-60">DIRECCIÓN / GERENCIA</div>
+                          </div>
+                          <div className="space-y-0.5">
+                            <div className="border-t border-black pt-1.5 font-bold text-[8px] uppercase leading-none">JEFE DE ALMACEN:</div>
+                            <div className="text-[7px] opacity-60">VALIDACIÓN CONTROL</div>
+                          </div>
+                          <div className="space-y-0.5">
+                            <div className="border-t border-black pt-1.5 font-bold text-[8px] uppercase">ENTREGA:</div>
+                            <div className="text-[7px] opacity-60">DESPACHADOR</div>
+                          </div>
                         </div>
                       </div>
-                      <div className="flex gap-2">
-                        <span className="font-bold shrink-0">PLACAS:</span>
-                        <span className="border-b border-black flex-1 uppercase">{form.getValues('licensePlates') || 'N/A'}</span>
-                      </div>
-                    </div>
-
-                    <div className="border border-black mb-6">
-                      <div className="grid grid-cols-[80px_1fr_150px_150px] bg-gray-200 border-b border-black text-center font-bold">
-                        <div className="border-r border-black py-2">CANT.</div>
-                        <div className="border-r border-black py-2">DESCRIPCIÓN</div>
-                        <div className="border-r border-black py-2">AREA</div>
-                        <div className="py-2">No. DE ACTIVO FIJO</div>
-                      </div>
-                      <div className="grid grid-cols-[80px_1fr_150px_150px] border-b border-black text-center min-h-[40px] items-center">
-                        <div className="border-r border-black py-2 font-bold text-sm">{form.getValues('quantity')} {form.getValues('unit')}</div>
-                        <div className="border-r border-black py-2 px-2 text-left uppercase font-bold text-sm">{selectedProduct?.name} ({selectedProduct?.sku})</div>
-                        <div className="border-r border-black py-2 uppercase">{form.getValues('actor')}</div>
-                        <div className="py-2 font-bold">{selectedProduct?.sku}</div>
-                      </div>
-                      {[1,2,3,4,5,6,7,8].map(i => (
-                        <div key={i} className="grid grid-cols-[80px_1fr_150px_150px] border-b border-black last:border-b-0 min-h-[30px]">
-                          <div className="border-r border-black"></div>
-                          <div className="border-r border-black"></div>
-                          <div className="border-r border-black"></div>
-                          <div></div>
-                        </div>
-                      ))}
-                    </div>
-
-                    <div className="flex gap-2 mb-10 border border-black p-3 rounded min-h-[60px]">
-                      <span className="font-bold shrink-0 uppercase">Observaciones de Salida:</span>
-                      <span className="flex-1 italic">"{form.getValues('observations') || 'SIN OBSERVACIONES ADICIONALES'}"</span>
-                    </div>
-
-                    <div className="grid grid-cols-5 gap-4 text-center items-end mt-8 mb-6">
-                      <div className="space-y-1">
-                        <div className="border-t border-black pt-2 font-bold text-[9px] uppercase">SOLICITA:</div>
-                        <div className="text-[8px] opacity-60">NOMBRE Y FIRMA</div>
-                      </div>
-                      <div className="space-y-1">
-                        <div className="border-t border-black pt-2 font-bold text-[9px] uppercase">RECIBE:</div>
-                        <div className="text-[8px] opacity-60">NOMBRE Y FIRMA</div>
-                      </div>
-                      <div className="space-y-1">
-                        <div className="border-t border-black pt-2 font-bold text-[9px] uppercase">AUTORIZA:</div>
-                        <div className="text-[8px] opacity-60">DIRECCIÓN / GERENCIA</div>
-                      </div>
-                      <div className="space-y-1">
-                        <div className="border-t border-black pt-2 font-bold text-[9px] uppercase">JEFE DE ALMACEN:</div>
-                        <div className="text-[8px] opacity-60">VALIDACIÓN CONTROL</div>
-                      </div>
-                      <div className="space-y-1">
-                        <div className="border-t border-black pt-2 font-bold text-[9px] uppercase">ENTREGA:</div>
-                        <div className="text-[8px] opacity-60">DESPACHADOR</div>
-                      </div>
-                    </div>
                   </div>
 
-                  <div className="p-4 bg-muted/10 border-t flex flex-col sm:flex-row gap-2 mt-4 no-print">
-                      <Button variant="ghost" className="w-full sm:w-auto font-black text-[10px] uppercase" onClick={() => setIsPreviewOpen(false)}>Cerrar Vista</Button>
-                      <Button onClick={handlePrintFinal} className="w-full sm:w-auto bg-black text-white hover:bg-gray-800 font-black text-[10px] uppercase gap-2">
-                          <Printer className="h-3 w-3" /> Imprimir Orden Oficial
+                  <DialogFooter className="p-4 bg-muted/10 border-t flex flex-row gap-4 justify-center items-center no-print">
+                      <Button variant="ghost" className="font-black text-[11px] uppercase hover:bg-black/5" onClick={() => setIsPreviewOpen(false)}>
+                          Cerrar Vista
                       </Button>
-                  </div>
+                      <Button onClick={handlePrintFinal} className="bg-black text-white hover:bg-gray-800 font-black text-[11px] uppercase gap-2 h-11 px-8 rounded-xl shadow-lg">
+                          <Printer className="h-4 w-4" /> Imprimir Orden Oficial
+                      </Button>
+                  </DialogFooter>
               </DialogContent>
           </Dialog>
         </form>
