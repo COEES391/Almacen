@@ -27,6 +27,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Separator } from '@/components/ui/separator';
 import { Logo } from '@/components/icons';
+import { cn } from '@/lib/utils';
 
 const stockLogSchema = z.object({
   skuSearch: z.string().optional(),
@@ -369,73 +370,149 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
           </div>
 
           <Dialog open={isPreviewOpen} onOpenChange={setIsPreviewOpen}>
-              <DialogContent className="w-[95vw] sm:max-w-2xl max-h-[90vh] overflow-y-auto p-0 border-none shadow-2xl">
-                  <div className="p-8 space-y-6 bg-white">
-                      <div className="flex flex-col items-center text-center space-y-2 border-b pb-6">
-                          <Logo className="h-12 w-12 text-primary" />
-                          <h2 className="text-xl font-headline font-black uppercase tracking-tight text-primary">Lubricantes Automotrices de Toluca</h2>
-                          <p className="text-[10px] font-black text-accent uppercase tracking-[0.2em]">Vista Previa: Orden de Salida</p>
+              <DialogContent className="w-[98vw] sm:max-w-4xl max-h-[95vh] overflow-y-auto p-4 sm:p-8 bg-white border-none shadow-2xl rounded-none">
+                  {/* Formato Estilo Imagen Proporcionada */}
+                  <div className="flex flex-col text-[10px] text-black font-sans leading-tight">
+                    {/* Header */}
+                    <div className="flex items-start justify-between border-b-2 border-black pb-2 mb-4">
+                      <div className="flex flex-col gap-1 w-1/3">
+                        <Logo className="h-10 w-10 text-black" />
+                        <p className="font-bold text-[8px]">Comercializadora Lubatol PRO S.A de C.V.</p>
                       </div>
-
-                      <div className="grid grid-cols-2 gap-4 text-[11px]">
-                          <div className="flex flex-col">
-                              <span className="text-muted-foreground font-bold uppercase">Folio de Orden</span>
-                              <span className="font-black text-primary text-sm">{form.getValues('orderNumber')}</span>
-                          </div>
-                          <div className="flex flex-col text-right">
-                              <span className="text-muted-foreground font-bold uppercase">Fecha de Emisión</span>
-                              <span className="font-black text-primary text-sm">{new Date().toLocaleDateString()}</span>
-                          </div>
+                      <div className="flex-1 text-center">
+                        <h2 className="text-xl font-bold uppercase">Orden de Salida</h2>
+                        <p className="font-bold text-[10px]">(ALMACÉN DE PRODUCTOS LUBATOL)</p>
+                        <p className="font-bold">LUBATOL PRO TOLUCA</p>
                       </div>
-
-                      <div className="bg-muted/20 p-4 rounded-xl space-y-4">
-                          <div className="flex justify-between items-start">
-                              <div className="flex flex-col">
-                                  <span className="text-[9px] font-black text-muted-foreground uppercase">Producto / Insumo</span>
-                                  <span className="font-black text-primary text-base">{selectedProduct?.name}</span>
-                                  <span className="text-[10px] font-bold text-muted-foreground">SKU: {selectedProduct?.sku}</span>
-                              </div>
-                              <div className="flex flex-col text-right">
-                                  <span className="text-[9px] font-black text-muted-foreground uppercase">Cantidad</span>
-                                  <span className="font-black text-accent text-2xl">{form.getValues('quantity')} {form.getValues('unit')}</span>
-                              </div>
-                          </div>
-
-                          <Separator className="bg-primary/10" />
-
-                          <div className="grid grid-cols-2 gap-4">
-                              <div className="flex flex-col">
-                                  <span className="text-[9px] font-black text-muted-foreground uppercase">Destino / Solicitante</span>
-                                  <span className="font-black text-primary uppercase">{form.getValues('actor')}</span>
-                              </div>
-                              <div className="flex flex-col text-right">
-                                  <span className="text-[9px] font-black text-muted-foreground uppercase">Vehículo / Unidad</span>
-                                  <span className="font-black text-primary uppercase">{form.getValues('vehicle') || 'N/A'}</span>
-                              </div>
-                          </div>
+                      <div className="w-1/3 flex flex-col items-end gap-2">
+                        <div className="flex gap-2 items-center">
+                          <span className="font-bold">FECHA:</span>
+                          <span className="border-b border-black min-w-[120px] text-center">{new Date().toLocaleDateString('es-MX')}</span>
+                        </div>
+                        <div className="flex gap-2 items-center">
+                          <span className="text-lg font-bold">Nº</span>
+                          <span className="text-lg font-bold border border-black px-4 bg-gray-100">{form.getValues('orderNumber')}</span>
+                        </div>
                       </div>
+                    </div>
 
-                      {form.getValues('observations') && (
-                          <div className="bg-amber-50/50 border border-amber-100 p-3 rounded-lg">
-                              <span className="text-[9px] font-black text-amber-800 uppercase block mb-1">Observaciones</span>
-                              <p className="text-xs italic text-amber-900">"{form.getValues('observations')}"</p>
-                          </div>
-                      )}
-                      
-                      <div className="pt-10 grid grid-cols-2 gap-12">
-                          <div className="text-center space-y-1">
-                              <div className="border-t border-muted-foreground/30 pt-1"></div>
-                              <span className="text-[8px] font-black text-muted-foreground uppercase">Firma Almacén</span>
-                          </div>
-                          <div className="text-center space-y-1">
-                              <div className="border-t border-muted-foreground/30 pt-1"></div>
-                              <span className="text-[8px] font-black text-muted-foreground uppercase">Firma Recibido</span>
-                          </div>
+                    {/* Info Grid */}
+                    <div className="grid grid-cols-2 gap-x-8 gap-y-3 mb-4 p-2 border border-black rounded-lg">
+                      <div className="flex gap-2">
+                        <span className="font-bold shrink-0">DESTINO:</span>
+                        <span className="border-b border-black flex-1 uppercase">{form.getValues('actor')}</span>
                       </div>
+                      <div className="flex gap-2">
+                        <span className="font-bold shrink-0">VÍA DE SALIDA:</span>
+                        <span className="border-b border-black flex-1">Terrestre / Almacén</span>
+                      </div>
+                      <div className="flex gap-2">
+                        <span className="font-bold shrink-0">NOMBRE:</span>
+                        <span className="border-b border-black flex-1 uppercase">SISTEMA LUBATOL PRO</span>
+                      </div>
+                      <div className="flex gap-2">
+                        <span className="font-bold shrink-0">CHOFER:</span>
+                        <span className="border-b border-black flex-1 uppercase">A DESIGNAR</span>
+                      </div>
+                      <div className="flex gap-2">
+                        <span className="font-bold shrink-0">DIRECCIÓN:</span>
+                        <span className="border-b border-black flex-1">CARRETERA TOLUCA-MÉXICO KM 45</span>
+                      </div>
+                      <div className="flex gap-2">
+                        <span className="font-bold shrink-0">VEHÍCULO:</span>
+                        <span className="border-b border-black flex-1 uppercase">{form.getValues('vehicle') || 'N/A'}</span>
+                      </div>
+                      <div className="grid grid-cols-2 gap-2 flex-1">
+                        <div className="flex gap-2">
+                          <span className="font-bold shrink-0">TELÉFONO:</span>
+                          <span className="border-b border-black flex-1">722 123 4567</span>
+                        </div>
+                        <div className="flex gap-2">
+                          <span className="font-bold shrink-0">FECHA REINGRESO:</span>
+                          <span className="border-b border-black flex-1">N/A</span>
+                        </div>
+                      </div>
+                      <div className="flex gap-2">
+                        <span className="font-bold shrink-0">PLACAS:</span>
+                        <span className="border-b border-black flex-1 uppercase">MX-990-LP</span>
+                      </div>
+                    </div>
+
+                    {/* Categories Checkboxes */}
+                    <div className="flex justify-center gap-12 mb-4 font-bold">
+                      <div className="flex items-center gap-2">EQUIPO ( <span className="px-2"> </span> )</div>
+                      <div className="flex items-center gap-2">HERRAMIENTA ( <span className="px-2"> </span> )</div>
+                      <div className="flex items-center gap-2">MATERIAL ( <span className="px-2">X</span> )</div>
+                    </div>
+
+                    {/* Main Table */}
+                    <div className="border border-black mb-4">
+                      <div className="grid grid-cols-[80px_1fr_150px_150px] bg-gray-200 border-b border-black text-center font-bold">
+                        <div className="border-r border-black py-1">CANT.</div>
+                        <div className="border-r border-black py-1">DESCRIPCIÓN</div>
+                        <div className="border-r border-black py-1">AREA</div>
+                        <div className="py-1">No. DE ACTIVO FIJO</div>
+                      </div>
+                      {/* Fila del producto actual */}
+                      <div className="grid grid-cols-[80px_1fr_150px_150px] border-b border-black text-center min-h-[30px] items-center">
+                        <div className="border-r border-black py-2 font-bold text-sm">{form.getValues('quantity')} {form.getValues('unit')}</div>
+                        <div className="border-r border-black py-2 px-2 text-left uppercase font-bold text-sm">{selectedProduct?.name} ({selectedProduct?.sku})</div>
+                        <div className="border-r border-black py-2 uppercase">{form.getValues('actor')}</div>
+                        <div className="py-2">---</div>
+                      </div>
+                      {/* Filas vacías para estética */}
+                      {[1,2,3,4,5,6].map(i => (
+                        <div key={i} className="grid grid-cols-[80px_1fr_150px_150px] border-b border-black last:border-b-0 min-h-[25px]">
+                          <div className="border-r border-black"></div>
+                          <div className="border-r border-black"></div>
+                          <div className="border-r border-black"></div>
+                          <div></div>
+                        </div>
+                      ))}
+                    </div>
+
+                    {/* Observaciones */}
+                    <div className="flex gap-2 mb-8 border border-black p-2 rounded">
+                      <span className="font-bold shrink-0 uppercase">Observaciones:</span>
+                      <span className="flex-1 italic">"{form.getValues('observations') || 'SIN OBSERVACIONES ADICIONALES'}"</span>
+                    </div>
+
+                    {/* Firmas */}
+                    <div className="grid grid-cols-5 gap-2 text-center items-end mt-4 mb-4">
+                      <div className="space-y-1">
+                        <div className="border-t border-black pt-1 font-bold text-[9px] uppercase">SOLICITA:</div>
+                        <div className="text-[8px] opacity-60">NOMBRE Y FIRMA</div>
+                      </div>
+                      <div className="space-y-1">
+                        <div className="border-t border-black pt-1 font-bold text-[9px] uppercase">RECIBE:</div>
+                        <div className="text-[8px] opacity-60">NOMBRE Y FIRMA</div>
+                      </div>
+                      <div className="space-y-1">
+                        <div className="border-t border-black pt-1 font-bold text-[9px] uppercase">AUTORIZA:</div>
+                        <div className="text-[8px] opacity-60">DIRECCIÓN / GERENCIA</div>
+                      </div>
+                      <div className="space-y-1">
+                        <div className="border-t border-black pt-1 font-bold text-[9px] uppercase">JEFE DE ALMACEN:</div>
+                        <div className="text-[8px] opacity-60">VALIDACIÓN CONTROL</div>
+                      </div>
+                      <div className="space-y-1">
+                        <div className="border-t border-black pt-1 font-bold text-[9px] uppercase">ENTREGA:</div>
+                        <div className="text-[8px] opacity-60">DESPACHADOR</div>
+                      </div>
+                    </div>
+
+                    {/* Footer note */}
+                    <div className="text-[7px] font-bold mt-4 uppercase flex justify-between opacity-50 border-t border-black pt-1">
+                      <span>DISTRIBUCIÓN: ORIGINAL - ALMACÉN</span>
+                      <span>COPIA AZUL - VIGILANCIA</span>
+                      <span>COPIA ROSA - RECIBE</span>
+                      <span>COPIA AMARILLA - QUIEN SOLICITA</span>
+                    </div>
                   </div>
-                  <DialogFooter className="p-4 bg-muted/10 border-t flex flex-col sm:flex-row gap-2">
+
+                  <DialogFooter className="p-4 bg-muted/10 border-t flex flex-col sm:flex-row gap-2 mt-4 no-print">
                       <Button variant="ghost" className="w-full sm:w-auto font-black text-[10px] uppercase" onClick={() => setIsPreviewOpen(false)}>Cerrar Vista</Button>
-                      <Button onClick={handlePrintFinal} className="w-full sm:w-auto bg-primary font-black text-[10px] uppercase gap-2">
+                      <Button onClick={handlePrintFinal} className="w-full sm:w-auto bg-black text-white hover:bg-gray-800 font-black text-[10px] uppercase gap-2">
                           <Printer className="h-3 w-3" /> Imprimir Orden Oficial
                       </Button>
                   </DialogFooter>
