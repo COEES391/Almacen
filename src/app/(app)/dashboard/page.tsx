@@ -3,7 +3,7 @@
 import { useState, useMemo } from 'react';
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { collection } from 'firebase/firestore';
-import { Loader2, Package, AlertTriangle, FileSpreadsheet, CheckCircle2, Search, Box, XCircle, Warehouse, ClipboardList } from 'lucide-react';
+import { Loader2, Package, AlertTriangle, FileSpreadsheet, FileText, CheckCircle2, Search, Box, XCircle, Warehouse, ClipboardList, MoreHorizontal } from 'lucide-react';
 import type { Product } from '@/lib/definitions';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
@@ -13,7 +13,16 @@ import { Input } from '@/components/ui/input';
 import { PieChart, Pie, Cell, ResponsiveContainer } from 'recharts';
 import { useToast } from '@/hooks/use-toast';
 import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import * as XLSX from 'xlsx';
+import { jsPDF } from 'jspdf';
+import autoTable from 'jspdf-autotable';
 import {
     Dialog,
     DialogContent,
@@ -28,6 +37,7 @@ export default function DashboardPage() {
     const [searchTerm, setSearchTerm] = useState('');
     const [isAlertsOpen, setIsAlertsOpen] = useState(false);
     const [alertFilter, setAlertFilter] = useState<'all' | 'low' | 'none'>('all');
+    const [selectedWarehouse, setSelectedWarehouse] = useState<string>('all');
 
     const productsQuery = useMemoFirebase(() => {
         if (!db) return null;
@@ -55,44 +65,71 @@ export default function DashboardPage() {
     const lowStockCount = lowStockProducts.length;
     const sufficientStockCount = products.length - (outOfStockCount + lowStockCount);
 
-    const filteredProducts = useMemo(() => {
-        if (!searchTerm) return products;
-        const term = searchTerm.toLowerCase();
-        return products.filter(p => 
-            p.name.toLowerCase().includes(term) || 
-            p.sku.toLowerCase().includes(term)
-        );
-    }, [products, searchTerm]);
-
-    const handleExportAlertsExcel = () => {
-        const productsToExport = alertFilter === 'none' ? outOfStockProducts : 
-                               alertFilter === 'low' ? lowStockProducts : 
-                               [...outOfStockProducts, ...lowStockProducts];
-                               
-        if (productsToExport.length === 0) return;
-        
-        const dataToExport = productsToExport.map(p => {
-            const total = p.locations.reduce((s, l) => s + l.quantity, 0);
-            return {
-                'Producto': p.name,
-                'SKU': p.sku,
-                'Existencia Total': total,
-                'Estatus': total === 0 ? 'AGOTADO' : 'STOCK BAJO',
-                'Unidad': p.locations[0]?.unit || 'Pieza',
-                'Mínimo Requerido': p.minStockThreshold || 10,
-                'Bodega': p.locations[0]?.warehouse || 'N/A'
-            };
+    const uniqueWarehouses = useMemo(() => {
+        const warehouses = new Set<string>();
+        products.forEach(p => {
+            p.locations?.forEach(loc => {
+                if (loc.warehouse) warehouses.add(loc.warehouse);
+            });
         });
+        return Array.from(warehouses).sort();
+    }, [products]);
+
+    const filteredProducts = useMemo(() => {
+        let list = products;
+
+        if (selectedWarehouse !== 'all') {
+            list = list.filter(p => 
+                p.locations?.some(loc => loc.warehouse === selectedWarehouse)
+            );
+        }
+
+        if (searchTerm) {
+            const term = searchTerm.toLowerCase();
+            list = list.filter(p => 
+                p.name.toLowerCase().includes(term) || 
+                p.sku.toLowerCase().includes(term)
+            );
+        }
+        return list;
+    }, [products, searchTerm, selectedWarehouse]);
+
+    const handleExportExcel = () => {
+        const dataToExport = filteredProducts.map(p => ({
+            'Producto': p.name,
+            'SKU': p.sku,
+            'Existencia Total': p.locations.reduce((s, l) => s + l.quantity, 0),
+            'Estatus': p.locations.reduce((s, l) => s + l.quantity, 0) === 0 ? 'AGOTADO' : 'STOCK BAJO',
+            'Unidad': p.locations[0]?.unit || 'Pieza',
+            'Bodega': p.locations[0]?.warehouse || 'N/A'
+        }));
 
         const worksheet = XLSX.utils.json_to_sheet(dataToExport);
         const workbook = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(workbook, worksheet, "Alertas_Stock");
-        XLSX.writeFile(workbook, `Alertas_LUBATOL_${new Date().toISOString().split('T')[0]}.xlsx`);
+        XLSX.utils.book_append_sheet(workbook, worksheet, "Inventario");
+        XLSX.writeFile(workbook, `Catalogo_LUBATOL_${new Date().toISOString().split('T')[0]}.xlsx`);
         
-        toast({
-            title: "Excel generado",
-            description: "El reporte se ha descargado con éxito.",
+        toast({ title: "Excel generado", description: "Descarga exitosa." });
+    };
+
+    const handleExportPDF = () => {
+        const doc = new jsPDF();
+        const tableData = filteredProducts.map(p => [
+            p.name, p.sku,
+            p.locations.map(l => l.warehouse).join(', '),
+            p.locations.reduce((s, l) => s + l.quantity, 0).toString(),
+            p.locations[0]?.unit || 'unidades'
+        ]);
+        doc.text("LUBATOL PRO - Catálogo de Existencias", 14, 15);
+        autoTable(doc, {
+            startY: 20,
+            head: [['Producto', 'SKU', 'Bodegas', 'Existencia', 'Unidad']],
+            body: tableData,
+            theme: 'striped',
+            headStyles: { fillColor: [106, 27, 49] },
         });
+        doc.save("Catalogo_LUBATOL_PRO.pdf");
+        toast({ title: "PDF generado", description: "Descarga exitosa." });
     };
 
     const chartData = [
@@ -205,24 +242,55 @@ export default function DashboardPage() {
 
             <Card className="border-none shadow-md rounded-2xl bg-white overflow-hidden">
                 <CardHeader className="py-2 px-4 border-b bg-primary/5">
-                    <CardTitle className="text-[10px] font-black text-primary uppercase tracking-widest flex items-center gap-2">
-                        <ClipboardList className="h-3 w-3" /> Catálogo de Existencias en Tiempo Real
+                    <CardTitle className="text-[10px] font-black text-primary uppercase tracking-widest flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                            <ClipboardList className="h-3 w-3" /> Catálogo de Existencias Autorizado
+                        </div>
+                        <div className="flex items-center gap-1.5 bg-white/50 px-2 py-0.5 rounded-full border border-primary/5">
+                            <div className="h-1.5 w-1.5 rounded-full bg-green-500 animate-pulse" />
+                            <span className="text-[8px] font-black text-primary uppercase tracking-wider">Sincronizado</span>
+                        </div>
                     </CardTitle>
                 </CardHeader>
-                <div className="p-3 border-b flex items-center justify-between gap-4 bg-white">
-                    <div className="relative flex-1">
-                        <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                        <Input 
-                            placeholder="Filtrar catálogo..." 
-                            className="pl-11 h-9 bg-[#f8fafc] border-primary/10 rounded-full text-[11px] font-medium"
-                            value={searchTerm}
-                            onChange={(e) => setSearchTerm(e.target.value)}
-                        />
+
+                <div className="p-3 border-b flex flex-col xl:flex-row items-center justify-between gap-4 bg-white">
+                    <div className="flex flex-col md:flex-row items-center gap-3 w-full flex-1">
+                        <div className="relative flex-1 w-full">
+                            <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                            <Input 
+                                placeholder="Buscar por producto o SKU..." 
+                                className="pl-11 h-9 bg-[#f8fafc] border-primary/10 rounded-full text-[11px] font-medium"
+                                value={searchTerm}
+                                onChange={(e) => setSearchTerm(e.target.value)}
+                            />
+                        </div>
+                        <div className="w-full md:w-[200px] shrink-0">
+                            <Select value={selectedWarehouse} onValueChange={setSelectedWarehouse}>
+                                <SelectTrigger className="h-9 bg-[#f8fafc] border-primary/10 rounded-full text-[11px] px-6 font-bold text-primary">
+                                    <div className="flex items-center gap-2">
+                                        <Warehouse className="h-3.5 w-3.5 text-muted-foreground" />
+                                        <SelectValue placeholder="Bodega" />
+                                    </div>
+                                </SelectTrigger>
+                                <SelectContent className="rounded-xl">
+                                    <SelectItem value="all" className="font-bold">Todas las Bodegas</SelectItem>
+                                    {uniqueWarehouses.map(w => (
+                                        <SelectItem key={w} value={w}>{w}</SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        </div>
                     </div>
-                    <Button onClick={handleExportAlertsExcel} variant="outline" className="border-green-600/30 text-green-700 font-black gap-2 h-9 px-4 rounded-xl text-[9px] uppercase">
-                        <FileSpreadsheet className="h-4 w-4" /> EXCEL
-                    </Button>
+                    <div className="flex items-center gap-2 w-full xl:w-auto justify-center sm:justify-end">
+                        <Button onClick={handleExportExcel} variant="outline" className="border-green-600/30 text-green-700 font-black gap-2 h-9 px-4 rounded-xl text-[9px] uppercase">
+                            <FileSpreadsheet className="h-4 w-4" /> EXCEL
+                        </Button>
+                        <Button onClick={handleExportPDF} variant="outline" className="border-primary/30 text-primary font-black gap-2 h-9 px-4 rounded-xl text-[9px] uppercase">
+                            <FileText className="h-4 w-4" /> PDF
+                        </Button>
+                    </div>
                 </div>
+
                 <CardContent className="p-0">
                     <ScrollArea type="always" className="h-[480px] w-full bg-white pr-4">
                         <div className="p-4 space-y-3 pb-[200px]">
@@ -265,14 +333,18 @@ export default function DashboardPage() {
                                             <span className="text-[10px] font-black text-primary lowercase">{unit}</span>
                                         </div>
 
-                                        <div className="shrink-0 min-w-[40px] flex justify-end">
-                                            {isOutOfStock ? (
-                                                <XCircle className="h-5 w-5 text-red-500" />
-                                            ) : isLow ? (
-                                                <AlertTriangle className="h-5 w-5 text-orange-500" />
-                                            ) : (
-                                                <CheckCircle2 className="h-5 w-5 text-green-500" />
-                                            )}
+                                        <div className="shrink-0 min-w-[120px] flex items-center justify-end gap-2">
+                                            <Badge className={cn(
+                                                "px-3 py-1 rounded-full font-black text-[10px] gap-1.5 border-none shadow-none uppercase tracking-tighter",
+                                                isLow || isOutOfStock ? "bg-red-100 text-red-700" : "bg-[#e7f5ed] text-[#2d9d5c]"
+                                            )}>
+                                                {isLow || isOutOfStock ? <AlertTriangle className="h-3.5 w-3.5" /> : <CheckCircle2 className="h-3.5 w-3.5" />}
+                                                <span>{isOutOfStock ? 'Sin stock' : isLow ? 'Stock bajo' : 'En stock'}</span>
+                                            </Badge>
+                                            
+                                            <Button variant="ghost" size="icon" className="h-8 w-8 hover:bg-primary/10 text-[#1a1f36]">
+                                                <MoreHorizontal className="h-5 w-5" />
+                                            </Button>
                                         </div>
                                     </div>
                                 );
