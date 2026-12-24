@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useMemo } from 'react';
@@ -111,7 +110,7 @@ export default function DashboardPage() {
     }
 
     return (
-        <div className="space-y-4 max-w-[1400px] mx-auto pb-8">
+        <div className="space-y-4 max-w-[1400px] mx-auto pb-12">
             <div className="flex items-center justify-between">
                 <h1 className="text-xl font-black text-white uppercase tracking-tighter italic">
                     <span className="border-l-4 border-accent pl-3">TABLERO DE ALMACÉN</span>
@@ -204,7 +203,7 @@ export default function DashboardPage() {
                 </Card>
             </div>
 
-            <Card className="border-none shadow-md rounded-2xl bg-white overflow-hidden mb-8">
+            <Card className="border-none shadow-md rounded-2xl bg-white overflow-hidden">
                 <CardHeader className="py-2 px-4 border-b bg-primary/5">
                     <CardTitle className="text-[10px] font-black text-primary uppercase tracking-widest flex items-center gap-2">
                         <ClipboardList className="h-3 w-3" /> Catálogo de Existencias en Tiempo Real
@@ -225,8 +224,8 @@ export default function DashboardPage() {
                     </Button>
                 </div>
                 <CardContent className="p-0">
-                    <ScrollArea type="always" className="h-[380px] w-full bg-white pr-4">
-                        <div className="p-4 space-y-3 pb-[200px]">
+                    <ScrollArea type="always" className="h-[400px] w-full bg-white pr-4">
+                        <div className="p-4 space-y-3 pb-32">
                             {filteredProducts.map((product) => {
                                 const total = product.locations.reduce((s, l) => s + l.quantity, 0);
                                 const isOutOfStock = total === 0;
@@ -286,7 +285,6 @@ export default function DashboardPage() {
                                 </div>
                             )}
                         </div>
-                        <ScrollBar orientation="vertical" className="bg-muted/10 right-1" />
                     </ScrollArea>
                 </CardContent>
             </Card>
