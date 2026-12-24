@@ -38,12 +38,12 @@ export function SideNav({ role }: SideNavProps) {
               className={cn(
                 "flex items-center gap-3 px-4 py-6 rounded-xl transition-all duration-200",
                 isActive 
-                  ? "bg-accent/15 text-primary font-black shadow-sm ring-1 ring-accent/20" 
-                  : "text-muted-foreground/70 hover:bg-muted/60 hover:text-primary"
+                  ? "bg-accent text-white font-black shadow-lg ring-1 ring-white/10" 
+                  : "text-white/60 hover:bg-white/10 hover:text-white"
               )}
             >
               <Link href={item.href}>
-                <item.icon className={cn("h-5 w-5 shrink-0", isActive ? "text-accent" : "text-muted-foreground/50")} />
+                <item.icon className={cn("h-5 w-5 shrink-0", isActive ? "text-white" : "text-white/40")} />
                 <span className="text-[13px] font-black uppercase tracking-tight">{item.label}</span>
               </Link>
             </SidebarMenuButton>

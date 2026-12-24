@@ -27,14 +27,13 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     setIsMounted(true);
   }, []);
 
-  // Evitar errores de hidratación renderizando un marcador de posición simple durante SSR
   if (!isMounted) {
     return <div className="min-h-screen bg-[#f5f5f5]" />;
   }
 
   return (
     <SidebarProvider defaultOpen={true}>
-      {/* Capa de fondo institucional - Fija al fondo */}
+      {/* Capa de fondo institucional */}
       <div className="fixed inset-0 z-[-1] pointer-events-none overflow-hidden bg-[#f5f5f5]">
         <div className="absolute bottom-[-10%] right-[-5%] w-full h-[70%] opacity-20 select-none">
           {oilJug && (
@@ -50,14 +49,14 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         </div>
       </div>
 
-      {/* Columna Lateral Izquierda Restaurada */}
-      <Sidebar className="border-r bg-white/95 backdrop-blur-md">
+      {/* Columna Lateral Izquierda - Fondo Verde (Teal) */}
+      <Sidebar className="border-r border-white/10 bg-primary text-white">
         <SidebarHeader className="p-4 pt-6 pb-2">
           <Link href="/dashboard" className="flex items-center gap-2.5 group">
-            <div className="bg-primary/10 p-1.5 rounded-lg group-hover:bg-primary/20 transition-colors">
-              <Logo className="h-6 w-6 text-primary" />
+            <div className="bg-white/10 p-1.5 rounded-lg group-hover:bg-white/20 transition-colors">
+              <Logo className="h-6 w-6 text-white" />
             </div>
-            <span className="text-xl font-black tracking-tighter text-[#1a1f36] uppercase italic">
+            <span className="text-xl font-black tracking-tighter text-white uppercase italic">
               LUBATOL <span className="text-accent">PRO</span>
             </span>
           </Link>
@@ -67,14 +66,14 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           <SideNav role={role} />
         </SidebarContent>
 
-        <SidebarFooter className="p-4 border-t bg-white/50 backdrop-blur-sm">
+        <SidebarFooter className="p-4 border-t border-white/10 bg-black/10 backdrop-blur-sm">
            <div className="flex items-center gap-2">
-             <div className="h-8 w-8 rounded-full bg-[#1a1f36] flex items-center justify-center shrink-0">
+             <div className="h-8 w-8 rounded-full bg-accent flex items-center justify-center shrink-0 shadow-lg">
                 <span className="text-white text-[10px] font-black">L</span>
              </div>
              <div className="flex flex-col min-w-0">
-               <span className="text-[10px] font-black text-[#1a1f36] leading-none uppercase truncate">Lubatol Pro</span>
-               <span className="text-[8px] font-bold text-muted-foreground/60 uppercase tracking-widest mt-1">
+               <span className="text-[10px] font-black text-white leading-none uppercase truncate">Lubatol Pro</span>
+               <span className="text-[8px] font-bold text-white/40 uppercase tracking-widest mt-1">
                  SISTEMA ACTIVO
                </span>
              </div>
@@ -83,7 +82,6 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       </Sidebar>
 
       <SidebarInset className="flex-1 flex flex-col min-h-screen bg-transparent overflow-hidden">
-          {/* Cabecera Móvil y Gatillo de Sidebar */}
           <header className="flex md:hidden items-center h-14 px-4 border-b bg-white/80 backdrop-blur-md sticky top-0 z-50">
             <SidebarTrigger className="text-primary" />
             <span className="ml-4 text-sm font-black tracking-tighter text-primary italic uppercase">LUBATOL PRO</span>
