@@ -1,6 +1,7 @@
 
 'use client';
 
+import { useState, useEffect } from 'react';
 import { Logo } from "@/components/icons"
 import Link from 'next/link'
 import Image from 'next/image'
@@ -19,11 +20,21 @@ import { PlaceHolderImages } from "@/lib/placeholder-images"
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const { role } = useRole();
+  const [isMounted, setIsMounted] = useState(false);
   const oilJug = PlaceHolderImages.find(p => p.id === 'oil-jug-premium')?.imageUrl;
+
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
+  // Evitar errores de hidratación renderizando un marcador de posición simple durante SSR
+  if (!isMounted) {
+    return <div className="min-h-screen bg-[#f5f5f5]" />;
+  }
 
   return (
     <SidebarProvider defaultOpen={true}>
-      {/* Background Image Layer - Fixed to back */}
+      {/* Capa de fondo institucional - Fija al fondo */}
       <div className="fixed inset-0 z-[-1] pointer-events-none overflow-hidden bg-[#f5f5f5]">
         <div className="absolute bottom-[-10%] right-[-5%] w-full h-[70%] opacity-20 select-none">
           {oilJug && (
@@ -39,6 +50,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         </div>
       </div>
 
+      {/* Columna Lateral Izquierda Restaurada */}
       <Sidebar className="border-r bg-white/95 backdrop-blur-md">
         <SidebarHeader className="p-4 pt-6 pb-2">
           <Link href="/dashboard" className="flex items-center gap-2.5 group">
@@ -70,14 +82,14 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         </SidebarFooter>
       </Sidebar>
 
-      <SidebarInset className="flex-1 flex flex-col min-h-screen bg-transparent">
-          {/* Mobile Header with Trigger */}
-          <header className="md:hidden flex items-center h-14 px-4 border-b bg-white/80 backdrop-blur-md sticky top-0 z-50">
+      <SidebarInset className="flex-1 flex flex-col min-h-screen bg-transparent overflow-hidden">
+          {/* Cabecera Móvil y Gatillo de Sidebar */}
+          <header className="flex md:hidden items-center h-14 px-4 border-b bg-white/80 backdrop-blur-md sticky top-0 z-50">
             <SidebarTrigger className="text-primary" />
             <span className="ml-4 text-sm font-black tracking-tighter text-primary italic uppercase">LUBATOL PRO</span>
           </header>
 
-          <main className="p-4 flex-1 h-full w-full overflow-hidden">
+          <main className="flex-1 h-full w-full overflow-hidden">
             {children}
           </main>
       </SidebarInset>
