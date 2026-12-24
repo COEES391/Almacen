@@ -95,12 +95,12 @@ export function ProductsTable({ products, onEdit, role = 'Admin' }: ProductsTabl
                 return (
                     <div 
                         key={product.id} 
-                        className="flex items-center bg-white border border-[#f1f5f9] hover:border-primary/20 hover:shadow-md transition-all rounded-xl p-4 gap-6 group relative"
+                        className="flex items-center bg-white border border-[#f1f5f9] hover:border-primary/20 hover:shadow-md transition-all rounded-xl p-4 gap-4 group relative"
                     >
                         {/* Imagen del Producto */}
                         <div 
                             className={cn(
-                                "w-16 h-16 bg-[#f8fafc] rounded-lg border flex items-center justify-center p-1 shrink-0 overflow-hidden shadow-sm relative group/image",
+                                "w-14 h-14 bg-[#f8fafc] rounded-lg border flex items-center justify-center p-1 shrink-0 overflow-hidden shadow-sm relative group/image",
                                 role === 'Admin' ? "cursor-pointer" : ""
                             )}
                             onClick={() => role === 'Admin' && document.getElementById(`file-upload-${product.id}`)?.click()}
@@ -108,7 +108,7 @@ export function ProductsTable({ products, onEdit, role = 'Admin' }: ProductsTabl
                             {product.imageUrl ? (
                                 <img src={product.imageUrl} alt={product.name} className="h-full w-full object-contain" />
                             ) : (
-                                <Package className="h-8 w-8 text-muted-foreground/20" />
+                                <Package className="h-7 w-7 text-muted-foreground/20" />
                             )}
                             
                             {role === 'Admin' && (
@@ -121,7 +121,7 @@ export function ProductsTable({ products, onEdit, role = 'Admin' }: ProductsTabl
                                         onChange={(e) => handleImageUpload(e, product.id)}
                                     />
                                     <div className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 group-hover/image:opacity-100 transition-opacity">
-                                        <ImagePlus className="h-5 w-5 text-white" />
+                                        <ImagePlus className="h-4 w-4 text-white" />
                                     </div>
                                 </>
                             )}
@@ -129,39 +129,39 @@ export function ProductsTable({ products, onEdit, role = 'Admin' }: ProductsTabl
 
                         {/* Nombre y SKU */}
                         <div className="flex-1 min-w-0">
-                            <h3 className="text-[15px] font-black text-[#1a1f36] truncate leading-tight group-hover:text-primary transition-colors uppercase tracking-tight">
+                            <h3 className="text-[14px] font-black text-[#1a1f36] truncate leading-tight group-hover:text-primary transition-colors uppercase tracking-tight">
                                 {product.name}
                             </h3>
-                            <p className="text-[11px] font-bold text-muted-foreground mt-1.5 uppercase tracking-widest bg-muted/40 w-fit px-2 rounded">
+                            <p className="text-[10px] font-bold text-muted-foreground mt-1 uppercase tracking-widest bg-muted/40 w-fit px-2 rounded">
                                 SKU: {product.sku}
                             </p>
                         </div>
 
-                        {/* Sección Bodega Principal */}
-                        <div className="hidden md:flex px-8 border-x border-[#f1f5f9] flex-col justify-center h-14 min-w-[180px]">
-                            <span className="text-[9px] font-black text-muted-foreground uppercase tracking-[0.2em] leading-none flex items-center gap-1">
+                        {/* Sección Bodega Principal - Visible solo en pantallas grandes para ahorrar espacio */}
+                        <div className="hidden lg:flex px-4 border-x border-[#f1f5f9] flex-col justify-center h-14 min-w-[140px]">
+                            <span className="text-[8px] font-black text-muted-foreground uppercase tracking-[0.2em] leading-none flex items-center gap-1">
                                 <Warehouse className="h-3 w-3" />
                                 Bodega
                             </span>
-                            <span className="font-black text-[#1a1f36] uppercase text-[12px] mt-2 truncate max-w-[150px]">
+                            <span className="font-black text-[#1a1f36] uppercase text-[11px] mt-2 truncate max-w-[130px]">
                                 {product.locations[0]?.warehouse || 'ALMACÉN GRAL'}
                             </span>
                         </div>
 
                         {/* Cantidad y Unidad */}
-                        <div className="flex items-baseline gap-1.5 px-6 min-w-[100px] justify-end">
-                            <span className="text-2xl font-black text-[#1a1f36]">{totalStock}</span>
-                            <span className="text-[11px] font-black text-[#1a1f36] lowercase">{mainUnit}</span>
+                        <div className="flex items-baseline gap-1.5 px-2 min-w-[80px] justify-end">
+                            <span className="text-xl font-black text-[#1a1f36]">{totalStock}</span>
+                            <span className="text-[10px] font-black text-[#1a1f36] lowercase">{mainUnit}</span>
                         </div>
 
                         {/* Badge de Estado */}
-                        <div className="shrink-0 min-w-[140px] flex items-center justify-end gap-3">
+                        <div className="shrink-0 min-w-[120px] flex items-center justify-end gap-2">
                             <Badge className={cn(
-                                "px-4 py-1.5 rounded-full font-black text-[11px] gap-2 border-none shadow-none uppercase tracking-tighter",
+                                "px-3 py-1 rounded-full font-black text-[10px] gap-1.5 border-none shadow-none uppercase tracking-tighter",
                                 isLowStock ? "bg-red-100 text-red-700" : "bg-[#e7f5ed] text-[#2d9d5c]"
                             )}>
-                                {isLowStock ? <AlertTriangle className="h-4 w-4" /> : <CheckCircle2 className="h-4 w-4" />}
-                                {isLowStock ? 'Stock bajo' : 'En stock'}
+                                {isLowStock ? <AlertTriangle className="h-3.5 w-3.5" /> : <CheckCircle2 className="h-3.5 w-3.5" />}
+                                <span className="hidden sm:inline">{isLowStock ? 'Stock bajo' : 'En stock'}</span>
                             </Badge>
 
                             {/* Acciones para Admin */}

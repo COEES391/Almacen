@@ -142,7 +142,7 @@ export default function ProductsPage() {
     }
 
     return (
-        <div className="flex flex-col gap-4 max-w-[1400px] mx-auto pb-10">
+        <div className="flex flex-col gap-4 w-full pb-10">
             <div className="flex flex-col sm:flex-row items-baseline sm:items-center justify-between gap-2">
                 <h1 className="section-title text-xl text-white">Gestión de Productos</h1>
                 {role === 'Admin' && (
@@ -166,9 +166,9 @@ export default function ProductsPage() {
                     </CardTitle>
                 </CardHeader>
                 
-                <div className="p-3 border-b flex flex-col lg:flex-row items-center justify-between gap-3 bg-white">
-                    <div className="flex flex-col md:flex-row items-center gap-3 w-full max-w-[850px]">
-                        <div className="relative w-full">
+                <div className="p-3 border-b flex flex-col xl:flex-row items-center justify-between gap-4 bg-white">
+                    <div className="flex flex-col md:flex-row items-center gap-3 w-full flex-1">
+                        <div className="relative flex-1 w-full">
                             <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                             <Input 
                                 placeholder="Buscar por producto o SKU..." 
@@ -188,7 +188,7 @@ export default function ProductsPage() {
                             )}
                         </div>
 
-                        <div className="w-full md:w-[240px] shrink-0">
+                        <div className="w-full md:w-[200px] shrink-0">
                             <Select value={selectedWarehouse} onValueChange={setSelectedWarehouse}>
                                 <SelectTrigger className="h-9 bg-[#f8fafc] border-primary/10 rounded-full text-[11px] px-6 font-bold text-primary">
                                     <div className="flex items-center gap-2">
@@ -206,7 +206,7 @@ export default function ProductsPage() {
                         </div>
                     </div>
 
-                    <div className="flex items-center gap-2 w-full lg:w-auto justify-end">
+                    <div className="flex items-center gap-2 w-full xl:w-auto justify-center sm:justify-end">
                         <Button 
                             variant="outline" 
                             onClick={exportToExcel}
