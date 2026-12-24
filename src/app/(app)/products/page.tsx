@@ -235,20 +235,22 @@ export default function ProductsPage() {
             </Card>
 
             <Dialog open={isDialogOpen} onOpenChange={handleOpenChange}>
-                <DialogContent className="w-[95vw] sm:max-w-[500px] max-h-[90vh] overflow-y-auto">
-                    <DialogHeader>
-                        <DialogTitle>{selectedProduct ? 'Editar Ficha Técnica' : 'Alta de Nuevo Producto'}</DialogTitle>
-                        <DialogDescription>
+                <DialogContent className="w-[95vw] sm:max-w-[500px] max-h-[90vh] overflow-hidden p-0">
+                    <DialogHeader className="p-4 border-b">
+                        <DialogTitle className="text-[#6a1b31] uppercase font-black">Alta de Nuevo Producto</DialogTitle>
+                        <DialogDescription className="text-xs">
                            Sincronización instantánea con el inventario global de LUBATOL PRO.
                         </DialogDescription>
                     </DialogHeader>
-                    {isDialogOpen && (
-                      <ProductForm 
-                          key={selectedProduct?.id || 'new-form'}
-                          product={selectedProduct} 
-                          onSuccess={() => handleOpenChange(false)} 
-                      />
-                    )}
+                    <div className="p-4">
+                        {isDialogOpen && (
+                          <ProductForm 
+                              key={selectedProduct?.id || 'new-form'}
+                              product={selectedProduct} 
+                              onSuccess={() => handleOpenChange(false)} 
+                          />
+                        )}
+                    </div>
                 </DialogContent>
             </Dialog>
         </div>

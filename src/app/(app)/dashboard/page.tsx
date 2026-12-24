@@ -325,7 +325,7 @@ export default function DashboardPage() {
                                         </div>
                                         
                                         <div className="flex-1 min-w-0">
-                                            <h3 className="text-[12px] font-black text-primary truncate uppercase tracking-tight group-hover:text-accent transition-colors">
+                                            <h3 className="text-[12px] font-black text-[#6a1b31] truncate uppercase tracking-tight group-hover:text-accent transition-colors">
                                                 {product.name}
                                             </h3>
                                             <p className="text-[9px] font-bold text-muted-foreground mt-0.5 uppercase tracking-widest bg-muted/40 w-fit px-1.5 rounded">
@@ -337,14 +337,14 @@ export default function DashboardPage() {
                                             <span className="text-[7px] font-black text-muted-foreground uppercase tracking-widest flex items-center gap-1">
                                                 <Warehouse className="h-2.5 w-2.5" /> BODEGA
                                             </span>
-                                            <span className="font-black text-primary uppercase text-[10px] mt-0.5 truncate">
+                                            <span className="font-black text-[#6a1b31] uppercase text-[10px] mt-0.5 truncate">
                                                 {product.locations[0]?.warehouse || 'ALMACÉN GRAL'}
                                             </span>
                                         </div>
 
                                         <div className="flex items-baseline gap-1 min-w-[80px] justify-end">
-                                            <span className={cn("text-lg font-black", isOutOfStock ? "text-red-500" : "text-primary")}>{total}</span>
-                                            <span className="text-[9px] font-black text-primary lowercase">{unit}</span>
+                                            <span className={cn("text-lg font-black", isOutOfStock ? "text-red-500" : "text-[#6a1b31]")}>{total}</span>
+                                            <span className="text-[9px] font-black text-[#6a1b31] lowercase">{unit}</span>
                                         </div>
 
                                         <div className="shrink-0 min-w-[100px] flex items-center justify-end gap-1.5">
@@ -392,7 +392,7 @@ export default function DashboardPage() {
                                 return (
                                     <div key={product.id} className="flex items-center justify-between p-3 border rounded-xl bg-muted/10">
                                         <div>
-                                            <p className="font-black text-[13px] text-primary">{product.name}</p>
+                                            <p className="font-black text-[13px] text-[#6a1b31]">{product.name}</p>
                                             <p className="text-[9px] font-bold text-muted-foreground uppercase">SKU: {product.sku}</p>
                                         </div>
                                         <p className={cn("text-lg font-black", total === 0 ? "text-red-600" : "text-orange-600")}>

@@ -1,4 +1,3 @@
-
 'use client';
 import { useEffect } from 'react';
 import { useForm, useFieldArray } from 'react-hook-form';
@@ -101,7 +100,7 @@ export function ProductForm({ product, onSuccess }: ProductFormProps) {
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(handleSubmit)} className="flex flex-col h-[70vh]">
-        <ScrollArea className="flex-1 pr-4">
+        <ScrollArea type="always" className="flex-1 pr-4">
           <div className="space-y-4 py-2">
             <FormField
               control={form.control}
@@ -124,7 +123,7 @@ export function ProductForm({ product, onSuccess }: ProductFormProps) {
                     <FormItem>
                     <FormLabel>SKU</FormLabel>
                     <FormControl>
-                        <Input placeholder="p. ej., SYNTH-001" {...field} />
+                        <Input placeholder="p. ej., GP-81" {...field} />
                     </FormControl>
                     <FormMessage />
                     </FormItem>
@@ -137,7 +136,7 @@ export function ProductForm({ product, onSuccess }: ProductFormProps) {
                     <FormItem>
                     <FormLabel>Proveedor</FormLabel>
                     <FormControl>
-                        <Input placeholder="p. ej., Lubri-World" {...field} />
+                        <Input placeholder="p. ej., Gonher" {...field} />
                     </FormControl>
                     <FormMessage />
                     </FormItem>
