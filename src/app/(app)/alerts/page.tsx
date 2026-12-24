@@ -76,13 +76,7 @@ export default function AlertsPage() {
             </Card>
 
             <Card>
-                <CardHeader>
-                    <CardTitle className="text-2xl font-headline">Configurar Umbrales</CardTitle>
-                    <CardDescription>
-                        Defina los niveles mínimos para cada producto utilizando sugerencias de IA.
-                    </CardDescription>
-                </CardHeader>
-                <CardContent>
+                <CardContent className="pt-6">
                     <AlertConfigForm products={products || []} />
                 </CardContent>
             </Card>
