@@ -56,8 +56,8 @@
   }
 
   html {
-    /* Fondo profesional con gradiente industrial */
-    background: radial-gradient(circle at top right, #003d40, #001a1c);
+    /* Fondo profesional con gradiente Industrial Midnight */
+    background: radial-gradient(circle at center, #0f172a 0%, #020617 100%);
     background-attachment: fixed;
     overflow-x: hidden;
   }
