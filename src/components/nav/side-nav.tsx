@@ -1,3 +1,4 @@
+
 'use client'
 
 import { usePathname } from 'next/navigation'
@@ -26,7 +27,7 @@ export function SideNav({ role }: SideNavProps) {
   const navItems = allNavItems.filter(item => item.roles.includes(role));
 
   return (
-    <SidebarMenu className="gap-1">
+    <SidebarMenu className="gap-1.5">
       {navItems.map((item) => {
         const isActive = pathname === item.href;
         return (
@@ -35,15 +36,15 @@ export function SideNav({ role }: SideNavProps) {
               asChild
               isActive={isActive} 
               className={cn(
-                "flex items-center gap-3 px-4 py-6 rounded-lg transition-all",
+                "flex items-center gap-3 px-4 py-6 rounded-xl transition-all duration-200",
                 isActive 
-                  ? "bg-[#fde7ec] text-primary font-black shadow-none hover:bg-[#fde7ec]" 
-                  : "text-muted-foreground/80 hover:bg-muted/50 hover:text-primary"
+                  ? "bg-accent/15 text-primary font-black shadow-sm ring-1 ring-accent/20" 
+                  : "text-muted-foreground/70 hover:bg-muted/60 hover:text-primary"
               )}
             >
               <Link href={item.href}>
-                <item.icon className={cn("h-5 w-5 shrink-0", isActive ? "text-primary" : "text-muted-foreground/60")} />
-                <span className="text-[14px] uppercase tracking-tight">{item.label}</span>
+                <item.icon className={cn("h-5 w-5 shrink-0", isActive ? "text-accent" : "text-muted-foreground/50")} />
+                <span className="text-[13px] font-black uppercase tracking-tight">{item.label}</span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
