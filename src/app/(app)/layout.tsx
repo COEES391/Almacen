@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { Logo } from "@/components/icons"
 import Link from 'next/link'
 import Image from 'next/image'
+import { useRouter } from 'next/navigation';
 import { 
   SidebarProvider, 
   Sidebar, 
@@ -16,15 +17,29 @@ import {
 import { SideNav } from "@/components/nav/side-nav"
 import { useRole } from "@/lib/role-context"
 import { PlaceHolderImages } from "@/lib/placeholder-images"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+  DropdownMenuSeparator,
+  DropdownMenuLabel,
+} from "@/components/ui/dropdown-menu";
+import { LogOut, UserSync, Shield, Settings } from "lucide-react";
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
-  const { role } = useRole();
+  const { role, user } = useRole();
+  const router = useRouter();
   const [isMounted, setIsMounted] = useState(false);
   const oilJug = PlaceHolderImages.find(p => p.id === 'oil-jug-premium')?.imageUrl;
 
   useEffect(() => {
     setIsMounted(true);
   }, []);
+
+  const handleLogout = () => {
+    router.push('/login');
+  };
 
   if (!isMounted) {
     return <div className="min-h-screen bg-[#f5f5f5]" />;
@@ -66,17 +81,43 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         </SidebarContent>
 
         <SidebarFooter className="p-4 border-t border-black/5">
-           <div className="flex items-center gap-2">
-             <div className="h-8 w-8 rounded-full bg-accent flex items-center justify-center shrink-0 shadow-md">
-                <span className="text-[#6a1b31] text-[10px] font-black uppercase">L</span>
-             </div>
-             <div className="flex flex-col min-w-0">
-               <span className="text-[10px] font-black text-primary leading-none uppercase truncate">Lubatol Pro</span>
-               <span className="text-[8px] font-bold text-muted-foreground uppercase tracking-widest mt-1">
-                 SISTEMA ACTIVO
-               </span>
-             </div>
-           </div>
+           <DropdownMenu>
+             <DropdownMenuTrigger asChild>
+               <button className="flex items-center gap-2 w-full text-left hover:bg-black/5 p-1.5 rounded-xl transition-all outline-none group border border-transparent hover:border-black/5">
+                 <div className="h-8 w-8 rounded-full bg-accent flex items-center justify-center shrink-0 shadow-md group-hover:scale-105 transition-transform">
+                    <span className="text-[#6a1b31] text-[10px] font-black uppercase">
+                      {user?.name?.charAt(0) || 'L'}
+                    </span>
+                 </div>
+                 <div className="flex flex-col min-w-0 flex-1">
+                   <span className="text-[10px] font-black text-primary leading-none uppercase truncate">
+                     {user?.name || 'Lubatol Pro'}
+                   </span>
+                   <span className="text-[8px] font-bold text-muted-foreground uppercase tracking-widest mt-1">
+                     SISTEMA ACTIVO
+                   </span>
+                 </div>
+               </button>
+             </DropdownMenuTrigger>
+             <DropdownMenuContent align="end" side="right" className="w-56 mb-2 rounded-2xl shadow-2xl border-primary/10 bg-white/95 backdrop-blur-md">
+               <DropdownMenuLabel className="flex flex-col gap-1 p-3">
+                  <span className="text-[11px] font-black text-primary uppercase">{user?.name}</span>
+                  <span className="text-[8px] font-bold text-muted-foreground uppercase tracking-widest flex items-center gap-1.5">
+                    <Shield className="h-2.5 w-2.5 text-accent" />
+                    ACCESO: {role}
+                  </span>
+               </DropdownMenuLabel>
+               <DropdownMenuSeparator className="bg-primary/5" />
+               <DropdownMenuItem onClick={handleLogout} className="text-[10px] font-black uppercase gap-2.5 p-3 cursor-pointer hover:bg-primary/5 focus:bg-primary/5 transition-colors">
+                 <UserSync className="h-4 w-4 text-primary/40" />
+                 Cambiar de Usuario
+               </DropdownMenuItem>
+               <DropdownMenuItem onClick={handleLogout} className="text-[10px] font-black uppercase gap-2.5 p-3 text-destructive focus:text-destructive cursor-pointer hover:bg-destructive/5 transition-colors">
+                 <LogOut className="h-4 w-4" />
+                 Cerrar Sesión
+               </DropdownMenuItem>
+             </DropdownMenuContent>
+           </DropdownMenu>
         </SidebarFooter>
       </Sidebar>
 
