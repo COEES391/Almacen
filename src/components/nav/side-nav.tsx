@@ -36,14 +36,14 @@ export function SideNav({ role }: SideNavProps) {
               asChild
               isActive={isActive} 
               className={cn(
-                "flex items-center gap-3 px-4 py-6 rounded-xl transition-all duration-200",
+                "flex items-center gap-3 px-4 py-6 rounded-xl transition-all duration-200 border border-transparent",
                 isActive 
-                  ? "bg-primary text-white font-black shadow-lg" 
-                  : "text-primary/60 hover:bg-primary/5 hover:text-primary"
+                  ? "bg-accent text-white font-black shadow-lg border-accent/20" 
+                  : "text-white/70 hover:bg-white/10 hover:text-white"
               )}
             >
               <Link href={item.href}>
-                <item.icon className={cn("h-5 w-5 shrink-0", isActive ? "text-white" : "text-primary/40")} />
+                <item.icon className={cn("h-5 w-5 shrink-0", isActive ? "text-white" : "text-white/40")} />
                 <span className="text-[13px] font-black uppercase tracking-tight">{item.label}</span>
               </Link>
             </SidebarMenuButton>

@@ -49,14 +49,14 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         </div>
       </div>
 
-      {/* Sidebar - Restored to white/transparent blurred style */}
-      <Sidebar className="border-r border-black/5 bg-white/80 backdrop-blur-md">
+      {/* Sidebar - Fondo Verde Olivo (#3d4d1d) */}
+      <Sidebar className="border-r border-white/10 bg-[#3d4d1d] text-white">
         <SidebarHeader className="p-4 pt-6 pb-2">
           <Link href="/dashboard" className="flex items-center gap-2.5 group">
-            <div className="bg-primary/5 p-1.5 rounded-lg group-hover:bg-primary/10 transition-colors">
-              <Logo className="h-6 w-6 text-primary" />
+            <div className="bg-white/10 p-1.5 rounded-lg group-hover:bg-white/20 transition-colors">
+              <Logo className="h-6 w-6 text-white" />
             </div>
-            <span className="text-xl font-black tracking-tighter text-primary uppercase italic">
+            <span className="text-xl font-black tracking-tighter text-white uppercase italic">
               LUBATOL <span className="text-accent">PRO</span>
             </span>
           </Link>
@@ -66,14 +66,14 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           <SideNav role={role} />
         </SidebarContent>
 
-        <SidebarFooter className="p-4 border-t border-black/5 bg-black/5">
+        <SidebarFooter className="p-4 border-t border-white/5 bg-black/20">
            <div className="flex items-center gap-2">
-             <div className="h-8 w-8 rounded-full bg-primary flex items-center justify-center shrink-0 shadow-md">
-                <span className="text-white text-[10px] font-black">L</span>
+             <div className="h-8 w-8 rounded-full bg-accent flex items-center justify-center shrink-0 shadow-md">
+                <span className="text-white text-[10px] font-black uppercase">L</span>
              </div>
              <div className="flex flex-col min-w-0">
-               <span className="text-[10px] font-black text-primary leading-none uppercase truncate">Lubatol Pro</span>
-               <span className="text-[8px] font-bold text-muted-foreground uppercase tracking-widest mt-1">
+               <span className="text-[10px] font-black text-white leading-none uppercase truncate">Lubatol Pro</span>
+               <span className="text-[8px] font-bold text-white/50 uppercase tracking-widest mt-1">
                  SISTEMA ACTIVO
                </span>
              </div>
@@ -87,7 +87,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             <span className="ml-4 text-sm font-black tracking-tighter text-primary italic uppercase">LUBATOL PRO</span>
           </header>
 
-          <main className="flex-1 h-full w-full overflow-hidden">
+          <main className="flex-1 h-full w-full overflow-hidden p-4">
             {children}
           </main>
       </SidebarInset>
