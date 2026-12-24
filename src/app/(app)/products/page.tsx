@@ -1,7 +1,6 @@
-
 'use client';
 
-import { useState, useMemo, useCallback, useEffect } from 'react';
+import { useState, useMemo, useCallback } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ProductsTable } from "@/components/products/products-table";
@@ -218,9 +217,9 @@ export default function ProductsPage() {
             {/* Listado de Resultados */}
             <Card className="border-none shadow-sm rounded-xl overflow-hidden bg-white/50">
                 <CardContent className="p-0">
-                    <ScrollArea type="always" className="h-[550px] w-full">
+                    <ScrollArea type="always" className="h-[480px] w-full">
                         <ProductsTable products={filteredProducts} onEdit={handleEditProduct} role={role} />
-                        <ScrollBar orientation="vertical" className="bg-muted/10 w-3" />
+                        <ScrollBar orientation="vertical" />
                     </ScrollArea>
                 </CardContent>
             </Card>

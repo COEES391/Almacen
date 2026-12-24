@@ -1,4 +1,3 @@
-
 'use client';
 import { useState, useEffect } from 'react';
 import { Badge } from "@/components/ui/badge";
@@ -87,7 +86,7 @@ export function ProductsTable({ products, onEdit, role = 'Admin' }: ProductsTabl
     if (!mounted) return null;
 
     return (
-        <div className="p-4 space-y-3 pb-48">
+        <div className="p-4 space-y-3 pb-[180px]">
             {products.map((product) => {
                 const totalStock = product.locations.reduce((sum, l) => sum + l.quantity, 0);
                 const isLowStock = totalStock <= (product.minStockThreshold || 10);
@@ -138,8 +137,8 @@ export function ProductsTable({ products, onEdit, role = 'Admin' }: ProductsTabl
                             </p>
                         </div>
 
-                        {/* Sección Bodega Principal (Estilo Dashboard) */}
-                        <div className="px-8 border-x border-[#f1f5f9] flex flex-col justify-center h-14 min-w-[180px]">
+                        {/* Sección Bodega Principal */}
+                        <div className="hidden md:flex px-8 border-x border-[#f1f5f9] flex-col justify-center h-14 min-w-[180px]">
                             <span className="text-[9px] font-black text-muted-foreground uppercase tracking-[0.2em] leading-none flex items-center gap-1">
                                 <Warehouse className="h-3 w-3" />
                                 Bodega
