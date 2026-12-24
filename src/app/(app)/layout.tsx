@@ -25,7 +25,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuLabel,
 } from "@/components/ui/dropdown-menu";
-import { LogOut, UserSync, Shield, Settings } from "lucide-react";
+import { LogOut, User, Shield, Settings } from "lucide-react";
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const { role, user } = useRole();
@@ -109,7 +109,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                </DropdownMenuLabel>
                <DropdownMenuSeparator className="bg-primary/5" />
                <DropdownMenuItem onClick={handleLogout} className="text-[10px] font-black uppercase gap-2.5 p-3 cursor-pointer hover:bg-primary/5 focus:bg-primary/5 transition-colors">
-                 <UserSync className="h-4 w-4 text-primary/40" />
+                 <User className="h-4 w-4 text-primary/40" />
                  Cambiar de Usuario
                </DropdownMenuItem>
                <DropdownMenuItem onClick={handleLogout} className="text-[10px] font-black uppercase gap-2.5 p-3 text-destructive focus:text-destructive cursor-pointer hover:bg-destructive/5 transition-colors">
