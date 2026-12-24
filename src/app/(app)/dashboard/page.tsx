@@ -1,6 +1,7 @@
+
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { collection } from 'firebase/firestore';
 import { Loader2, Package, AlertTriangle, FileSpreadsheet, FileText, CheckCircle2, Search, Box, XCircle, Warehouse, ClipboardList, MoreHorizontal } from 'lucide-react';
@@ -38,6 +39,11 @@ export default function DashboardPage() {
     const [isAlertsOpen, setIsAlertsOpen] = useState(false);
     const [alertFilter, setAlertFilter] = useState<'all' | 'low' | 'none'>('all');
     const [selectedWarehouse, setSelectedWarehouse] = useState<string>('all');
+    const [isMounted, setIsMounted] = useState(false);
+
+    useEffect(() => {
+        setIsMounted(true);
+    }, []);
 
     const productsQuery = useMemoFirebase(() => {
         if (!db) return null;
@@ -138,7 +144,7 @@ export default function DashboardPage() {
         { name: 'Suficiente', value: sufficientStockCount, color: '#84cc16' },
     ];
 
-    if (isLoading) {
+    if (isLoading || !isMounted) {
         return (
             <div className="flex items-center justify-center min-h-[400px]">
                 <Loader2 className="h-8 w-8 animate-spin text-primary" />
@@ -147,7 +153,7 @@ export default function DashboardPage() {
     }
 
     return (
-        <div className="space-y-4 max-w-[1400px] mx-auto pb-12">
+        <div className="space-y-4 w-full pb-8">
             <div className="flex items-center justify-between">
                 <h1 className="text-xl font-black text-white uppercase tracking-tighter italic">
                     <span className="border-l-4 border-accent pl-3">TABLERO DE ALMACÉN</span>
@@ -292,8 +298,8 @@ export default function DashboardPage() {
                 </div>
 
                 <CardContent className="p-0">
-                    <ScrollArea type="always" className="h-[480px] w-full bg-white pr-4">
-                        <div className="p-4 space-y-3 pb-[200px]">
+                    <ScrollArea type="always" className="h-[420px] w-full bg-white pr-4">
+                        <div className="p-4 space-y-3 pb-[100px]">
                             {filteredProducts.map((product) => {
                                 const total = product.locations.reduce((s, l) => s + l.quantity, 0);
                                 const isOutOfStock = total === 0;
