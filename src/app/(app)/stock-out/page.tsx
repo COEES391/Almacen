@@ -37,11 +37,12 @@ export default function StockOutPage() {
     }
 
     return (
-        <div className="flex flex-col items-center gap-6">
-            <div className="w-full max-w-2xl flex justify-end">
+        <div className="flex flex-col items-center gap-4">
+            <div className="w-full max-w-3xl flex justify-end">
                 <Button 
                     variant="outline" 
-                    className="gap-2 border-primary/20 hover:bg-primary/5"
+                    size="sm"
+                    className="gap-2 border-primary/20 hover:bg-primary/5 h-8 text-xs font-bold"
                     onClick={() => setIsBitacoraOpen(true)}
                 >
                     <History className="h-4 w-4 text-primary" />
@@ -49,12 +50,12 @@ export default function StockOutPage() {
                 </Button>
             </div>
 
-            <Card className="w-full max-w-2xl">
-                <CardHeader>
-                    <CardTitle className="text-2xl font-headline">Registrar salida de stock</CardTitle>
-                    <CardDescription>Registre los artículos que se retiran del inventario. Se generará un registro histórico en la nube automáticamente.</CardDescription>
+            <Card className="w-full max-w-3xl shadow-lg border-none">
+                <CardHeader className="py-4 px-6">
+                    <CardTitle className="text-xl font-headline text-[#6a1b31] uppercase">Registrar salida de stock</CardTitle>
+                    <CardDescription className="text-[11px]">Sincronización instantánea con la nube para el control de inventarios.</CardDescription>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="px-6 pb-6 pt-0">
                     <StockOutForm products={products || []} logs={logs || []} />
                 </CardContent>
             </Card>

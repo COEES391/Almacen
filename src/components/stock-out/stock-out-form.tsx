@@ -229,18 +229,18 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
   return (
     <>
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-          <div className="grid gap-4 grid-cols-1 md:grid-cols-2">
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-3">
+          <div className="grid gap-3 grid-cols-1 md:grid-cols-2">
               <FormField
                 control={form.control}
                 name="skuSearch"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-xs uppercase font-black">Escaneo Rápido</FormLabel>
+                    <FormLabel className="text-[10px] uppercase font-black">Escaneo Rápido</FormLabel>
                     <FormControl>
-                      <Input {...field} ref={skuInputRef} placeholder="SKU o Nombre..." className="h-10 border-primary/20" />
+                      <Input {...field} ref={skuInputRef} placeholder="SKU o Nombre..." className="h-9 border-primary/20 text-xs" />
                     </FormControl>
-                    <FormMessage />
+                    <FormMessage className="text-[10px]" />
                   </FormItem>
                 )}
               />
@@ -250,7 +250,7 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
                 name="productId"
                 render={({ field }) => (
                   <FormItem className="flex flex-col justify-end">
-                    <FormLabel className="text-xs uppercase font-black">Producto</FormLabel>
+                    <FormLabel className="text-[10px] uppercase font-black">Producto</FormLabel>
                     <Select onValueChange={(val) => {
                         field.onChange(val);
                         const prod = products.find(p => p.id === val);
@@ -261,33 +261,33 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
                         }
                     }} value={field.value}>
                       <FormControl>
-                        <SelectTrigger className="h-10 border-primary/20">
+                        <SelectTrigger className="h-9 border-primary/20 text-xs">
                           <SelectValue placeholder="Elegir..." />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
                         {products.map(product => (
-                          <SelectItem key={product.id} value={product.id}>
+                          <SelectItem key={product.id} value={product.id} className="text-xs">
                               {product.name}
                           </SelectItem>
                         ))}
                       </SelectContent>
                     </Select>
-                    <FormMessage />
+                    <FormMessage className="text-[10px]" />
                   </FormItem>
                 )}
               />
           </div>
 
-          <div className="grid gap-4 grid-cols-1 sm:grid-cols-3">
+          <div className="grid gap-3 grid-cols-1 sm:grid-cols-3">
               <FormField
                 control={form.control}
                 name="actor"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-[10px] uppercase font-bold">Destino</FormLabel>
-                    <FormControl><Input placeholder="Destino..." {...field} className="h-10 border-primary/20" /></FormControl>
-                    <FormMessage />
+                    <FormLabel className="text-[9px] uppercase font-bold text-muted-foreground">Destino</FormLabel>
+                    <FormControl><Input placeholder="Destino..." {...field} className="h-9 border-primary/20 text-xs" /></FormControl>
+                    <FormMessage className="text-[10px]" />
                   </FormItem>
                 )}
               />
@@ -296,19 +296,19 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
                 name="viaSalida"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-[10px] uppercase font-bold">Vía de Salida</FormLabel>
+                    <FormLabel className="text-[9px] uppercase font-bold text-muted-foreground">Vía de Salida</FormLabel>
                     <Select onValueChange={field.onChange} value={field.value}>
                       <FormControl>
-                        <SelectTrigger className="h-10 border-primary/20">
+                        <SelectTrigger className="h-9 border-primary/20 text-xs">
                           <SelectValue placeholder="Seleccione..." />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value="Terrestre">Terrestre</SelectItem>
-                        <SelectItem value="Almacen">Almacén</SelectItem>
+                        <SelectItem value="Terrestre" className="text-xs">Terrestre</SelectItem>
+                        <SelectItem value="Almacen" className="text-xs">Almacén</SelectItem>
                       </SelectContent>
                     </Select>
-                    <FormMessage />
+                    <FormMessage className="text-[10px]" />
                   </FormItem>
                 )}
               />
@@ -317,40 +317,40 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
                 name="warehouse"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-[10px] uppercase font-bold">Origen</FormLabel>
+                    <FormLabel className="text-[9px] uppercase font-bold text-muted-foreground">Origen</FormLabel>
                     <Select onValueChange={(val) => {
                         field.onChange(val);
                         const loc = selectedProduct?.locations.find(l => l.warehouse === val);
                         if (loc) form.setValue('unit', loc.unit);
                     }} value={field.value}>
                       <FormControl>
-                        <SelectTrigger className="h-10 border-primary/20">
+                        <SelectTrigger className="h-9 border-primary/20 text-xs">
                           <SelectValue placeholder="Bodega..." />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
                         {allRegisteredWarehouses.map(w => (
-                          <SelectItem key={w} value={w}>{w}</SelectItem>
+                          <SelectItem key={w} value={w} className="text-xs">{w}</SelectItem>
                         ))}
                       </SelectContent>
                     </Select>
-                    <FormMessage />
+                    <FormMessage className="text-[10px]" />
                   </FormItem>
                 )}
               />
           </div>
 
-          <div className="grid gap-4 grid-cols-1 sm:grid-cols-3">
+          <div className="grid gap-3 grid-cols-1 sm:grid-cols-3">
               <FormField
                 control={form.control}
                 name="driverName"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="flex items-center gap-2 text-[10px] uppercase font-bold">
+                    <FormLabel className="flex items-center gap-1.5 text-[9px] uppercase font-bold text-muted-foreground">
                         <User className="h-3 w-3" /> Chofer
                     </FormLabel>
-                    <FormControl><Input placeholder="Nombre chofer..." {...field} className="h-10 border-primary/20" /></FormControl>
-                    <FormMessage />
+                    <FormControl><Input placeholder="Nombre..." {...field} className="h-9 border-primary/20 text-xs" /></FormControl>
+                    <FormMessage className="text-[10px]" />
                   </FormItem>
                 )}
               />
@@ -359,11 +359,11 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
                 name="vehicle"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="flex items-center gap-2 text-[10px] uppercase font-bold">
+                    <FormLabel className="flex items-center gap-1.5 text-[9px] uppercase font-bold text-muted-foreground">
                         <Car className="h-3 w-3" /> Vehículo
                     </FormLabel>
-                    <FormControl><Input placeholder="p. ej. Nissan NP300" {...field} className="h-10 border-primary/20" /></FormControl>
-                    <FormMessage />
+                    <FormControl><Input placeholder="p. ej. Nissan" {...field} className="h-9 border-primary/20 text-xs" /></FormControl>
+                    <FormMessage className="text-[10px]" />
                   </FormItem>
                 )}
               />
@@ -372,25 +372,25 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
                 name="licensePlates"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-[10px] uppercase font-bold">Placas</FormLabel>
-                    <FormControl><Input placeholder="ABC-123-X" {...field} className="h-10 border-primary/20" /></FormControl>
-                    <FormMessage />
+                    <FormLabel className="text-[9px] uppercase font-bold text-muted-foreground">Placas</FormLabel>
+                    <FormControl><Input placeholder="ABC-123" {...field} className="h-9 border-primary/20 text-xs" /></FormControl>
+                    <FormMessage className="text-[10px]" />
                   </FormItem>
                 )}
               />
           </div>
 
-          <div className="grid gap-4 grid-cols-1 sm:grid-cols-2">
+          <div className="grid gap-3 grid-cols-1 sm:grid-cols-2">
               <FormField
                 control={form.control}
                 name="address"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="flex items-center gap-2 text-[10px] uppercase font-bold">
+                    <FormLabel className="flex items-center gap-1.5 text-[9px] uppercase font-bold text-muted-foreground">
                         <MapPin className="h-3 w-3" /> Dirección
                     </FormLabel>
-                    <FormControl><Input placeholder="Dirección de entrega..." {...field} className="h-10 border-primary/20" /></FormControl>
-                    <FormMessage />
+                    <FormControl><Input placeholder="Entrega..." {...field} className="h-9 border-primary/20 text-xs" /></FormControl>
+                    <FormMessage className="text-[10px]" />
                   </FormItem>
                 )}
               />
@@ -399,25 +399,25 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
                 name="phone"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="flex items-center gap-2 text-[10px] uppercase font-bold">
+                    <FormLabel className="flex items-center gap-1.5 text-[9px] uppercase font-bold text-muted-foreground">
                         <Phone className="h-3 w-3" /> Teléfono
                     </FormLabel>
-                    <FormControl><Input placeholder="722 000 0000" {...field} className="h-10 border-primary/20" /></FormControl>
-                    <FormMessage />
+                    <FormControl><Input placeholder="722..." {...field} className="h-9 border-primary/20 text-xs" /></FormControl>
+                    <FormMessage className="text-[10px]" />
                   </FormItem>
                 )}
               />
           </div>
 
-          <div className="grid gap-4 grid-cols-2 sm:grid-cols-3">
+          <div className="grid gap-3 grid-cols-2 sm:grid-cols-3">
               <FormField
                 control={form.control}
                 name="quantity"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-[10px] uppercase font-bold">Cant.</FormLabel>
-                    <FormControl><Input type="number" {...field} className="h-10 border-primary/20" /></FormControl>
-                    <FormMessage />
+                    <FormLabel className="text-[9px] uppercase font-bold text-muted-foreground">Cant.</FormLabel>
+                    <FormControl><Input type="number" {...field} className="h-9 border-primary/20 text-xs" /></FormControl>
+                    <FormMessage className="text-[10px]" />
                   </FormItem>
                 )}
               />
@@ -426,22 +426,22 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
                 name="unit"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-[10px] uppercase font-bold">Unidad</FormLabel>
+                    <FormLabel className="text-[9px] uppercase font-bold text-muted-foreground">Unidad</FormLabel>
                     <Select onValueChange={field.onChange} value={field.value}>
                       <FormControl>
-                          <SelectTrigger className="h-10 border-primary/20">
+                          <SelectTrigger className="h-9 border-primary/20 text-xs">
                               <SelectValue />
                           </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                          <SelectItem value="Pieza">Pieza</SelectItem>
-                          <SelectItem value="Caja">Caja</SelectItem>
-                          <SelectItem value="Garrafa">Garrafa</SelectItem>
-                          <SelectItem value="Cubeta">Cubeta</SelectItem>
-                          <SelectItem value="Tambo">Tambo</SelectItem>
+                          <SelectItem value="Pieza" className="text-xs">Pieza</SelectItem>
+                          <SelectItem value="Caja" className="text-xs">Caja</SelectItem>
+                          <SelectItem value="Garrafa" className="text-xs">Garrafa</SelectItem>
+                          <SelectItem value="Cubeta" className="text-xs">Cubeta</SelectItem>
+                          <SelectItem value="Tambo" className="text-xs">Tambo</SelectItem>
                       </SelectContent>
                     </Select>
-                    <FormMessage />
+                    <FormMessage className="text-[10px]" />
                   </FormItem>
                 )}
               />
@@ -450,19 +450,19 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
                 name="orderNumber"
                 render={({ field }) => (
                   <FormItem className="col-span-2 sm:col-span-1">
-                    <FormLabel className="text-[10px] uppercase font-bold">Folio</FormLabel>
-                    <FormControl><Input {...field} className="h-10 border-primary/20" /></FormControl>
-                    <FormMessage />
+                    <FormLabel className="text-[9px] uppercase font-bold text-muted-foreground">Folio</FormLabel>
+                    <FormControl><Input {...field} className="h-9 border-primary/20 text-xs" /></FormControl>
+                    <FormMessage className="text-[10px]" />
                   </FormItem>
                 )}
               />
           </div>
 
-          <div className="flex flex-col gap-3">
-            <Button type="submit" className="w-full bg-accent text-accent-foreground h-12 text-md font-black uppercase shadow-lg" disabled={isSubmitting}>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+            <Button type="submit" className="bg-[#6a1b31] text-white h-10 text-xs font-black uppercase shadow-md order-1 sm:order-2" disabled={isSubmitting}>
                 {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Registrar Salida'}
             </Button>
-            <Button type="button" variant="outline" onClick={handleOpenPreview} className="gap-2 h-10 border-primary/20 text-xs font-bold">
+            <Button type="button" variant="outline" onClick={handleOpenPreview} className="gap-2 h-10 border-primary/20 text-xs font-bold order-2 sm:order-1">
               <Printer className="h-4 w-4" /> Previsualizar
             </Button>
           </div>
@@ -643,7 +643,7 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
             <AlertDialogCancel className="w-full sm:w-auto font-bold uppercase text-[10px] h-10 rounded-xl">Revisar Datos</AlertDialogCancel>
             <AlertDialogAction 
               onClick={handleConfirm}
-              className="w-full sm:w-auto bg-primary text-white hover:bg-primary/90 font-bold uppercase text-[10px] h-10 rounded-xl shadow-md"
+              className="w-full sm:w-auto bg-[#6a1b31] text-white hover:bg-[#6a1b31]/90 font-bold uppercase text-[10px] h-10 rounded-xl shadow-md"
             >
               Confirmar y Registrar
             </AlertDialogAction>
