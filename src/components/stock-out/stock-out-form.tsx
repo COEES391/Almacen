@@ -15,6 +15,16 @@ import { Barcode, PackageSearch, Printer, Car, Loader2, FileText, CheckCircle2, 
 import { useFirestore, updateDocumentNonBlocking, addDocumentNonBlocking } from '@/firebase';
 import { doc, collection } from 'firebase/firestore';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Separator } from '@/components/ui/separator';
 import { Logo } from '@/components/icons';
 
@@ -41,6 +51,8 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
   const skuInputRef = useRef<HTMLInputElement>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
+  const [pendingValues, setPendingValues] = useState<z.infer<typeof stockLogSchema> | null>(null);
   
   const allRegisteredWarehouses = useMemo(() => {
     const warehouses = new Set<string>();
@@ -98,9 +110,9 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
   const selectedProductId = form.watch('productId');
   const selectedProduct = products.find(p => p.id === selectedProductId);
 
-  async function onSubmit(values: z.infer<typeof stockLogSchema>) {
-    if (!db || !selectedProduct) return;
-    
+  function onSubmit(values: z.infer<typeof stockLogSchema>) {
+    // Validar stock antes de mostrar confirmación
+    if (!selectedProduct) return;
     const sourceLoc = selectedProduct.locations.find(l => l.warehouse === values.warehouse);
     if (!sourceLoc || sourceLoc.quantity < values.quantity) {
         toast({
@@ -110,14 +122,21 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
         });
         return;
     }
+    setPendingValues(values);
+    setShowConfirm(true);
+  }
 
+  async function handleConfirm() {
+    if (!db || !selectedProduct || !pendingValues) return;
+    
     setIsSubmitting(true);
+    setShowConfirm(false);
 
     try {
         const productRef = doc(db, 'inventory_items', selectedProduct.id);
         const updatedLocations = selectedProduct.locations.map(loc => {
-            if (loc.warehouse === values.warehouse) {
-                return { ...loc, quantity: loc.quantity - values.quantity };
+            if (loc.warehouse === pendingValues.warehouse) {
+                return { ...loc, quantity: loc.quantity - pendingValues.quantity };
             }
             return loc;
         });
@@ -133,19 +152,19 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
             productName: selectedProduct.name,
             sku: selectedProduct.sku,
             type: 'out',
-            quantity: values.quantity,
-            unit: values.unit,
+            quantity: pendingValues.quantity,
+            unit: pendingValues.unit,
             date: new Date().toISOString(),
-            actor: values.actor,
-            observations: values.observations,
-            vehicle: values.vehicle,
-            orderNumber: values.orderNumber || getNextOrderNumber(),
-            warehouse: values.warehouse
+            actor: pendingValues.actor,
+            observations: pendingValues.observations,
+            vehicle: pendingValues.vehicle,
+            orderNumber: pendingValues.orderNumber || getNextOrderNumber(),
+            warehouse: pendingValues.warehouse
         });
 
         toast({
             title: "Salida registrada",
-            description: `Retirado ${values.quantity} ${values.unit}(s).`,
+            description: `Retirado ${pendingValues.quantity} ${pendingValues.unit}(s).`,
         });
 
         form.reset({
@@ -159,6 +178,7 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
             orderNumber: getNextOrderNumber(),
             warehouse: '',
         });
+        setPendingValues(null);
     } catch (error) {
         toast({ variant: "destructive", title: "Error", description: "No se pudo procesar." });
     } finally {
@@ -188,196 +208,242 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
   };
 
   return (
-    <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-        <div className="grid gap-4 grid-cols-1 md:grid-cols-2">
-            <FormField
-              control={form.control}
-              name="skuSearch"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel className="text-xs uppercase font-black">Escaneo Rápido</FormLabel>
-                  <FormControl>
-                    <Input {...field} ref={skuInputRef} placeholder="SKU o Nombre..." className="h-10 border-primary/20" />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
-              name="productId"
-              render={({ field }) => (
-                <FormItem className="flex flex-col justify-end">
-                  <FormLabel className="text-xs uppercase font-black">Producto</FormLabel>
-                  <Select onValueChange={(val) => {
-                      field.onChange(val);
-                      const prod = products.find(p => p.id === val);
-                      if (prod && prod.locations.length > 0) {
-                          const bestLoc = [...prod.locations].sort((a,b) => b.quantity - a.quantity)[0];
-                          form.setValue('warehouse', bestLoc.warehouse);
-                          form.setValue('unit', bestLoc.unit);
-                      }
-                  }} value={field.value}>
+    <>
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+          <div className="grid gap-4 grid-cols-1 md:grid-cols-2">
+              <FormField
+                control={form.control}
+                name="skuSearch"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="text-xs uppercase font-black">Escaneo Rápido</FormLabel>
                     <FormControl>
-                      <SelectTrigger className="h-10 border-primary/20">
-                        <SelectValue placeholder="Elegir..." />
-                      </SelectTrigger>
+                      <Input {...field} ref={skuInputRef} placeholder="SKU o Nombre..." className="h-10 border-primary/20" />
                     </FormControl>
-                    <SelectContent>
-                      {products.map(product => (
-                        <SelectItem key={product.id} value={product.id}>
-                            {product.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-        </div>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
-        <div className="grid gap-4 grid-cols-1 sm:grid-cols-3">
-            <FormField
-              control={form.control}
-              name="actor"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel className="text-[10px] uppercase font-bold">Destino</FormLabel>
-                  <FormControl><Input placeholder="..." {...field} className="h-10 border-primary/20" /></FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="vehicle"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel className="text-[10px] uppercase font-bold">Vehículo</FormLabel>
-                  <FormControl><Input placeholder="..." {...field} className="h-10 border-primary/20" /></FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="warehouse"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel className="text-[10px] uppercase font-bold">Origen</FormLabel>
-                  <Select onValueChange={(val) => {
-                      field.onChange(val);
-                      const loc = selectedProduct?.locations.find(l => l.warehouse === val);
-                      if (loc) form.setValue('unit', loc.unit);
-                  }} value={field.value}>
-                    <FormControl>
-                      <SelectTrigger className="h-10 border-primary/20">
-                        <SelectValue placeholder="Bodega..." />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      {allRegisteredWarehouses.map(w => (
-                        <SelectItem key={w} value={w}>{w}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-        </div>
-
-        <div className="grid gap-4 grid-cols-2 sm:grid-cols-3">
-            <FormField
-              control={form.control}
-              name="quantity"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel className="text-[10px] uppercase font-bold">Cant.</FormLabel>
-                  <FormControl><Input type="number" {...field} className="h-10 border-primary/20" /></FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="unit"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel className="text-[10px] uppercase font-bold">Unidad</FormLabel>
-                  <Select onValueChange={field.onChange} value={field.value}>
-                    <FormControl>
+              <FormField
+                control={form.control}
+                name="productId"
+                render={({ field }) => (
+                  <FormItem className="flex flex-col justify-end">
+                    <FormLabel className="text-xs uppercase font-black">Producto</FormLabel>
+                    <Select onValueChange={(val) => {
+                        field.onChange(val);
+                        const prod = products.find(p => p.id === val);
+                        if (prod && prod.locations.length > 0) {
+                            const bestLoc = [...prod.locations].sort((a,b) => b.quantity - a.quantity)[0];
+                            form.setValue('warehouse', bestLoc.warehouse);
+                            form.setValue('unit', bestLoc.unit);
+                        }
+                    }} value={field.value}>
+                      <FormControl>
                         <SelectTrigger className="h-10 border-primary/20">
-                            <SelectValue />
+                          <SelectValue placeholder="Elegir..." />
                         </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                        <SelectItem value="Pieza">Pieza</SelectItem>
-                        <SelectItem value="Caja">Caja</SelectItem>
-                        <SelectItem value="Garrafa">Garrafa</SelectItem>
-                        <SelectItem value="Cubeta">Cubeta</SelectItem>
-                        <SelectItem value="Tambo">Tambo</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="orderNumber"
-              render={({ field }) => (
-                <FormItem className="col-span-2 sm:col-span-1">
-                  <FormLabel className="text-[10px] uppercase font-bold">Folio</FormLabel>
-                  <FormControl><Input {...field} className="h-10 border-primary/20" /></FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-        </div>
+                      </FormControl>
+                      <SelectContent>
+                        {products.map(product => (
+                          <SelectItem key={product.id} value={product.id}>
+                              {product.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+          </div>
 
-        <div className="flex flex-col gap-3">
-          <Button type="submit" className="w-full bg-accent text-accent-foreground h-12 text-md font-black uppercase" disabled={isSubmitting}>
-              {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Registrar Salida'}
-          </Button>
-          <Button type="button" variant="outline" onClick={handleOpenPreview} className="gap-2 h-10 border-primary/20 text-xs font-bold">
-            <Printer className="h-4 w-4" /> Previsualizar
-          </Button>
-        </div>
+          <div className="grid gap-4 grid-cols-1 sm:grid-cols-3">
+              <FormField
+                control={form.control}
+                name="actor"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="text-[10px] uppercase font-bold">Destino</FormLabel>
+                    <FormControl><Input placeholder="..." {...field} className="h-10 border-primary/20" /></FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="vehicle"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="text-[10px] uppercase font-bold">Vehículo</FormLabel>
+                    <FormControl><Input placeholder="..." {...field} className="h-10 border-primary/20" /></FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="warehouse"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="text-[10px] uppercase font-bold">Origen</FormLabel>
+                    <Select onValueChange={(val) => {
+                        field.onChange(val);
+                        const loc = selectedProduct?.locations.find(l => l.warehouse === val);
+                        if (loc) form.setValue('unit', loc.unit);
+                    }} value={field.value}>
+                      <FormControl>
+                        <SelectTrigger className="h-10 border-primary/20">
+                          <SelectValue placeholder="Bodega..." />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {allRegisteredWarehouses.map(w => (
+                          <SelectItem key={w} value={w}>{w}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+          </div>
 
-        <Dialog open={isPreviewOpen} onOpenChange={setIsPreviewOpen}>
-            <DialogContent className="w-[95vw] sm:max-w-2xl max-h-[90vh] overflow-y-auto">
-                <DialogHeader className="border-b pb-4">
-                    <DialogTitle className="text-primary uppercase font-black">Vista Previa</DialogTitle>
-                </DialogHeader>
+          <div className="grid gap-4 grid-cols-2 sm:grid-cols-3">
+              <FormField
+                control={form.control}
+                name="quantity"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="text-[10px] uppercase font-bold">Cant.</FormLabel>
+                    <FormControl><Input type="number" {...field} className="h-10 border-primary/20" /></FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="unit"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="text-[10px] uppercase font-bold">Unidad</FormLabel>
+                    <Select onValueChange={field.onChange} value={field.value}>
+                      <FormControl>
+                          <SelectTrigger className="h-10 border-primary/20">
+                              <SelectValue />
+                          </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                          <SelectItem value="Pieza">Pieza</SelectItem>
+                          <SelectItem value="Caja">Caja</SelectItem>
+                          <SelectItem value="Garrafa">Garrafa</SelectItem>
+                          <SelectItem value="Cubeta">Cubeta</SelectItem>
+                          <SelectItem value="Tambo">Tambo</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="orderNumber"
+                render={({ field }) => (
+                  <FormItem className="col-span-2 sm:col-span-1">
+                    <FormLabel className="text-[10px] uppercase font-bold">Folio</FormLabel>
+                    <FormControl><Input {...field} className="h-10 border-primary/20" /></FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+          </div>
 
-                <div className="py-2 space-y-4 text-xs sm:text-sm">
-                    <div className="flex flex-col items-center text-center space-y-1">
-                        <Logo className="h-8 w-8 text-primary" />
-                        <h2 className="font-headline font-bold uppercase">LUBATOL</h2>
+          <div className="flex flex-col gap-3">
+            <Button type="submit" className="w-full bg-accent text-accent-foreground h-12 text-md font-black uppercase shadow-lg" disabled={isSubmitting}>
+                {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Registrar Salida'}
+            </Button>
+            <Button type="button" variant="outline" onClick={handleOpenPreview} className="gap-2 h-10 border-primary/20 text-xs font-bold">
+              <Printer className="h-4 w-4" /> Previsualizar
+            </Button>
+          </div>
+
+          <Dialog open={isPreviewOpen} onOpenChange={setIsPreviewOpen}>
+              <DialogContent className="w-[95vw] sm:max-w-2xl max-h-[90vh] overflow-y-auto">
+                  <DialogHeader className="border-b pb-4">
+                      <DialogTitle className="text-primary uppercase font-black">Vista Previa</DialogTitle>
+                  </DialogHeader>
+
+                  <div className="py-2 space-y-4 text-xs sm:text-sm">
+                      <div className="flex flex-col items-center text-center space-y-1">
+                          <Logo className="h-8 w-8 text-primary" />
+                          <h2 className="font-headline font-bold uppercase">LUBATOL</h2>
+                      </div>
+
+                      <div className="bg-muted/30 p-3 rounded-lg flex justify-between items-center">
+                          <div className="font-black text-primary">{selectedProduct?.name}</div>
+                          <div className="font-black text-lg">{form.getValues('quantity')} {form.getValues('unit')}</div>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-2 text-[10px] uppercase font-bold">
+                          <div>Destino: {form.getValues('actor')}</div>
+                          <div className="text-right">Folio: {form.getValues('orderNumber')}</div>
+                      </div>
+                  </div>
+
+                  <DialogFooter className="flex flex-col sm:flex-row gap-2 pt-4">
+                      <Button variant="ghost" className="w-full sm:w-auto" onClick={() => setIsPreviewOpen(false)}>Cancelar</Button>
+                      <Button onClick={handlePrintFinal} className="w-full sm:w-auto bg-primary">Confirmar</Button>
+                  </DialogFooter>
+              </DialogContent>
+          </Dialog>
+        </form>
+      </Form>
+
+      <AlertDialog open={showConfirm} onOpenChange={setShowConfirm}>
+        <AlertDialogContent className="w-[95vw] sm:max-w-md border-none shadow-2xl rounded-2xl">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="text-[#6a1b31] uppercase font-black flex items-center gap-2">
+              <CheckCircle2 className="h-5 w-5 text-green-600" />
+              Confirmar Registro de Salida
+            </AlertDialogTitle>
+            <AlertDialogDescription asChild>
+              <div className="text-sm pt-2 text-muted-foreground">
+                ¿Son correctos los datos seleccionados para esta salida de mercancía?
+                {pendingValues && (
+                  <div className="mt-4 p-4 bg-muted/50 rounded-xl space-y-2 border border-primary/5">
+                    <div className="font-bold text-primary uppercase text-[10px]">Resumen de Salida:</div>
+                    <div className="grid grid-cols-2 gap-2 text-xs">
+                      <span className="text-muted-foreground">Producto:</span>
+                      <span className="font-bold text-right truncate">{selectedProduct?.name}</span>
+                      <span className="text-muted-foreground">Cantidad:</span>
+                      <span className="font-bold text-right">{pendingValues.quantity} {pendingValues.unit}(s)</span>
+                      <span className="text-muted-foreground">Origen:</span>
+                      <span className="font-bold text-right">{pendingValues.warehouse}</span>
+                      <span className="text-muted-foreground">Destino:</span>
+                      <span className="font-bold text-right">{pendingValues.actor}</span>
+                      <span className="text-muted-foreground">Vehículo:</span>
+                      <span className="font-bold text-right">{pendingValues.vehicle || 'N/A'}</span>
+                      <span className="text-muted-foreground">Folio:</span>
+                      <span className="font-bold text-right">{pendingValues.orderNumber}</span>
                     </div>
-
-                    <div className="bg-muted/30 p-3 rounded-lg flex justify-between items-center">
-                        <div className="font-black text-primary">{selectedProduct?.name}</div>
-                        <div className="font-black text-lg">{form.getValues('quantity')} {form.getValues('unit')}</div>
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-2 text-[10px] uppercase font-bold">
-                        <div>Destino: {form.getValues('actor')}</div>
-                        <div className="text-right">Folio: {form.getValues('orderNumber')}</div>
-                    </div>
-                </div>
-
-                <DialogFooter className="flex flex-col sm:flex-row gap-2 pt-4">
-                    <Button variant="ghost" className="w-full sm:w-auto" onClick={() => setIsPreviewOpen(false)}>Cancelar</Button>
-                    <Button onClick={handlePrintFinal} className="w-full sm:w-auto bg-primary">Confirmar</Button>
-                </DialogFooter>
-            </DialogContent>
-        </Dialog>
-      </form>
-    </Form>
+                  </div>
+                )}
+              </div>
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter className="flex flex-col sm:flex-row gap-2">
+            <AlertDialogCancel className="w-full sm:w-auto font-bold uppercase text-[10px] h-10 rounded-xl">Revisar Datos</AlertDialogCancel>
+            <AlertDialogAction 
+              onClick={handleConfirm}
+              className="w-full sm:w-auto bg-primary text-white hover:bg-primary/90 font-bold uppercase text-[10px] h-10 rounded-xl shadow-md"
+            >
+              Confirmar y Registrar
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
   );
 }
