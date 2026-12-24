@@ -11,7 +11,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import type { Product, StockLog } from '@/lib/definitions';
-import { Barcode, PackageSearch, Printer, Car, Loader2, CheckCircle2, Warehouse, Truck, User, Phone, MapPin } from 'lucide-react';
+import { Barcode, PackageSearch, Printer, Car, Loader2, CheckCircle2, Warehouse, Truck, User, Phone, MapPin, ClipboardList } from 'lucide-react';
 import { useFirestore, updateDocumentNonBlocking, addDocumentNonBlocking } from '@/firebase';
 import { doc, collection } from 'firebase/firestore';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
@@ -228,7 +228,7 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
   return (
     <>
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-3">
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-2">
           <div className="grid gap-3 grid-cols-1 md:grid-cols-2">
               <FormField
                 control={form.control}
@@ -456,6 +456,26 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
                 )}
               />
           </div>
+
+          <FormField
+            control={form.control}
+            name="observations"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel className="flex items-center gap-1.5 text-[9px] uppercase font-bold text-muted-foreground">
+                    <ClipboardList className="h-3 w-3" /> Observaciones de Salida:
+                </FormLabel>
+                <FormControl>
+                  <Textarea 
+                    placeholder="Escriba aquí comentarios relevantes..." 
+                    {...field} 
+                    className="min-h-[40px] h-10 border-primary/20 text-xs py-1.5" 
+                  />
+                </FormControl>
+                <FormMessage className="text-[10px]" />
+              </FormItem>
+            )}
+          />
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
             <Button type="submit" className="bg-[#6a1b31] text-white h-10 text-xs font-black uppercase shadow-md order-1 sm:order-2" disabled={isSubmitting}>
