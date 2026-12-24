@@ -56,7 +56,9 @@
   }
 
   html {
-    background-color: #002b2d;
+    /* Fondo profesional con gradiente industrial */
+    background: radial-gradient(circle at top right, #003d40, #001a1c);
+    background-attachment: fixed;
     overflow-x: hidden;
   }
 
@@ -79,12 +81,13 @@
 .sidebar-container {
   background-color: rgba(255, 255, 255, 0.95);
   backdrop-filter: blur(12px);
+  border-right: 1px solid rgba(0, 0, 0, 0.05);
 }
 
 .card, [role="dialog"], [data-sidebar="sidebar"], .bg-card {
   background-color: rgba(255, 255, 255, 1);
-  border: 1px solid rgba(0, 96, 100, 0.1);
-  box-shadow: 0 10px 40px 0 rgba(0, 0, 0, 0.05);
+  border: 1px solid rgba(0, 61, 64, 0.1);
+  box-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.1);
 }
 
 .font-black {
