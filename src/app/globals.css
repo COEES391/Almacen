@@ -24,6 +24,16 @@
     --input: 214.3 31.8% 91.4%;
     --ring: 184 100% 10%;
     --radius: 1rem;
+    
+    /* Sidebar variables */
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 240 5.3% 26.1%;
+    --sidebar-primary: 240 5.9% 10%;
+    --sidebar-primary-foreground: 0 0% 98%;
+    --sidebar-accent: 240 4.8% 95.9%;
+    --sidebar-accent-foreground: 240 5.9% 10%;
+    --sidebar-border: 240 5.9% 90%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
   }
 }
 
@@ -37,12 +47,12 @@
     width: 100%;
     margin: 0;
     padding: 0;
-    scrollbar-width: none; /* Firefox */
-    -ms-overflow-style: none; /* IE and Edge */
+    scrollbar-width: none;
+    -ms-overflow-style: none;
   }
 
   html::-webkit-scrollbar, body::-webkit-scrollbar {
-    display: none; /* Chrome, Safari and Opera */
+    display: none;
   }
 
   html {
@@ -67,14 +77,14 @@
 }
 
 .sidebar-container {
-  background-color: rgba(255, 255, 255, 0.95) !important;
-  backdrop-filter: blur(12px) !important;
+  background-color: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(12px);
 }
 
 .card, [role="dialog"], [data-sidebar="sidebar"], .bg-card {
-  background-color: rgba(255, 255, 255, 1) !important;
-  border: 1px solid rgba(0, 96, 100, 0.1) !important;
-  box-shadow: 0 10px 40px 0 rgba(0, 0, 0, 0.1) !important;
+  background-color: rgba(255, 255, 255, 1);
+  border: 1px solid rgba(0, 96, 100, 0.1);
+  box-shadow: 0 10px 40px 0 rgba(0, 0, 0, 0.05);
 }
 
 .font-black {
@@ -92,12 +102,4 @@
 .section-title::before {
   content: '';
   @apply w-[3px] h-4 bg-accent rounded-full;
-}
-
-.animate-in {
-  animation-duration: 150ms !important;
-}
-
-.transition-all {
-  transition-duration: 100ms !important;
 }
