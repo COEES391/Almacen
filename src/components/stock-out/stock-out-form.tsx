@@ -374,15 +374,13 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
                   {/* Formato Estilo Imagen Proporcionada */}
                   <div className="flex flex-col text-[10px] text-black font-sans leading-tight">
                     {/* Header */}
-                    <div className="flex items-start justify-between border-b-2 border-black pb-2 mb-4">
+                    <div className="flex items-start justify-between border-b-2 border-black pb-4 mb-6">
                       <div className="flex flex-col gap-1 w-1/3">
-                        <Logo className="h-10 w-10 text-black" />
-                        <p className="font-bold text-[8px]">Comercializadora Lubatol PRO S.A de C.V.</p>
+                        <Logo className="h-14 w-14 text-black" />
                       </div>
                       <div className="flex-1 text-center">
-                        <h2 className="text-xl font-bold uppercase">Orden de Salida</h2>
-                        <p className="font-bold text-[10px]">(ALMACÉN DE PRODUCTOS LUBATOL)</p>
-                        <p className="font-bold">LUBATOL PRO TOLUCA</p>
+                        <h2 className="text-2xl font-bold uppercase">Orden de Salida</h2>
+                        <p className="font-bold text-[10px] mt-1">(ALMACÉN DE PRODUCTOS LUBATOL)</p>
                       </div>
                       <div className="w-1/3 flex flex-col items-end gap-2">
                         <div className="flex gap-2 items-center">
@@ -397,7 +395,7 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
                     </div>
 
                     {/* Info Grid */}
-                    <div className="grid grid-cols-2 gap-x-8 gap-y-3 mb-4 p-2 border border-black rounded-lg">
+                    <div className="grid grid-cols-2 gap-x-8 gap-y-3 mb-8 p-3 border border-black rounded-lg">
                       <div className="flex gap-2">
                         <span className="font-bold shrink-0">DESTINO:</span>
                         <span className="border-b border-black flex-1 uppercase">{form.getValues('actor')}</span>
@@ -416,7 +414,7 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
                       </div>
                       <div className="flex gap-2">
                         <span className="font-bold shrink-0">DIRECCIÓN:</span>
-                        <span className="border-b border-black flex-1">CARRETERA TOLUCA-MÉXICO KM 45</span>
+                        <span className="border-b border-black flex-1">PLTA. TOLUCA - EDO. DE MÉXICO</span>
                       </div>
                       <div className="flex gap-2">
                         <span className="font-bold shrink-0">VEHÍCULO:</span>
@@ -425,7 +423,7 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
                       <div className="grid grid-cols-2 gap-2 flex-1">
                         <div className="flex gap-2">
                           <span className="font-bold shrink-0">TELÉFONO:</span>
-                          <span className="border-b border-black flex-1">722 123 4567</span>
+                          <span className="border-b border-black flex-1">722 000 0000</span>
                         </div>
                         <div className="flex gap-2">
                           <span className="font-bold shrink-0">FECHA REINGRESO:</span>
@@ -434,35 +432,28 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
                       </div>
                       <div className="flex gap-2">
                         <span className="font-bold shrink-0">PLACAS:</span>
-                        <span className="border-b border-black flex-1 uppercase">MX-990-LP</span>
+                        <span className="border-b border-black flex-1 uppercase">OP-LP-01</span>
                       </div>
-                    </div>
-
-                    {/* Categories Checkboxes */}
-                    <div className="flex justify-center gap-12 mb-4 font-bold">
-                      <div className="flex items-center gap-2">EQUIPO ( <span className="px-2"> </span> )</div>
-                      <div className="flex items-center gap-2">HERRAMIENTA ( <span className="px-2"> </span> )</div>
-                      <div className="flex items-center gap-2">MATERIAL ( <span className="px-2">X</span> )</div>
                     </div>
 
                     {/* Main Table */}
-                    <div className="border border-black mb-4">
+                    <div className="border border-black mb-6">
                       <div className="grid grid-cols-[80px_1fr_150px_150px] bg-gray-200 border-b border-black text-center font-bold">
-                        <div className="border-r border-black py-1">CANT.</div>
-                        <div className="border-r border-black py-1">DESCRIPCIÓN</div>
-                        <div className="border-r border-black py-1">AREA</div>
-                        <div className="py-1">No. DE ACTIVO FIJO</div>
+                        <div className="border-r border-black py-2">CANT.</div>
+                        <div className="border-r border-black py-2">DESCRIPCIÓN</div>
+                        <div className="border-r border-black py-2">AREA</div>
+                        <div className="py-2">No. DE ACTIVO FIJO</div>
                       </div>
                       {/* Fila del producto actual */}
-                      <div className="grid grid-cols-[80px_1fr_150px_150px] border-b border-black text-center min-h-[30px] items-center">
+                      <div className="grid grid-cols-[80px_1fr_150px_150px] border-b border-black text-center min-h-[40px] items-center">
                         <div className="border-r border-black py-2 font-bold text-sm">{form.getValues('quantity')} {form.getValues('unit')}</div>
                         <div className="border-r border-black py-2 px-2 text-left uppercase font-bold text-sm">{selectedProduct?.name} ({selectedProduct?.sku})</div>
                         <div className="border-r border-black py-2 uppercase">{form.getValues('actor')}</div>
                         <div className="py-2">---</div>
                       </div>
                       {/* Filas vacías para estética */}
-                      {[1,2,3,4,5,6].map(i => (
-                        <div key={i} className="grid grid-cols-[80px_1fr_150px_150px] border-b border-black last:border-b-0 min-h-[25px]">
+                      {[1,2,3,4,5,6,7,8].map(i => (
+                        <div key={i} className="grid grid-cols-[80px_1fr_150px_150px] border-b border-black last:border-b-0 min-h-[30px]">
                           <div className="border-r border-black"></div>
                           <div className="border-r border-black"></div>
                           <div className="border-r border-black"></div>
@@ -472,37 +463,37 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
                     </div>
 
                     {/* Observaciones */}
-                    <div className="flex gap-2 mb-8 border border-black p-2 rounded">
-                      <span className="font-bold shrink-0 uppercase">Observaciones:</span>
+                    <div className="flex gap-2 mb-10 border border-black p-3 rounded min-h-[60px]">
+                      <span className="font-bold shrink-0 uppercase">Observaciones de Salida:</span>
                       <span className="flex-1 italic">"{form.getValues('observations') || 'SIN OBSERVACIONES ADICIONALES'}"</span>
                     </div>
 
                     {/* Firmas */}
-                    <div className="grid grid-cols-5 gap-2 text-center items-end mt-4 mb-4">
+                    <div className="grid grid-cols-5 gap-4 text-center items-end mt-8 mb-6">
                       <div className="space-y-1">
-                        <div className="border-t border-black pt-1 font-bold text-[9px] uppercase">SOLICITA:</div>
+                        <div className="border-t border-black pt-2 font-bold text-[9px] uppercase">SOLICITA:</div>
                         <div className="text-[8px] opacity-60">NOMBRE Y FIRMA</div>
                       </div>
                       <div className="space-y-1">
-                        <div className="border-t border-black pt-1 font-bold text-[9px] uppercase">RECIBE:</div>
+                        <div className="border-t border-black pt-2 font-bold text-[9px] uppercase">RECIBE:</div>
                         <div className="text-[8px] opacity-60">NOMBRE Y FIRMA</div>
                       </div>
                       <div className="space-y-1">
-                        <div className="border-t border-black pt-1 font-bold text-[9px] uppercase">AUTORIZA:</div>
+                        <div className="border-t border-black pt-2 font-bold text-[9px] uppercase">AUTORIZA:</div>
                         <div className="text-[8px] opacity-60">DIRECCIÓN / GERENCIA</div>
                       </div>
                       <div className="space-y-1">
-                        <div className="border-t border-black pt-1 font-bold text-[9px] uppercase">JEFE DE ALMACEN:</div>
+                        <div className="border-t border-black pt-2 font-bold text-[9px] uppercase">JEFE DE ALMACEN:</div>
                         <div className="text-[8px] opacity-60">VALIDACIÓN CONTROL</div>
                       </div>
                       <div className="space-y-1">
-                        <div className="border-t border-black pt-1 font-bold text-[9px] uppercase">ENTREGA:</div>
+                        <div className="border-t border-black pt-2 font-bold text-[9px] uppercase">ENTREGA:</div>
                         <div className="text-[8px] opacity-60">DESPACHADOR</div>
                       </div>
                     </div>
 
                     {/* Footer note */}
-                    <div className="text-[7px] font-bold mt-4 uppercase flex justify-between opacity-50 border-t border-black pt-1">
+                    <div className="text-[7px] font-bold mt-8 uppercase flex justify-between opacity-50 border-t border-black pt-2 tracking-widest">
                       <span>DISTRIBUCIÓN: ORIGINAL - ALMACÉN</span>
                       <span>COPIA AZUL - VIGILANCIA</span>
                       <span>COPIA ROSA - RECIBE</span>

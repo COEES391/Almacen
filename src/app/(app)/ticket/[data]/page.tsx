@@ -52,15 +52,13 @@ export default function TicketViewPage() {
             {/* Formato de Ticket Estilo Imagen */}
             <div className="w-full max-w-4xl bg-white p-8 border border-black text-[11px] text-black font-sans leading-tight print:border-none print:p-0">
                 {/* Cabecera */}
-                <div className="flex items-start justify-between border-b-2 border-black pb-4 mb-6">
+                <div className="flex items-start justify-between border-b-2 border-black pb-4 mb-8">
                     <div className="w-1/4">
                         <Logo className="h-16 w-16 text-black" />
-                        <p className="font-bold text-[9px] mt-2">Lubricantes Automotrices de Toluca S.A. de C.V.</p>
                     </div>
                     <div className="flex-1 text-center">
-                        <h1 className="text-2xl font-black uppercase tracking-tight">ORDEN DE SALIDA</h1>
-                        <p className="font-bold text-xs mt-1">(ALMACÉN DE PRODUCTOS TERMINADOS)</p>
-                        <p className="font-bold text-sm">COMPLEJO TOLUCA</p>
+                        <h1 className="text-3xl font-black uppercase tracking-tight">ORDEN DE SALIDA</h1>
+                        <p className="font-bold text-xs mt-2">(ALMACÉN DE PRODUCTOS TERMINADOS)</p>
                     </div>
                     <div className="w-1/4 flex flex-col items-end gap-3">
                         <div className="flex gap-2 items-center">
@@ -79,7 +77,7 @@ export default function TicketViewPage() {
                 </div>
 
                 {/* Grid de Información Principal */}
-                <div className="grid grid-cols-2 gap-x-12 gap-y-4 mb-6 p-4 border border-black rounded-lg">
+                <div className="grid grid-cols-2 gap-x-12 gap-y-4 mb-10 p-4 border border-black rounded-lg">
                     <div className="flex gap-2">
                         <span className="font-bold shrink-0">DESTINO:</span>
                         <span className="border-b border-black flex-1 font-bold uppercase">{ticketData.actor}</span>
@@ -110,19 +108,12 @@ export default function TicketViewPage() {
                     </div>
                     <div className="flex gap-2">
                         <span className="font-bold shrink-0">PLACAS:</span>
-                        <span className="border-b border-black flex-1 font-bold uppercase">OPERATIVO LP</span>
+                        <span className="border-b border-black flex-1 font-bold uppercase">OPERATIVO LP-01</span>
                     </div>
                 </div>
 
-                {/* Categorías Checkboxes */}
-                <div className="flex justify-center gap-16 mb-6 font-black text-xs">
-                    <div className="flex items-center gap-2">EQUIPO ( <span className="px-3"> </span> )</div>
-                    <div className="flex items-center gap-2">HERRAMIENTA ( <span className="px-3"> </span> )</div>
-                    <div className="flex items-center gap-2 underline">MATERIAL ( <span className="px-3">X</span> )</div>
-                </div>
-
                 {/* Tabla de Contenido */}
-                <div className="border-2 border-black mb-6">
+                <div className="border-2 border-black mb-8">
                     <div className="grid grid-cols-[100px_1fr_180px_180px] bg-gray-200 border-b-2 border-black text-center font-black text-[10px]">
                         <div className="border-r-2 border-black py-2">CANT.</div>
                         <div className="border-r-2 border-black py-2">DESCRIPCIÓN</div>
@@ -131,7 +122,7 @@ export default function TicketViewPage() {
                     </div>
                     
                     {/* Fila del Insumo */}
-                    <div className="grid grid-cols-[100px_1fr_180px_180px] border-b border-black text-center items-center min-h-[40px]">
+                    <div className="grid grid-cols-[100px_1fr_180px_180px] border-b border-black text-center items-center min-h-[45px]">
                         <div className="border-r-2 border-black py-3 font-black text-sm">{ticketData.quantity} {ticketData.unit}</div>
                         <div className="border-r-2 border-black py-3 px-4 text-left font-black text-sm uppercase">
                             {ticketData.product} <span className="text-[10px] ml-2 opacity-70">[{ticketData.sku}]</span>
@@ -141,8 +132,8 @@ export default function TicketViewPage() {
                     </div>
 
                     {/* Filas de Relleno para igualar el diseño visual de la imagen */}
-                    {[1, 2, 3, 4, 5, 6, 7, 8].map(i => (
-                        <div key={i} className="grid grid-cols-[100px_1fr_180px_180px] border-b border-black last:border-b-0 min-h-[30px]">
+                    {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(i => (
+                        <div key={i} className="grid grid-cols-[100px_1fr_180px_180px] border-b border-black last:border-b-0 min-h-[35px]">
                             <div className="border-r-2 border-black"></div>
                             <div className="border-r-2 border-black"></div>
                             <div className="border-r-2 border-black"></div>
@@ -152,13 +143,13 @@ export default function TicketViewPage() {
                 </div>
 
                 {/* Observaciones */}
-                <div className="border-2 border-black p-4 rounded mb-10 bg-gray-50/30 min-h-[60px]">
+                <div className="border-2 border-black p-4 rounded mb-12 bg-gray-50/30 min-h-[70px]">
                     <span className="font-black uppercase text-[10px] block mb-2 underline">Observaciones de Salida:</span>
                     <p className="italic text-sm font-medium">"{ticketData.observations || 'REGISTRO DE SALIDA ESTÁNDAR SIN ANOTACIONES ADICIONALES.'}"</p>
                 </div>
 
                 {/* Firmas de Autorización */}
-                <div className="grid grid-cols-5 gap-4 text-center items-end mt-12">
+                <div className="grid grid-cols-5 gap-4 text-center items-end mt-16">
                     <div className="flex flex-col gap-2">
                         <div className="border-t-2 border-black pt-2 font-black text-[10px] uppercase">SOLICITA</div>
                         <span className="text-[8px] opacity-60">FIRMA DEL SOLICITANTE</span>
@@ -182,7 +173,7 @@ export default function TicketViewPage() {
                 </div>
 
                 {/* Footer Copy */}
-                <div className="mt-12 flex justify-between text-[8px] font-black text-gray-500 uppercase border-t border-black pt-2 tracking-widest">
+                <div className="mt-16 flex justify-between text-[8px] font-black text-gray-500 uppercase border-t border-black pt-2 tracking-widest">
                     <span>ORIGINAL: ALMACÉN CENTRAL</span>
                     <span>COPIA AZUL: VIGILANCIA</span>
                     <span>COPIA ROSA: RECEPTOR</span>
