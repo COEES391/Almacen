@@ -2,14 +2,14 @@
 
 import { useState, useMemo, useCallback } from 'react';
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { ProductsTable } from "@/components/products/products-table";
 import { ProductForm } from "@/components/products/product-form";
 import { Input } from "@/components/ui/input";
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { collection } from 'firebase/firestore';
 import type { Product } from "@/lib/definitions";
-import { PlusCircle, Search, FileSpreadsheet, FileText, Loader2, X, Warehouse } from "lucide-react";
+import { PlusCircle, Search, FileSpreadsheet, FileText, Loader2, X, Warehouse, ClipboardList } from "lucide-react";
 import { useRole } from "@/lib/role-context";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import {
@@ -27,7 +27,7 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import * as XLSX from 'xlsx';
-import { jsPDF } from 'jspdf';
+import { jsPDF } from 'jsPDF';
 import autoTable from 'jspdf-autotable';
 import { useToast } from '@/hooks/use-toast';
 
@@ -142,9 +142,9 @@ export default function ProductsPage() {
     }
 
     return (
-        <div className="flex flex-col gap-4 max-w-[1200px] mx-auto pb-10">
+        <div className="flex flex-col gap-4 max-w-[1400px] mx-auto pb-10">
             <div className="flex flex-col sm:flex-row items-baseline sm:items-center justify-between gap-2">
-                <h1 className="section-title text-xl">Gestión de Productos</h1>
+                <h1 className="section-title text-xl text-white">Gestión de Productos</h1>
                 {role === 'Admin' && (
                     <Button onClick={handleAddProduct} className="bg-primary hover:bg-primary/90 h-8 px-4 rounded-full font-bold text-[10px] uppercase shadow-sm">
                         <PlusCircle className="mr-2 h-4 w-4" />
@@ -153,71 +153,83 @@ export default function ProductsPage() {
                 )}
             </div>
 
-            {/* Barra de Búsqueda, Filtro de Bodega y Acciones */}
-            <div className="bg-white/70 backdrop-blur-md border border-[#f1f5f9] rounded-xl shadow-sm p-4 flex flex-col lg:flex-row items-center justify-between gap-4">
-                <div className="flex flex-col md:flex-row items-center gap-4 w-full max-w-[800px]">
-                    <div className="relative w-full">
-                        <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                        <Input 
-                            placeholder="Buscar por producto o SKU" 
-                            className="pl-11 h-11 bg-[#f8fafc] border-primary/10 focus:border-primary rounded-full text-[13px]"
-                            value={searchTerm}
-                            onChange={(e) => setSearchTerm(e.target.value)}
-                        />
-                        {searchTerm && (
-                            <Button 
-                                variant="ghost" 
-                                size="icon" 
-                                className="absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8 hover:bg-transparent"
-                                onClick={() => setSearchTerm('')}
-                            >
-                                <X className="h-4 w-4 text-muted-foreground" />
-                            </Button>
-                        )}
+            {/* Listado de Resultados en Cuadro Rectangular */}
+            <Card className="border-none shadow-md rounded-2xl bg-white overflow-hidden">
+                <CardHeader className="py-2 px-4 border-b bg-primary/5">
+                    <CardTitle className="text-[10px] font-black text-primary uppercase tracking-widest flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                            <ClipboardList className="h-3 w-3" /> Catálogo de Existencias Autorizado
+                        </div>
+                        <div className="flex items-center gap-1.5 bg-white/50 px-2 py-0.5 rounded-full border border-primary/5">
+                            <div className="h-1.5 w-1.5 rounded-full bg-green-500 animate-pulse" />
+                            <span className="text-[8px] font-black text-primary uppercase tracking-wider">Sincronizado</span>
+                        </div>
+                    </CardTitle>
+                </CardHeader>
+                
+                {/* Barra de Búsqueda y Filtros Integrada */}
+                <div className="p-3 border-b flex flex-col lg:flex-row items-center justify-between gap-3 bg-white">
+                    <div className="flex flex-col md:flex-row items-center gap-3 w-full max-w-[850px]">
+                        <div className="relative w-full">
+                            <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                            <Input 
+                                placeholder="Buscar por producto o SKU..." 
+                                className="pl-11 h-9 bg-[#f8fafc] border-primary/10 focus:border-primary rounded-full text-[11px] font-medium"
+                                value={searchTerm}
+                                onChange={(e) => setSearchTerm(e.target.value)}
+                            />
+                            {searchTerm && (
+                                <Button 
+                                    variant="ghost" 
+                                    size="icon" 
+                                    className="absolute right-2 top-1/2 -translate-y-1/2 h-7 w-7 hover:bg-transparent"
+                                    onClick={() => setSearchTerm('')}
+                                >
+                                    <X className="h-3 w-3 text-muted-foreground" />
+                                </Button>
+                            )}
+                        </div>
+
+                        <div className="w-full md:w-[240px] shrink-0">
+                            <Select value={selectedWarehouse} onValueChange={setSelectedWarehouse}>
+                                <SelectTrigger className="h-9 bg-[#f8fafc] border-primary/10 rounded-full text-[11px] px-6 font-bold text-primary">
+                                    <div className="flex items-center gap-2">
+                                        <Warehouse className="h-3.5 w-3.5 text-muted-foreground" />
+                                        <SelectValue placeholder="Bodega" />
+                                    </div>
+                                </SelectTrigger>
+                                <SelectContent className="rounded-xl">
+                                    <SelectItem value="all" className="font-bold">Todas las Bodegas</SelectItem>
+                                    {uniqueWarehouses.map(w => (
+                                        <SelectItem key={w} value={w}>{w}</SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        </div>
                     </div>
 
-                    <div className="w-full md:w-[280px] shrink-0">
-                        <Select value={selectedWarehouse} onValueChange={setSelectedWarehouse}>
-                            <SelectTrigger className="h-11 bg-[#f8fafc] border-primary/10 rounded-full text-[13px] px-6">
-                                <div className="flex items-center gap-2">
-                                    <Warehouse className="h-4 w-4 text-muted-foreground" />
-                                    <SelectValue placeholder="Todas las Bodegas" />
-                                </div>
-                            </SelectTrigger>
-                            <SelectContent className="rounded-xl">
-                                <SelectItem value="all" className="font-bold">Todas las Bodegas</SelectItem>
-                                {uniqueWarehouses.map(w => (
-                                    <SelectItem key={w} value={w}>{w}</SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
+                    <div className="flex items-center gap-2 w-full lg:w-auto justify-end">
+                        <Button 
+                            variant="outline" 
+                            onClick={exportToExcel}
+                            className="border-green-600/30 text-green-700 hover:bg-green-50 font-black gap-2 h-9 px-4 rounded-xl text-[9px] uppercase tracking-wider"
+                        >
+                            <FileSpreadsheet className="h-4 w-4" />
+                            Excel
+                        </Button>
+                        <Button 
+                            variant="outline" 
+                            onClick={exportToPDF}
+                            className="border-primary/30 text-primary hover:bg-[#fde7ec] font-black gap-2 h-9 px-4 rounded-xl text-[9px] uppercase tracking-wider"
+                        >
+                            <FileText className="h-4 w-4" />
+                            PDF
+                        </Button>
                     </div>
                 </div>
 
-                <div className="flex items-center gap-3 w-full lg:w-auto">
-                    <Button 
-                        variant="outline" 
-                        onClick={exportToExcel}
-                        className="flex-1 md:flex-none border-green-600/30 text-green-700 hover:bg-green-50 font-black gap-2 h-10 px-5 rounded-lg text-[10px] uppercase tracking-wider"
-                    >
-                        <FileSpreadsheet className="h-4 w-4" />
-                        Excel
-                    </Button>
-                    <Button 
-                        variant="outline" 
-                        onClick={exportToPDF}
-                        className="flex-1 md:flex-none border-primary/30 text-primary hover:bg-[#fde7ec] font-black gap-2 h-10 px-5 rounded-lg text-[10px] uppercase tracking-wider"
-                    >
-                        <FileText className="h-4 w-4" />
-                        PDF
-                    </Button>
-                </div>
-            </div>
-
-            {/* Listado de Resultados */}
-            <Card className="border-none shadow-sm rounded-xl overflow-hidden bg-white/50">
                 <CardContent className="p-0">
-                    <ScrollArea type="always" className="h-[480px] w-full">
+                    <ScrollArea type="always" className="h-[480px] w-full bg-white pr-4">
                         <ProductsTable products={filteredProducts} onEdit={handleEditProduct} role={role} />
                         <ScrollBar orientation="vertical" />
                     </ScrollArea>
