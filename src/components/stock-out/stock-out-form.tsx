@@ -9,12 +9,12 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from '@/components/ui/form';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import type { Product, StockLog } from '@/lib/definitions';
-import { Barcode, PackageSearch, Printer, Car, Loader2, FileText, CheckCircle2, Ruler, Warehouse } from 'lucide-react';
+import { Barcode, PackageSearch, Printer, Car, Loader2, CheckCircle2, Warehouse } from 'lucide-react';
 import { useFirestore, updateDocumentNonBlocking, addDocumentNonBlocking } from '@/firebase';
 import { doc, collection } from 'firebase/firestore';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -111,7 +111,6 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
   const selectedProduct = products.find(p => p.id === selectedProductId);
 
   function onSubmit(values: z.infer<typeof stockLogSchema>) {
-    // Validar stock antes de mostrar confirmación
     if (!selectedProduct) return;
     const sourceLoc = selectedProduct.locations.find(l => l.warehouse === values.warehouse);
     if (!sourceLoc || sourceLoc.quantity < values.quantity) {
@@ -188,7 +187,7 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
 
   const handleOpenPreview = () => {
     if (!selectedProduct) {
-      toast({ variant: "destructive", title: "Error", description: "Elija un producto." });
+      toast({ variant: "destructive", title: "Error", description: "Elija un producto para previsualizar el ticket." });
       return;
     }
     setIsPreviewOpen(true);
@@ -370,31 +369,75 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
           </div>
 
           <Dialog open={isPreviewOpen} onOpenChange={setIsPreviewOpen}>
-              <DialogContent className="w-[95vw] sm:max-w-2xl max-h-[90vh] overflow-y-auto">
-                  <DialogHeader className="border-b pb-4">
-                      <DialogTitle className="text-primary uppercase font-black">Vista Previa</DialogTitle>
-                  </DialogHeader>
-
-                  <div className="py-2 space-y-4 text-xs sm:text-sm">
-                      <div className="flex flex-col items-center text-center space-y-1">
-                          <Logo className="h-8 w-8 text-primary" />
-                          <h2 className="font-headline font-bold uppercase">LUBATOL</h2>
+              <DialogContent className="w-[95vw] sm:max-w-2xl max-h-[90vh] overflow-y-auto p-0 border-none shadow-2xl">
+                  <div className="p-8 space-y-6 bg-white">
+                      <div className="flex flex-col items-center text-center space-y-2 border-b pb-6">
+                          <Logo className="h-12 w-12 text-primary" />
+                          <h2 className="text-xl font-headline font-black uppercase tracking-tight text-primary">Lubricantes Automotrices de Toluca</h2>
+                          <p className="text-[10px] font-black text-accent uppercase tracking-[0.2em]">Vista Previa: Orden de Salida</p>
                       </div>
 
-                      <div className="bg-muted/30 p-3 rounded-lg flex justify-between items-center">
-                          <div className="font-black text-primary">{selectedProduct?.name}</div>
-                          <div className="font-black text-lg">{form.getValues('quantity')} {form.getValues('unit')}</div>
+                      <div className="grid grid-cols-2 gap-4 text-[11px]">
+                          <div className="flex flex-col">
+                              <span className="text-muted-foreground font-bold uppercase">Folio de Orden</span>
+                              <span className="font-black text-primary text-sm">{form.getValues('orderNumber')}</span>
+                          </div>
+                          <div className="flex flex-col text-right">
+                              <span className="text-muted-foreground font-bold uppercase">Fecha de Emisión</span>
+                              <span className="font-black text-primary text-sm">{new Date().toLocaleDateString()}</span>
+                          </div>
                       </div>
 
-                      <div className="grid grid-cols-2 gap-2 text-[10px] uppercase font-bold">
-                          <div>Destino: {form.getValues('actor')}</div>
-                          <div className="text-right">Folio: {form.getValues('orderNumber')}</div>
+                      <div className="bg-muted/20 p-4 rounded-xl space-y-4">
+                          <div className="flex justify-between items-start">
+                              <div className="flex flex-col">
+                                  <span className="text-[9px] font-black text-muted-foreground uppercase">Producto / Insumo</span>
+                                  <span className="font-black text-primary text-base">{selectedProduct?.name}</span>
+                                  <span className="text-[10px] font-bold text-muted-foreground">SKU: {selectedProduct?.sku}</span>
+                              </div>
+                              <div className="flex flex-col text-right">
+                                  <span className="text-[9px] font-black text-muted-foreground uppercase">Cantidad</span>
+                                  <span className="font-black text-accent text-2xl">{form.getValues('quantity')} {form.getValues('unit')}</span>
+                              </div>
+                          </div>
+
+                          <Separator className="bg-primary/10" />
+
+                          <div className="grid grid-cols-2 gap-4">
+                              <div className="flex flex-col">
+                                  <span className="text-[9px] font-black text-muted-foreground uppercase">Destino / Solicitante</span>
+                                  <span className="font-black text-primary uppercase">{form.getValues('actor')}</span>
+                              </div>
+                              <div className="flex flex-col text-right">
+                                  <span className="text-[9px] font-black text-muted-foreground uppercase">Vehículo / Unidad</span>
+                                  <span className="font-black text-primary uppercase">{form.getValues('vehicle') || 'N/A'}</span>
+                              </div>
+                          </div>
+                      </div>
+
+                      {form.getValues('observations') && (
+                          <div className="bg-amber-50/50 border border-amber-100 p-3 rounded-lg">
+                              <span className="text-[9px] font-black text-amber-800 uppercase block mb-1">Observaciones</span>
+                              <p className="text-xs italic text-amber-900">"{form.getValues('observations')}"</p>
+                          </div>
+                      )}
+                      
+                      <div className="pt-10 grid grid-cols-2 gap-12">
+                          <div className="text-center space-y-1">
+                              <div className="border-t border-muted-foreground/30 pt-1"></div>
+                              <span className="text-[8px] font-black text-muted-foreground uppercase">Firma Almacén</span>
+                          </div>
+                          <div className="text-center space-y-1">
+                              <div className="border-t border-muted-foreground/30 pt-1"></div>
+                              <span className="text-[8px] font-black text-muted-foreground uppercase">Firma Recibido</span>
+                          </div>
                       </div>
                   </div>
-
-                  <DialogFooter className="flex flex-col sm:flex-row gap-2 pt-4">
-                      <Button variant="ghost" className="w-full sm:w-auto" onClick={() => setIsPreviewOpen(false)}>Cancelar</Button>
-                      <Button onClick={handlePrintFinal} className="w-full sm:w-auto bg-primary">Confirmar</Button>
+                  <DialogFooter className="p-4 bg-muted/10 border-t flex flex-col sm:flex-row gap-2">
+                      <Button variant="ghost" className="w-full sm:w-auto font-black text-[10px] uppercase" onClick={() => setIsPreviewOpen(false)}>Cerrar Vista</Button>
+                      <Button onClick={handlePrintFinal} className="w-full sm:w-auto bg-primary font-black text-[10px] uppercase gap-2">
+                          <Printer className="h-3 w-3" /> Imprimir Orden Oficial
+                      </Button>
                   </DialogFooter>
               </DialogContent>
           </Dialog>
