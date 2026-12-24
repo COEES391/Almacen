@@ -294,7 +294,7 @@ export function StockInForm({ products }: StockInFormProps) {
           )}
         />
         <Button type="submit" className="w-full bg-primary text-primary-foreground h-12 text-md font-black uppercase shadow-lg" disabled={isSubmitting}>
-            {isSubmitting ? <Loader2 className="h-5 w-5 animate-spin" /> : 'Sincronizar Entrada'}
+            {isSubmitting ? <Loader2 className="h-5 w-5 animate-spin" /> : 'Registrar Entrada'}
         </Button>
       </form>
     </Form>
