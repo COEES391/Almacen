@@ -21,7 +21,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import * as XLSX from 'xlsx';
-import { jsPDF } from 'jsPDF';
+import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import {
     Dialog,
