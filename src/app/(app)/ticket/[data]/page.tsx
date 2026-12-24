@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useParams } from 'next/navigation';
@@ -37,7 +38,6 @@ export default function TicketViewPage() {
 
     return (
         <div className="min-h-screen bg-white p-0 sm:p-10 flex flex-col items-center">
-            {/* Controles no imprimibles */}
             <div className="no-print w-full max-w-4xl flex justify-between mb-8">
                 <Link href="/stock-out">
                     <Button variant="outline" className="gap-2">
@@ -49,9 +49,7 @@ export default function TicketViewPage() {
                 </Button>
             </div>
 
-            {/* Formato de Ticket Estilo Imagen */}
             <div className="w-full max-w-4xl bg-white p-8 border border-black text-[11px] text-black font-sans leading-tight print:border-none print:p-0">
-                {/* Cabecera */}
                 <div className="flex items-start justify-between border-b-2 border-black pb-4 mb-8">
                     <div className="w-1/4">
                         <Logo className="h-16 w-16 text-black" />
@@ -76,7 +74,6 @@ export default function TicketViewPage() {
                     </div>
                 </div>
 
-                {/* Grid de Información Principal */}
                 <div className="grid grid-cols-2 gap-x-12 gap-y-4 mb-10 p-4 border border-black rounded-lg">
                     <div className="flex gap-2">
                         <span className="font-bold shrink-0">DESTINO:</span>
@@ -84,7 +81,7 @@ export default function TicketViewPage() {
                     </div>
                     <div className="flex gap-2">
                         <span className="font-bold shrink-0">VÍA DE SALIDA:</span>
-                        <span className="border-b border-black flex-1 font-bold">TERRESTRE / LOCAL</span>
+                        <span className="border-b border-black flex-1 font-bold uppercase">{ticketData.viaSalida || 'TERRESTRE / LOCAL'}</span>
                     </div>
                     <div className="flex gap-2">
                         <span className="font-bold shrink-0">NOMBRE:</span>
@@ -92,11 +89,11 @@ export default function TicketViewPage() {
                     </div>
                     <div className="flex gap-2">
                         <span className="font-bold shrink-0">CHOFER:</span>
-                        <span className="border-b border-black flex-1 font-bold uppercase">A DESIGNAR POR LOGÍSTICA</span>
+                        <span className="border-b border-black flex-1 font-bold uppercase">{ticketData.driverName || 'A DESIGNAR'}</span>
                     </div>
                     <div className="flex gap-2">
                         <span className="font-bold shrink-0">DIRECCIÓN:</span>
-                        <span className="border-b border-black flex-1 font-bold">PLANTA TOLUCA - EDO. MÉXICO</span>
+                        <span className="border-b border-black flex-1 font-bold uppercase">{ticketData.address || 'PLANTA TOLUCA - EDO. MÉXICO'}</span>
                     </div>
                     <div className="flex gap-2">
                         <span className="font-bold shrink-0">VEHÍCULO:</span>
@@ -104,15 +101,14 @@ export default function TicketViewPage() {
                     </div>
                     <div className="flex gap-2">
                         <span className="font-bold shrink-0">TELÉFONO:</span>
-                        <span className="border-b border-black flex-1 font-bold">722 000 0000</span>
+                        <span className="border-b border-black flex-1 font-bold uppercase">{ticketData.phone || 'N/A'}</span>
                     </div>
                     <div className="flex gap-2">
                         <span className="font-bold shrink-0">PLACAS:</span>
-                        <span className="border-b border-black flex-1 font-bold uppercase">OPERATIVO LP-01</span>
+                        <span className="border-b border-black flex-1 font-bold uppercase">{ticketData.licensePlates || 'N/A'}</span>
                     </div>
                 </div>
 
-                {/* Tabla de Contenido */}
                 <div className="border-2 border-black mb-8">
                     <div className="grid grid-cols-[100px_1fr_180px_180px] bg-gray-200 border-b-2 border-black text-center font-black text-[10px]">
                         <div className="border-r-2 border-black py-2">CANT.</div>
@@ -121,7 +117,6 @@ export default function TicketViewPage() {
                         <div className="py-2">No. DE ACTIVO FIJO</div>
                     </div>
                     
-                    {/* Fila del Insumo */}
                     <div className="grid grid-cols-[100px_1fr_180px_180px] border-b border-black text-center items-center min-h-[45px]">
                         <div className="border-r-2 border-black py-3 font-black text-sm">{ticketData.quantity} {ticketData.unit}</div>
                         <div className="border-r-2 border-black py-3 px-4 text-left font-black text-sm uppercase">
@@ -131,7 +126,6 @@ export default function TicketViewPage() {
                         <div className="py-3 font-bold">---</div>
                     </div>
 
-                    {/* Filas de Relleno para igualar el diseño visual de la imagen */}
                     {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(i => (
                         <div key={i} className="grid grid-cols-[100px_1fr_180px_180px] border-b border-black last:border-b-0 min-h-[35px]">
                             <div className="border-r-2 border-black"></div>
@@ -142,13 +136,11 @@ export default function TicketViewPage() {
                     ))}
                 </div>
 
-                {/* Observaciones */}
                 <div className="border-2 border-black p-4 rounded mb-12 bg-gray-50/30 min-h-[70px]">
                     <span className="font-black uppercase text-[10px] block mb-2 underline">Observaciones de Salida:</span>
                     <p className="italic text-sm font-medium">"{ticketData.observations || 'REGISTRO DE SALIDA ESTÁNDAR SIN ANOTACIONES ADICIONALES.'}"</p>
                 </div>
 
-                {/* Firmas de Autorización */}
                 <div className="grid grid-cols-5 gap-4 text-center items-end mt-16">
                     <div className="flex flex-col gap-2">
                         <div className="border-t-2 border-black pt-2 font-black text-[10px] uppercase">SOLICITA</div>
@@ -172,7 +164,6 @@ export default function TicketViewPage() {
                     </div>
                 </div>
 
-                {/* Footer Copy */}
                 <div className="mt-16 flex justify-between text-[8px] font-black text-gray-500 uppercase border-t border-black pt-2 tracking-widest">
                     <span>ORIGINAL: ALMACÉN CENTRAL</span>
                     <span>COPIA AZUL: VIGILANCIA</span>

@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useEffect, useRef, useState, useMemo } from 'react';
@@ -11,7 +12,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import type { Product, StockLog } from '@/lib/definitions';
-import { Barcode, PackageSearch, Printer, Car, Loader2, CheckCircle2, Warehouse } from 'lucide-react';
+import { Barcode, PackageSearch, Printer, Car, Loader2, CheckCircle2, Warehouse, Truck, User, Phone, MapPin } from 'lucide-react';
 import { useFirestore, updateDocumentNonBlocking, addDocumentNonBlocking } from '@/firebase';
 import { doc, collection } from 'firebase/firestore';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
@@ -25,9 +26,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Separator } from '@/components/ui/separator';
 import { Logo } from '@/components/icons';
-import { cn } from '@/lib/utils';
 
 const stockLogSchema = z.object({
   skuSearch: z.string().optional(),
@@ -39,6 +38,11 @@ const stockLogSchema = z.object({
   vehicle: z.string().optional(),
   orderNumber: z.string().optional(),
   warehouse: z.string().min(1, 'Seleccione almacén de origen.'),
+  viaSalida: z.string().min(1, 'Seleccione vía de salida.'),
+  driverName: z.string().optional(),
+  licensePlates: z.string().optional(),
+  address: z.string().optional(),
+  phone: z.string().optional(),
 });
 
 type StockOutFormProps = {
@@ -87,6 +91,11 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
       vehicle: '',
       orderNumber: getNextOrderNumber(),
       warehouse: '',
+      viaSalida: 'Terrestre',
+      driverName: '',
+      licensePlates: '',
+      address: 'PLANTA TOLUCA - EDO. MÉXICO',
+      phone: '',
     },
   });
 
@@ -159,7 +168,12 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
             observations: pendingValues.observations,
             vehicle: pendingValues.vehicle,
             orderNumber: pendingValues.orderNumber || getNextOrderNumber(),
-            warehouse: pendingValues.warehouse
+            warehouse: pendingValues.warehouse,
+            viaSalida: pendingValues.viaSalida,
+            driverName: pendingValues.driverName,
+            licensePlates: pendingValues.licensePlates,
+            address: pendingValues.address,
+            phone: pendingValues.phone,
         });
 
         toast({
@@ -177,6 +191,11 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
             vehicle: '',
             orderNumber: getNextOrderNumber(),
             warehouse: '',
+            viaSalida: 'Terrestre',
+            driverName: '',
+            licensePlates: '',
+            address: 'PLANTA TOLUCA - EDO. MÉXICO',
+            phone: '',
         });
         setPendingValues(null);
     } catch (error) {
@@ -267,18 +286,28 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel className="text-[10px] uppercase font-bold">Destino</FormLabel>
-                    <FormControl><Input placeholder="..." {...field} className="h-10 border-primary/20" /></FormControl>
+                    <FormControl><Input placeholder="Destino..." {...field} className="h-10 border-primary/20" /></FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
               <FormField
                 control={form.control}
-                name="vehicle"
+                name="viaSalida"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-[10px] uppercase font-bold">Vehículo</FormLabel>
-                    <FormControl><Input placeholder="..." {...field} className="h-10 border-primary/20" /></FormControl>
+                    <FormLabel className="text-[10px] uppercase font-bold">Vía de Salida</FormLabel>
+                    <Select onValueChange={field.onChange} value={field.value}>
+                      <FormControl>
+                        <SelectTrigger className="h-10 border-primary/20">
+                          <SelectValue placeholder="Seleccione..." />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="Terrestre">Terrestre</SelectItem>
+                        <SelectItem value="Almacen">Almacén</SelectItem>
+                      </SelectContent>
+                    </Select>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -305,6 +334,75 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
                         ))}
                       </SelectContent>
                     </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+          </div>
+
+          <div className="grid gap-4 grid-cols-1 sm:grid-cols-3">
+              <FormField
+                control={form.control}
+                name="driverName"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="flex items-center gap-2 text-[10px] uppercase font-bold">
+                        <User className="h-3 w-3" /> Chofer
+                    </FormLabel>
+                    <FormControl><Input placeholder="Nombre chofer..." {...field} className="h-10 border-primary/20" /></FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="vehicle"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="flex items-center gap-2 text-[10px] uppercase font-bold">
+                        <Car className="h-3 w-3" /> Vehículo
+                    </FormLabel>
+                    <FormControl><Input placeholder="p. ej. Nissan NP300" {...field} className="h-10 border-primary/20" /></FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="licensePlates"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="text-[10px] uppercase font-bold">Placas</FormLabel>
+                    <FormControl><Input placeholder="ABC-123-X" {...field} className="h-10 border-primary/20" /></FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+          </div>
+
+          <div className="grid gap-4 grid-cols-1 sm:grid-cols-2">
+              <FormField
+                control={form.control}
+                name="address"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="flex items-center gap-2 text-[10px] uppercase font-bold">
+                        <MapPin className="h-3 w-3" /> Dirección
+                    </FormLabel>
+                    <FormControl><Input placeholder="Dirección de entrega..." {...field} className="h-10 border-primary/20" /></FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="phone"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="flex items-center gap-2 text-[10px] uppercase font-bold">
+                        <Phone className="h-3 w-3" /> Teléfono
+                    </FormLabel>
+                    <FormControl><Input placeholder="722 000 0000" {...field} className="h-10 border-primary/20" /></FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -375,9 +473,7 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
                     <DialogTitle>Previsualización de Orden de Salida Oficial</DialogTitle>
                   </DialogHeader>
                   
-                  {/* Formato Estilo Imagen Proporcionada */}
                   <div className="flex flex-col text-[10px] text-black font-sans leading-tight">
-                    {/* Header */}
                     <div className="flex items-start justify-between border-b-2 border-black pb-4 mb-6">
                       <div className="flex flex-col gap-1 w-1/3">
                         <Logo className="h-14 w-14 text-black" />
@@ -398,7 +494,6 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
                       </div>
                     </div>
 
-                    {/* Info Grid */}
                     <div className="grid grid-cols-2 gap-x-8 gap-y-3 mb-8 p-3 border border-black rounded-lg">
                       <div className="flex gap-2">
                         <span className="font-bold shrink-0">DESTINO:</span>
@@ -406,7 +501,7 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
                       </div>
                       <div className="flex gap-2">
                         <span className="font-bold shrink-0">VÍA DE SALIDA:</span>
-                        <span className="border-b border-black flex-1">Terrestre / Almacén</span>
+                        <span className="border-b border-black flex-1 uppercase">{form.getValues('viaSalida')}</span>
                       </div>
                       <div className="flex gap-2">
                         <span className="font-bold shrink-0">NOMBRE:</span>
@@ -414,11 +509,11 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
                       </div>
                       <div className="flex gap-2">
                         <span className="font-bold shrink-0">CHOFER:</span>
-                        <span className="border-b border-black flex-1 uppercase">A DESIGNAR</span>
+                        <span className="border-b border-black flex-1 uppercase">{form.getValues('driverName') || 'A DESIGNAR'}</span>
                       </div>
                       <div className="flex gap-2">
                         <span className="font-bold shrink-0">DIRECCIÓN:</span>
-                        <span className="border-b border-black flex-1">PLTA. TOLUCA - EDO. DE MÉXICO</span>
+                        <span className="border-b border-black flex-1 uppercase">{form.getValues('address') || 'N/A'}</span>
                       </div>
                       <div className="flex gap-2">
                         <span className="font-bold shrink-0">VEHÍCULO:</span>
@@ -427,7 +522,7 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
                       <div className="grid grid-cols-2 gap-2 flex-1">
                         <div className="flex gap-2">
                           <span className="font-bold shrink-0">TELÉFONO:</span>
-                          <span className="border-b border-black flex-1">722 000 0000</span>
+                          <span className="border-b border-black flex-1">{form.getValues('phone') || 'N/A'}</span>
                         </div>
                         <div className="flex gap-2">
                           <span className="font-bold shrink-0">FECHA REINGRESO:</span>
@@ -436,11 +531,10 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
                       </div>
                       <div className="flex gap-2">
                         <span className="font-bold shrink-0">PLACAS:</span>
-                        <span className="border-b border-black flex-1 uppercase">OP-LP-01</span>
+                        <span className="border-b border-black flex-1 uppercase">{form.getValues('licensePlates') || 'N/A'}</span>
                       </div>
                     </div>
 
-                    {/* Main Table */}
                     <div className="border border-black mb-6">
                       <div className="grid grid-cols-[80px_1fr_150px_150px] bg-gray-200 border-b border-black text-center font-bold">
                         <div className="border-r border-black py-2">CANT.</div>
@@ -448,14 +542,12 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
                         <div className="border-r border-black py-2">AREA</div>
                         <div className="py-2">No. DE ACTIVO FIJO</div>
                       </div>
-                      {/* Fila del producto actual */}
                       <div className="grid grid-cols-[80px_1fr_150px_150px] border-b border-black text-center min-h-[40px] items-center">
                         <div className="border-r border-black py-2 font-bold text-sm">{form.getValues('quantity')} {form.getValues('unit')}</div>
                         <div className="border-r border-black py-2 px-2 text-left uppercase font-bold text-sm">{selectedProduct?.name} ({selectedProduct?.sku})</div>
                         <div className="border-r border-black py-2 uppercase">{form.getValues('actor')}</div>
                         <div className="py-2">---</div>
                       </div>
-                      {/* Filas vacías para estética */}
                       {[1,2,3,4,5,6,7,8].map(i => (
                         <div key={i} className="grid grid-cols-[80px_1fr_150px_150px] border-b border-black last:border-b-0 min-h-[30px]">
                           <div className="border-r border-black"></div>
@@ -466,13 +558,11 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
                       ))}
                     </div>
 
-                    {/* Observaciones */}
                     <div className="flex gap-2 mb-10 border border-black p-3 rounded min-h-[60px]">
                       <span className="font-bold shrink-0 uppercase">Observaciones de Salida:</span>
                       <span className="flex-1 italic">"{form.getValues('observations') || 'SIN OBSERVACIONES ADICIONALES'}"</span>
                     </div>
 
-                    {/* Firmas */}
                     <div className="grid grid-cols-5 gap-4 text-center items-end mt-8 mb-6">
                       <div className="space-y-1">
                         <div className="border-t border-black pt-2 font-bold text-[9px] uppercase">SOLICITA:</div>
@@ -496,7 +586,6 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
                       </div>
                     </div>
 
-                    {/* Footer note */}
                     <div className="text-[7px] font-bold mt-8 uppercase flex justify-between opacity-50 border-t border-black pt-2 tracking-widest">
                       <span>DISTRIBUCIÓN: ORIGINAL - ALMACÉN</span>
                       <span>COPIA AZUL - VIGILANCIA</span>
@@ -505,12 +594,12 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
                     </div>
                   </div>
 
-                  <DialogFooter className="p-4 bg-muted/10 border-t flex flex-col sm:flex-row gap-2 mt-4 no-print">
+                  <div className="p-4 bg-muted/10 border-t flex flex-col sm:flex-row gap-2 mt-4 no-print">
                       <Button variant="ghost" className="w-full sm:w-auto font-black text-[10px] uppercase" onClick={() => setIsPreviewOpen(false)}>Cerrar Vista</Button>
                       <Button onClick={handlePrintFinal} className="w-full sm:w-auto bg-black text-white hover:bg-gray-800 font-black text-[10px] uppercase gap-2">
                           <Printer className="h-3 w-3" /> Imprimir Orden Oficial
                       </Button>
-                  </DialogFooter>
+                  </div>
               </DialogContent>
           </Dialog>
         </form>
@@ -534,8 +623,10 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
                       <span className="font-bold text-right truncate">{selectedProduct?.name}</span>
                       <span className="text-muted-foreground">Cantidad:</span>
                       <span className="font-bold text-right">{pendingValues.quantity} {pendingValues.unit}(s)</span>
-                      <span className="text-muted-foreground">Origen:</span>
-                      <span className="font-bold text-right">{pendingValues.warehouse}</span>
+                      <span className="text-muted-foreground">Vía:</span>
+                      <span className="font-bold text-right uppercase">{pendingValues.viaSalida}</span>
+                      <span className="text-muted-foreground">Chofer:</span>
+                      <span className="font-bold text-right truncate">{pendingValues.driverName || 'N/A'}</span>
                       <span className="text-muted-foreground">Destino:</span>
                       <span className="font-bold text-right">{pendingValues.actor}</span>
                       <span className="text-muted-foreground">Vehículo:</span>

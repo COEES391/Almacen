@@ -34,6 +34,11 @@ export type StockLog = {
   totalPrice?: number;
   warehouse?: string;
   sku?: string;
+  viaSalida?: string;
+  driverName?: string;
+  licensePlates?: string;
+  address?: string;
+  phone?: string;
 };
 
 export type User = {
