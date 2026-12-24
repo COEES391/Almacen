@@ -25,7 +25,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuLabel,
 } from "@/components/ui/dropdown-menu";
-import { LogOut, User, Shield, Settings } from "lucide-react";
+import { LogOut, User, Shield } from "lucide-react";
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const { role, user } = useRole();
@@ -83,39 +83,40 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         <SidebarFooter className="p-4 border-t border-black/5">
            <DropdownMenu>
              <DropdownMenuTrigger asChild>
-               <button className="flex items-center gap-2 w-full text-left hover:bg-black/5 p-1.5 rounded-xl transition-all outline-none group border border-transparent hover:border-black/5">
-                 <div className="h-8 w-8 rounded-full bg-accent flex items-center justify-center shrink-0 shadow-md group-hover:scale-105 transition-transform">
-                    <span className="text-[#6a1b31] text-[10px] font-black uppercase">
+               <button className="flex items-center gap-2 w-full text-left hover:bg-black/5 p-2 rounded-xl transition-all outline-none group border border-transparent hover:border-black/5">
+                 <div className="h-9 w-9 rounded-full bg-accent flex items-center justify-center shrink-0 shadow-md group-hover:scale-105 transition-transform">
+                    <span className="text-white text-[11px] font-black uppercase">
                       {user?.name?.charAt(0) || 'L'}
                     </span>
                  </div>
                  <div className="flex flex-col min-w-0 flex-1">
                    <span className="text-[10px] font-black text-primary leading-none uppercase truncate">
-                     {user?.name || 'Lubatol Pro'}
+                     {user?.name || 'Administrador'}
                    </span>
-                   <span className="text-[8px] font-bold text-muted-foreground uppercase tracking-widest mt-1">
+                   <span className="text-[8px] font-bold text-muted-foreground uppercase tracking-widest mt-1.5">
                      SISTEMA ACTIVO
                    </span>
                  </div>
                </button>
              </DropdownMenuTrigger>
-             <DropdownMenuContent align="end" side="right" className="w-56 mb-2 rounded-2xl shadow-2xl border-primary/10 bg-white/95 backdrop-blur-md">
-               <DropdownMenuLabel className="flex flex-col gap-1 p-3">
-                  <span className="text-[11px] font-black text-primary uppercase">{user?.name}</span>
-                  <span className="text-[8px] font-bold text-muted-foreground uppercase tracking-widest flex items-center gap-1.5">
-                    <Shield className="h-2.5 w-2.5 text-accent" />
+             <DropdownMenuContent align="end" side="right" className="w-56 mb-4 p-0 rounded-2xl shadow-2xl border-primary/10 bg-white overflow-hidden animate-in slide-in-from-bottom-2 duration-200">
+               <DropdownMenuLabel className="flex flex-col gap-1.5 p-4 bg-primary/5">
+                  <span className="text-[12px] font-black text-primary uppercase tracking-tight">{user?.name || 'Administrador'}</span>
+                  <span className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest flex items-center gap-2">
+                    <Shield className="h-3 w-3 text-accent" />
                     ACCESO: {role}
                   </span>
                </DropdownMenuLabel>
-               <DropdownMenuSeparator className="bg-primary/5" />
-               <DropdownMenuItem onClick={handleLogout} className="text-[10px] font-black uppercase gap-2.5 p-3 cursor-pointer hover:bg-primary/5 focus:bg-primary/5 transition-colors">
-                 <User className="h-4 w-4 text-primary/40" />
-                 Cambiar de Usuario
-               </DropdownMenuItem>
-               <DropdownMenuItem onClick={handleLogout} className="text-[10px] font-black uppercase gap-2.5 p-3 text-destructive focus:text-destructive cursor-pointer hover:bg-destructive/5 transition-colors">
-                 <LogOut className="h-4 w-4" />
-                 Cerrar Sesión
-               </DropdownMenuItem>
+               <div className="p-1">
+                 <DropdownMenuItem onClick={handleLogout} className="text-[10px] font-black uppercase gap-3 p-3.5 cursor-pointer rounded-xl hover:bg-primary/5 focus:bg-primary/5 transition-colors">
+                   <User className="h-4 w-4 text-primary/40" />
+                   Cambiar de Usuario
+                 </DropdownMenuItem>
+                 <DropdownMenuItem onClick={handleLogout} className="text-[10px] font-black uppercase gap-3 p-3.5 text-destructive focus:text-destructive cursor-pointer rounded-xl hover:bg-destructive/5 transition-colors">
+                   <LogOut className="h-4 w-4" />
+                   Cerrar Sesión
+                 </DropdownMenuItem>
+               </div>
              </DropdownMenuContent>
            </DropdownMenu>
         </SidebarFooter>
