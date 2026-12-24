@@ -27,7 +27,7 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import * as XLSX from 'xlsx';
-import { jsPDF } from 'jsPDF';
+import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { useToast } from '@/hooks/use-toast';
 
@@ -153,7 +153,6 @@ export default function ProductsPage() {
                 )}
             </div>
 
-            {/* Listado de Resultados en Cuadro Rectangular */}
             <Card className="border-none shadow-md rounded-2xl bg-white overflow-hidden">
                 <CardHeader className="py-2 px-4 border-b bg-primary/5">
                     <CardTitle className="text-[10px] font-black text-primary uppercase tracking-widest flex items-center justify-between">
@@ -167,7 +166,6 @@ export default function ProductsPage() {
                     </CardTitle>
                 </CardHeader>
                 
-                {/* Barra de Búsqueda y Filtros Integrada */}
                 <div className="p-3 border-b flex flex-col lg:flex-row items-center justify-between gap-3 bg-white">
                     <div className="flex flex-col md:flex-row items-center gap-3 w-full max-w-[850px]">
                         <div className="relative w-full">
