@@ -546,7 +546,7 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
                         <div className="border-r border-black py-2 font-bold text-sm">{form.getValues('quantity')} {form.getValues('unit')}</div>
                         <div className="border-r border-black py-2 px-2 text-left uppercase font-bold text-sm">{selectedProduct?.name} ({selectedProduct?.sku})</div>
                         <div className="border-r border-black py-2 uppercase">{form.getValues('actor')}</div>
-                        <div className="py-2">---</div>
+                        <div className="py-2 font-bold">{selectedProduct?.sku}</div>
                       </div>
                       {[1,2,3,4,5,6,7,8].map(i => (
                         <div key={i} className="grid grid-cols-[80px_1fr_150px_150px] border-b border-black last:border-b-0 min-h-[30px]">

@@ -123,7 +123,7 @@ export default function TicketViewPage() {
                             {ticketData.product} <span className="text-[10px] ml-2 opacity-70">[{ticketData.sku}]</span>
                         </div>
                         <div className="border-r-2 border-black py-3 font-bold uppercase">{ticketData.actor}</div>
-                        <div className="py-3 font-bold">---</div>
+                        <div className="py-3 font-bold">{ticketData.sku}</div>
                     </div>
 
                     {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(i => (
