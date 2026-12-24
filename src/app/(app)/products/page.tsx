@@ -27,7 +27,7 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import * as XLSX from 'xlsx';
-import { jsPDF } from 'jspdf';
+import { jsPDF } from 'jsPDF';
 import autoTable from 'jspdf-autotable';
 import { useToast } from '@/hooks/use-toast';
 
@@ -144,7 +144,7 @@ export default function ProductsPage() {
     return (
         <div className="flex flex-col gap-4 w-full pb-10">
             <div className="flex flex-col sm:flex-row items-baseline sm:items-center justify-between gap-2">
-                <h1 className="section-title text-xl text-white">Gestión de Productos</h1>
+                <h1 className="section-title text-xl text-[#6a1b31]">Gestión de Productos</h1>
                 {role === 'Admin' && (
                     <Button onClick={handleAddProduct} className="bg-primary hover:bg-primary/90 h-8 px-4 rounded-full font-bold text-[10px] uppercase shadow-sm">
                         <PlusCircle className="mr-2 h-4 w-4" />

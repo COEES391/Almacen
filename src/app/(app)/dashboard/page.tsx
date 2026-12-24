@@ -21,7 +21,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import * as XLSX from 'xlsx';
-import { jsPDF } from 'jspdf';
+import { jsPDF } from 'jsPDF';
 import autoTable from 'jspdf-autotable';
 import {
     Dialog,
@@ -158,12 +158,12 @@ export default function DashboardPage() {
         <div className="flex flex-col h-[calc(100vh-2rem)] space-y-4 overflow-hidden">
             {/* Header */}
             <div className="flex-none flex items-center justify-between">
-                <h1 className="text-xl font-black text-white uppercase tracking-tighter italic">
+                <h1 className="text-xl font-black text-[#6a1b31] uppercase tracking-tighter italic">
                     <span className="border-l-4 border-accent pl-3">TABLERO DE ALMACÉN</span>
                 </h1>
                 <div className="flex items-center gap-1.5 bg-white/10 px-3 py-1 rounded-full border border-white/10">
                     <div className="h-1.5 w-1.5 rounded-full bg-green-500 animate-pulse" />
-                    <span className="text-[9px] font-black text-white uppercase tracking-wider">Tiempo Real</span>
+                    <span className="text-[9px] font-black text-[#6a1b31] uppercase tracking-wider">Tiempo Real</span>
                 </div>
             </div>
 

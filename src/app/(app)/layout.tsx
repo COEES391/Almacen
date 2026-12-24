@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -69,7 +68,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         <SidebarFooter className="p-4 border-t border-black/5">
            <div className="flex items-center gap-2">
              <div className="h-8 w-8 rounded-full bg-accent flex items-center justify-center shrink-0 shadow-md">
-                <span className="text-white text-[10px] font-black uppercase">L</span>
+                <span className="text-[#6a1b31] text-[10px] font-black uppercase">L</span>
              </div>
              <div className="flex flex-col min-w-0">
                <span className="text-[10px] font-black text-primary leading-none uppercase truncate">Lubatol Pro</span>
@@ -84,7 +83,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       <SidebarInset className="flex-1 flex flex-col min-h-screen bg-transparent overflow-hidden">
           <header className="flex md:hidden items-center h-14 px-4 border-b bg-white/80 backdrop-blur-md sticky top-0 z-50">
             <SidebarTrigger className="text-primary" />
-            <span className="ml-4 text-sm font-black tracking-tighter text-primary italic uppercase">LUBATOL PRO</span>
+            <span className="ml-4 text-sm font-black tracking-tighter text-[#6a1b31] italic uppercase">LUBATOL PRO</span>
           </header>
 
           <main className="flex-1 h-full w-full overflow-hidden p-4">

@@ -1,4 +1,3 @@
-
 'use client';
 
 import Image from 'next/image';
@@ -44,25 +43,25 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           <div className="relative z-20">
             <div className="flex items-center gap-4 mb-2">
               <div className="bg-accent p-2 rounded-xl shadow-[0_0_20px_rgba(210,31,60,0.5)]">
-                <DropIcon className="h-8 w-8 text-white" />
+                <DropIcon className="h-8 w-8 text-[#6a1b31]" />
               </div>
-              <h1 className="text-4xl font-black tracking-tighter text-white uppercase italic">
+              <h1 className="text-4xl font-black tracking-tighter text-[#6a1b31] uppercase italic">
                 LUBATOL <span className="text-accent">PRO</span>
               </h1>
             </div>
-            <p className="text-white/70 text-[11px] font-black uppercase tracking-[0.2em] italic ml-14">
+            <p className="text-[#6a1b31]/70 text-[11px] font-black uppercase tracking-[0.2em] italic ml-14">
               LUBATOL SISTEMA DE CONTROL
             </p>
             <div className="h-1.5 w-24 bg-accent rounded-full mt-4 ml-14 opacity-100" />
           </div>
 
           <div className="relative z-20 space-y-4">
-            <h2 className="text-5xl font-black text-white leading-[1.1] uppercase italic tracking-tighter">
+            <h2 className="text-5xl font-black text-[#6a1b31] leading-[1.1] uppercase italic tracking-tighter">
               LOGÍSTICA <br />
               <span className="text-accent">DE ALTO</span> <br />
               RENDIMIENTO
             </h2>
-            <div className="flex items-center gap-2 text-white/30 text-[9px] font-black uppercase tracking-[0.4em]">
+            <div className="flex items-center gap-2 text-[#6a1b31]/30 text-[9px] font-black uppercase tracking-[0.4em]">
               <span>INVENTORY</span>
               <span className="w-8 h-[1px] bg-white/20" />
               <span>CONTROL</span>
@@ -96,7 +95,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       {/* Industrial Tag */}
       <div className="absolute bottom-6 left-1/2 -translate-x-1/2 hidden xl:flex items-center gap-3 opacity-20 pointer-events-none">
         <div className="h-[1px] w-20 bg-white" />
-        <p className="text-white text-[8px] font-black uppercase tracking-[0.6em]">
+        <p className="text-[#6a1b31] text-[8px] font-black uppercase tracking-[0.6em]">
           ENGINEERED FOR WAREHOUSE PRECISION
         </p>
         <div className="h-[1px] w-20 bg-white" />
