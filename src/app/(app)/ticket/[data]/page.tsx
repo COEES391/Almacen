@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useParams } from 'next/navigation';
@@ -162,13 +161,6 @@ export default function TicketViewPage() {
                         <div className="border-t-2 border-black pt-2 font-black text-[10px] uppercase">ENTREGA</div>
                         <span className="text-[8px] opacity-60">RESP. DESPACHO</span>
                     </div>
-                </div>
-
-                <div className="mt-16 flex justify-between text-[8px] font-black text-gray-500 uppercase border-t border-black pt-2 tracking-widest">
-                    <span>ORIGINAL: ALMACÉN CENTRAL</span>
-                    <span>COPIA AZUL: VIGILANCIA</span>
-                    <span>COPIA ROSA: RECEPTOR</span>
-                    <span>COPIA AMARILLA: SOLICITANTE</span>
                 </div>
             </div>
 

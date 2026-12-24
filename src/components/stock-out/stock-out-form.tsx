@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useEffect, useRef, useState, useMemo } from 'react';
@@ -584,13 +583,6 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
                         <div className="border-t border-black pt-2 font-bold text-[9px] uppercase">ENTREGA:</div>
                         <div className="text-[8px] opacity-60">DESPACHADOR</div>
                       </div>
-                    </div>
-
-                    <div className="text-[7px] font-bold mt-8 uppercase flex justify-between opacity-50 border-t border-black pt-2 tracking-widest">
-                      <span>DISTRIBUCIÓN: ORIGINAL - ALMACÉN</span>
-                      <span>COPIA AZUL - VIGILANCIA</span>
-                      <span>COPIA ROSA - RECIBE</span>
-                      <span>COPIA AMARILLA - QUIEN SOLICITA</span>
                     </div>
                   </div>
 
