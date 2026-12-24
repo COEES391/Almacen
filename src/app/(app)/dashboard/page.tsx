@@ -153,8 +153,9 @@ export default function DashboardPage() {
     }
 
     return (
-        <div className="space-y-4 w-full pb-8">
-            <div className="flex items-center justify-between">
+        <div className="flex flex-col h-[calc(100vh-2rem)] space-y-4 overflow-hidden">
+            {/* Header - Fixed size */}
+            <div className="flex-none flex items-center justify-between">
                 <h1 className="text-xl font-black text-white uppercase tracking-tighter italic">
                     <span className="border-l-4 border-accent pl-3">TABLERO DE ALMACÉN</span>
                 </h1>
@@ -164,7 +165,8 @@ export default function DashboardPage() {
                 </div>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-5 gap-4">
+            {/* Top Grid - Fixed size */}
+            <div className="flex-none grid grid-cols-1 lg:grid-cols-5 gap-4">
                 <Card className="lg:col-span-3 border-none shadow-md rounded-2xl bg-white overflow-hidden">
                     <CardHeader className="py-2 px-4 border-b bg-primary/5">
                         <CardTitle className="text-[10px] font-black text-primary uppercase tracking-widest flex items-center gap-2">
@@ -172,15 +174,15 @@ export default function DashboardPage() {
                         </CardTitle>
                     </CardHeader>
                     <CardContent className="py-2 flex items-center justify-around">
-                        <div className="relative h-24 w-24 shrink-0">
+                        <div className="relative h-20 w-20 shrink-0">
                             <ResponsiveContainer width="100%" height="100%">
                                 <PieChart>
                                     <Pie
                                         data={chartData}
                                         cx="50%"
                                         cy="50%"
-                                        innerRadius={32}
-                                        outerRadius={44}
+                                        innerRadius={28}
+                                        outerRadius={38}
                                         paddingAngle={2}
                                         dataKey="value"
                                         stroke="none"
@@ -198,7 +200,7 @@ export default function DashboardPage() {
                                 <span className="text-[7px] font-bold text-muted-foreground uppercase tracking-widest">Total</span>
                             </div>
                         </div>
-                        <div className="grid grid-cols-1 gap-1.5">
+                        <div className="grid grid-cols-1 gap-1">
                             <div className="flex items-center gap-2">
                                 <div className="h-2 w-2 rounded-full bg-[#ef4444]" />
                                 <span className="text-[10px] font-black text-primary">{outOfStockCount} Agotados</span>
@@ -222,32 +224,33 @@ export default function DashboardPage() {
                         </CardTitle>
                     </CardHeader>
                     <CardContent className="py-2 px-4 space-y-2">
-                        <div className="bg-orange-50 border border-orange-100 p-2 rounded-xl flex items-center justify-between">
+                        <div className="bg-orange-50 border border-orange-100 p-1.5 rounded-xl flex items-center justify-between">
                             <div className="flex items-center gap-2">
                                 <div className="bg-white p-1 rounded shadow-sm"><Box className="h-4 w-4 text-orange-500" /></div>
                                 <div>
-                                    <div className="text-[13px] font-black text-primary">{lowStockCount} artículos</div>
-                                    <div className="text-[8px] font-bold text-orange-600 uppercase tracking-tighter">Nivel Bajo</div>
+                                    <div className="text-[12px] font-black text-primary">{lowStockCount} artículos</div>
+                                    <div className="text-[7px] font-bold text-orange-600 uppercase tracking-tighter">Nivel Bajo</div>
                                 </div>
                             </div>
-                            <Button size="sm" onClick={() => { setAlertFilter('low'); setIsAlertsOpen(true); }} className="h-6 rounded-full bg-orange-500 hover:bg-orange-600 text-[8px] font-black uppercase">Revisar</Button>
+                            <Button size="sm" onClick={() => { setAlertFilter('low'); setIsAlertsOpen(true); }} className="h-5 rounded-full bg-orange-500 hover:bg-orange-600 text-[7px] font-black uppercase px-2">Revisar</Button>
                         </div>
-                        <div className="bg-red-50 border border-red-100 p-2 rounded-xl flex items-center justify-between">
+                        <div className="bg-red-50 border border-red-100 p-1.5 rounded-xl flex items-center justify-between">
                             <div className="flex items-center gap-2">
                                 <div className="bg-white p-1 rounded shadow-sm"><XCircle className="h-4 w-4 text-red-500" /></div>
                                 <div>
-                                    <div className="text-[13px] font-black text-primary">{outOfStockCount} artículos</div>
-                                    <div className="text-[8px] font-bold text-red-600 uppercase tracking-tighter">Sin Existencias</div>
+                                    <div className="text-[12px] font-black text-primary">{outOfStockCount} artículos</div>
+                                    <div className="text-[7px] font-bold text-red-600 uppercase tracking-tighter">Sin Existencias</div>
                                 </div>
                             </div>
-                            <Button size="sm" onClick={() => { setAlertFilter('none'); setIsAlertsOpen(true); }} className="h-6 rounded-full bg-red-500 hover:bg-red-600 text-[8px] font-black uppercase">Revisar</Button>
+                            <Button size="sm" onClick={() => { setAlertFilter('none'); setIsAlertsOpen(true); }} className="h-5 rounded-full bg-red-500 hover:bg-red-600 text-[7px] font-black uppercase px-2">Revisar</Button>
                         </div>
                     </CardContent>
                 </Card>
             </div>
 
-            <Card className="border-none shadow-md rounded-2xl bg-white overflow-hidden">
-                <CardHeader className="py-2 px-4 border-b bg-primary/5">
+            {/* Catalog Section - Flexible space */}
+            <Card className="flex-1 min-h-0 flex flex-col border-none shadow-md rounded-2xl bg-white overflow-hidden">
+                <CardHeader className="flex-none py-2 px-4 border-b bg-primary/5">
                     <CardTitle className="text-[10px] font-black text-primary uppercase tracking-widest flex items-center justify-between">
                         <div className="flex items-center gap-2">
                             <ClipboardList className="h-3 w-3" /> Catálogo de Existencias Autorizado
@@ -259,47 +262,49 @@ export default function DashboardPage() {
                     </CardTitle>
                 </CardHeader>
 
-                <div className="p-3 border-b flex flex-col xl:flex-row items-center justify-between gap-4 bg-white">
-                    <div className="flex flex-col md:flex-row items-center gap-3 w-full flex-1">
+                <div className="flex-none p-2 border-b flex flex-col xl:flex-row items-center justify-between gap-2 bg-white">
+                    <div className="flex flex-col md:flex-row items-center gap-2 w-full flex-1">
                         <div className="relative flex-1 w-full">
-                            <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
                             <Input 
                                 placeholder="Buscar por producto o SKU..." 
-                                className="pl-11 h-9 bg-[#f8fafc] border-primary/10 rounded-full text-[11px] font-medium"
+                                className="pl-9 h-8 bg-[#f8fafc] border-primary/10 rounded-full text-[10px] font-medium"
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
                             />
                         </div>
-                        <div className="w-full md:w-[200px] shrink-0">
-                            <Select value={selectedWarehouse} onValueChange={setSelectedWarehouse}>
-                                <SelectTrigger className="h-9 bg-[#f8fafc] border-primary/10 rounded-full text-[11px] px-6 font-bold text-primary">
-                                    <div className="flex items-center gap-2">
-                                        <Warehouse className="h-3.5 w-3.5 text-muted-foreground" />
-                                        <SelectValue placeholder="Bodega" />
-                                    </div>
-                                </SelectTrigger>
-                                <SelectContent className="rounded-xl">
-                                    <SelectItem value="all" className="font-bold">Todas las Bodegas</SelectItem>
-                                    {uniqueWarehouses.map(w => (
-                                        <SelectItem key={w} value={w}>{w}</SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
+                        <div className="w-full md:w-[180px] shrink-0">
+                            {isMounted && (
+                                <Select value={selectedWarehouse} onValueChange={setSelectedWarehouse}>
+                                    <SelectTrigger className="h-8 bg-[#f8fafc] border-primary/10 rounded-full text-[10px] px-4 font-bold text-primary">
+                                        <div className="flex items-center gap-2">
+                                            <Warehouse className="h-3 w-3 text-muted-foreground" />
+                                            <SelectValue placeholder="Bodega" />
+                                        </div>
+                                    </SelectTrigger>
+                                    <SelectContent className="rounded-xl">
+                                        <SelectItem value="all" className="font-bold text-[10px]">Todas las Bodegas</SelectItem>
+                                        {uniqueWarehouses.map(w => (
+                                            <SelectItem key={w} value={w} className="text-[10px]">{w}</SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                            )}
                         </div>
                     </div>
                     <div className="flex items-center gap-2 w-full xl:w-auto justify-center sm:justify-end">
-                        <Button onClick={handleExportExcel} variant="outline" className="border-green-600/30 text-green-700 font-black gap-2 h-9 px-4 rounded-xl text-[9px] uppercase">
-                            <FileSpreadsheet className="h-4 w-4" /> EXCEL
+                        <Button onClick={handleExportExcel} variant="outline" className="border-green-600/30 text-green-700 font-black gap-1.5 h-8 px-3 rounded-xl text-[8px] uppercase">
+                            <FileSpreadsheet className="h-3.5 w-3.5" /> EXCEL
                         </Button>
-                        <Button onClick={handleExportPDF} variant="outline" className="border-primary/30 text-primary font-black gap-2 h-9 px-4 rounded-xl text-[9px] uppercase">
-                            <FileText className="h-4 w-4" /> PDF
+                        <Button onClick={handleExportPDF} variant="outline" className="border-primary/30 text-primary font-black gap-1.5 h-8 px-3 rounded-xl text-[8px] uppercase">
+                            <FileText className="h-3.5 w-3.5" /> PDF
                         </Button>
                     </div>
                 </div>
 
-                <CardContent className="p-0">
-                    <ScrollArea type="always" className="h-[420px] w-full bg-white pr-4">
-                        <div className="p-4 space-y-3 pb-[100px]">
+                <CardContent className="flex-1 min-h-0 p-0 overflow-hidden">
+                    <ScrollArea type="always" className="h-full w-full bg-white pr-4">
+                        <div className="p-3 space-y-2 pb-20">
                             {filteredProducts.map((product) => {
                                 const total = product.locations.reduce((s, l) => s + l.quantity, 0);
                                 const isOutOfStock = total === 0;
@@ -307,49 +312,49 @@ export default function DashboardPage() {
                                 const unit = product.locations[0]?.unit || 'piezas';
                                 
                                 return (
-                                    <div key={product.id} className="flex items-center bg-white border border-[#f1f5f9] hover:border-primary/20 hover:shadow-md transition-all rounded-xl p-3 gap-6 group">
-                                        <div className="w-14 h-14 bg-[#f8fafc] rounded-lg flex items-center justify-center p-1 shrink-0 overflow-hidden shadow-sm border border-muted/20">
+                                    <div key={product.id} className="flex items-center bg-white border border-[#f1f5f9] hover:border-primary/20 hover:shadow-sm transition-all rounded-xl p-2.5 gap-4 group">
+                                        <div className="w-12 h-12 bg-[#f8fafc] rounded-lg flex items-center justify-center p-1 shrink-0 overflow-hidden shadow-sm border border-muted/20">
                                             {product.imageUrl ? (
                                                 <img src={product.imageUrl} alt={product.name} className="h-full w-full object-contain" />
                                             ) : (
-                                                <Package className="h-7 w-7 text-muted-foreground/20" />
+                                                <Package className="h-6 w-6 text-muted-foreground/20" />
                                             )}
                                         </div>
                                         
                                         <div className="flex-1 min-w-0">
-                                            <h3 className="text-[14px] font-black text-primary truncate uppercase tracking-tight group-hover:text-accent transition-colors">
+                                            <h3 className="text-[12px] font-black text-primary truncate uppercase tracking-tight group-hover:text-accent transition-colors">
                                                 {product.name}
                                             </h3>
-                                            <p className="text-[10px] font-bold text-muted-foreground mt-1 uppercase tracking-widest bg-muted/40 w-fit px-2 rounded">
+                                            <p className="text-[9px] font-bold text-muted-foreground mt-0.5 uppercase tracking-widest bg-muted/40 w-fit px-1.5 rounded">
                                                 SKU: {product.sku}
                                             </p>
                                         </div>
 
-                                        <div className="hidden md:flex px-6 border-x border-[#f1f5f9] flex-col justify-center min-w-[160px]">
-                                            <span className="text-[8px] font-black text-muted-foreground uppercase tracking-widest flex items-center gap-1">
-                                                <Warehouse className="h-3 w-3" /> BODEGA
+                                        <div className="hidden md:flex px-4 border-x border-[#f1f5f9] flex-col justify-center min-w-[140px]">
+                                            <span className="text-[7px] font-black text-muted-foreground uppercase tracking-widest flex items-center gap-1">
+                                                <Warehouse className="h-2.5 w-2.5" /> BODEGA
                                             </span>
-                                            <span className="font-black text-primary uppercase text-[11px] mt-1 truncate">
+                                            <span className="font-black text-primary uppercase text-[10px] mt-0.5 truncate">
                                                 {product.locations[0]?.warehouse || 'ALMACÉN GRAL'}
                                             </span>
                                         </div>
 
-                                        <div className="flex items-baseline gap-1 min-w-[90px] justify-end">
-                                            <span className={cn("text-xl font-black", isOutOfStock ? "text-red-500" : "text-primary")}>{total}</span>
-                                            <span className="text-[10px] font-black text-primary lowercase">{unit}</span>
+                                        <div className="flex items-baseline gap-1 min-w-[80px] justify-end">
+                                            <span className={cn("text-lg font-black", isOutOfStock ? "text-red-500" : "text-primary")}>{total}</span>
+                                            <span className="text-[9px] font-black text-primary lowercase">{unit}</span>
                                         </div>
 
-                                        <div className="shrink-0 min-w-[120px] flex items-center justify-end gap-2">
+                                        <div className="shrink-0 min-w-[100px] flex items-center justify-end gap-1.5">
                                             <Badge className={cn(
-                                                "px-3 py-1 rounded-full font-black text-[10px] gap-1.5 border-none shadow-none uppercase tracking-tighter",
+                                                "px-2 py-0.5 rounded-full font-black text-[9px] gap-1 border-none shadow-none uppercase tracking-tighter",
                                                 isLow || isOutOfStock ? "bg-red-100 text-red-700" : "bg-[#e7f5ed] text-[#2d9d5c]"
                                             )}>
-                                                {isLow || isOutOfStock ? <AlertTriangle className="h-3.5 w-3.5" /> : <CheckCircle2 className="h-3.5 w-3.5" />}
+                                                {isLow || isOutOfStock ? <AlertTriangle className="h-3 w-3" /> : <CheckCircle2 className="h-3 w-3" />}
                                                 <span>{isOutOfStock ? 'Sin stock' : isLow ? 'Stock bajo' : 'En stock'}</span>
                                             </Badge>
                                             
-                                            <Button variant="ghost" size="icon" className="h-8 w-8 hover:bg-primary/10 text-[#1a1f36]">
-                                                <MoreHorizontal className="h-5 w-5" />
+                                            <Button variant="ghost" size="icon" className="h-7 w-7 hover:bg-primary/10 text-[#1a1f36]">
+                                                <MoreHorizontal className="h-4 w-4" />
                                             </Button>
                                         </div>
                                     </div>
