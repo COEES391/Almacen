@@ -341,7 +341,7 @@ export function StockOutForm({ products, logs }: StockOutFormProps) {
 
         <div className="flex flex-col gap-3">
           <Button type="submit" className="w-full bg-accent text-accent-foreground h-12 text-md font-black uppercase" disabled={isSubmitting}>
-              {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Registrar Despacho'}
+              {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Registrar Salida'}
           </Button>
           <Button type="button" variant="outline" onClick={handleOpenPreview} className="gap-2 h-10 border-primary/20 text-xs font-bold">
             <Printer className="h-4 w-4" /> Previsualizar

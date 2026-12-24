@@ -98,7 +98,7 @@ export default function TicketViewPage() {
                         <div className="flex flex-col bg-amber-50 p-4 rounded border border-amber-100">
                             <span className="font-bold text-[10px] text-amber-800 uppercase mb-1 flex items-center gap-1">
                                 <FileText className="h-3 w-3" />
-                                Observaciones de Despacho
+                                Observaciones de Salida
                             </span>
                             <span className="text-sm italic text-amber-900 leading-relaxed">"{ticketData.observations}"</span>
                         </div>
