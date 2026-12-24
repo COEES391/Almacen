@@ -326,23 +326,25 @@ export function StockInForm({ products }: StockInFormProps) {
               <CheckCircle2 className="h-5 w-5 text-green-600" />
               Confirmar Registro de Entrada
             </AlertDialogTitle>
-            <AlertDialogDescription className="text-sm pt-2">
-              ¿Son correctos los datos seleccionados para este ingreso de mercancía?
-              {pendingValues && (
-                <div className="mt-4 p-4 bg-muted/50 rounded-xl space-y-2 border border-primary/5">
-                  <p className="font-bold text-primary uppercase text-[10px]">Resumen de Carga:</p>
-                  <div className="grid grid-cols-2 gap-2 text-xs">
-                    <span className="text-muted-foreground">Producto:</span>
-                    <span className="font-bold text-right truncate">{selectedProduct?.name}</span>
-                    <span className="text-muted-foreground">Cantidad:</span>
-                    <span className="font-bold text-right">{pendingValues.quantity} {pendingValues.unit}(s)</span>
-                    <span className="text-muted-foreground">Bodega Destino:</span>
-                    <span className="font-bold text-right">{pendingValues.warehouse}</span>
-                    <span className="text-muted-foreground">Proveedor:</span>
-                    <span className="font-bold text-right">{pendingValues.actor}</span>
+            <AlertDialogDescription asChild>
+              <div className="text-sm pt-2 text-muted-foreground">
+                ¿Son correctos los datos seleccionados para este ingreso de mercancía?
+                {pendingValues && (
+                  <div className="mt-4 p-4 bg-muted/50 rounded-xl space-y-2 border border-primary/5">
+                    <div className="font-bold text-primary uppercase text-[10px]">Resumen de Carga:</div>
+                    <div className="grid grid-cols-2 gap-2 text-xs">
+                      <span className="text-muted-foreground">Producto:</span>
+                      <span className="font-bold text-right truncate">{selectedProduct?.name}</span>
+                      <span className="text-muted-foreground">Cantidad:</span>
+                      <span className="font-bold text-right">{pendingValues.quantity} {pendingValues.unit}(s)</span>
+                      <span className="text-muted-foreground">Bodega Destino:</span>
+                      <span className="font-bold text-right">{pendingValues.warehouse}</span>
+                      <span className="text-muted-foreground">Proveedor:</span>
+                      <span className="font-bold text-right">{pendingValues.actor}</span>
+                    </div>
                   </div>
-                </div>
-              )}
+                )}
+              </div>
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="flex flex-col sm:flex-row gap-2">
