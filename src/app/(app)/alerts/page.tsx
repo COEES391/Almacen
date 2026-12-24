@@ -34,32 +34,38 @@ export default function AlertsPage() {
     }) || [];
 
     return (
-        <div className="grid gap-6 lg:grid-cols-2">
-            <Card className="h-fit overflow-hidden border-none shadow-md rounded-2xl bg-white">
-                <CardHeader className="py-4 px-6 border-b bg-primary/5">
-                    <CardTitle className="text-xl font-headline flex items-center gap-2 text-primary uppercase">
-                        <AlertTriangle className="h-5 w-5 text-amber-500" />
-                        Alertas Activas ({activeAlerts.length})
-                    </CardTitle>
-                    <CardDescription className="text-[11px] font-medium">
-                        Productos cuyo stock total está por debajo del umbral mínimo configurado.
+        <div className="grid gap-4 lg:grid-cols-5 h-[calc(100vh-6rem)] overflow-hidden">
+            {/* Columna de Alertas - Más ancha para legibilidad */}
+            <Card className="lg:col-span-3 h-full overflow-hidden border-none shadow-md rounded-2xl bg-white flex flex-col">
+                <CardHeader className="py-3 px-5 border-b bg-primary/5 flex-none">
+                    <div className="flex items-center justify-between">
+                        <CardTitle className="text-lg font-black flex items-center gap-2 text-primary uppercase">
+                            <AlertTriangle className="h-4 w-4 text-amber-500" />
+                            Alertas Activas ({activeAlerts.length})
+                        </CardTitle>
+                        <Badge variant="destructive" className="bg-red-500 font-black text-[10px] px-2 py-0">
+                            ACCIÓN REQUERIDA
+                        </Badge>
+                    </div>
+                    <CardDescription className="text-[10px] font-bold text-muted-foreground uppercase tracking-tight mt-1">
+                        Productos con stock inferior al mínimo permitido.
                     </CardDescription>
                 </CardHeader>
-                <CardContent className="p-0">
-                    <ScrollArea className="h-[600px] w-full">
-                        <div className="p-6 space-y-3">
+                <CardContent className="p-0 flex-1 overflow-hidden">
+                    <ScrollArea className="h-[calc(100vh-200px)] w-full">
+                        <div className="p-4 space-y-2 pb-10">
                             {activeAlerts.length > 0 ? (
                                 activeAlerts.map(alert => {
                                     const totalStock = alert.locations.reduce((sum, l) => sum + l.quantity, 0);
                                     const firstUnit = alert.locations[0]?.unit || 'unidades';
                                     return (
-                                        <div key={alert.id} className="flex items-center justify-between p-3 border rounded-xl bg-destructive/5 border-destructive/10 hover:bg-destructive/10 transition-colors">
+                                        <div key={alert.id} className="flex items-center justify-between p-2.5 border rounded-xl bg-destructive/5 border-destructive/10 hover:bg-destructive/10 transition-colors group">
                                             <div className="min-w-0 flex-1">
-                                                <p className="font-black text-[12px] text-primary uppercase truncate">{alert.name}</p>
-                                                <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest mt-0.5">SKU: {alert.sku}</p>
+                                                <p className="font-black text-[11px] text-primary uppercase truncate leading-none mb-1">{alert.name}</p>
+                                                <p className="text-[8px] font-bold text-muted-foreground uppercase tracking-widest">SKU: {alert.sku}</p>
                                             </div>
-                                            <div className="text-right ml-4 shrink-0">
-                                                <Badge variant="destructive" className="mb-1 font-black text-[10px] px-2 py-0.5 rounded-full">
+                                            <div className="text-right ml-4 shrink-0 flex flex-col items-end">
+                                                <Badge variant="destructive" className="mb-0.5 font-black text-[10px] px-2 py-0 rounded-full h-5 flex items-center">
                                                     {totalStock} {firstUnit}
                                                 </Badge>
                                                 <p className="text-[8px] text-muted-foreground uppercase font-black tracking-tighter">
@@ -70,9 +76,9 @@ export default function AlertsPage() {
                                     );
                                 })
                             ) : (
-                                <div className="flex flex-col items-center justify-center py-12 text-center gap-2 opacity-50">
-                                    <CheckCircle2 className="h-10 w-10 text-green-500" />
-                                    <p className="text-sm font-medium">Todos los productos están por encima de sus umbrales mínimos.</p>
+                                <div className="flex flex-col items-center justify-center py-20 text-center gap-3 opacity-50">
+                                    <CheckCircle2 className="h-12 w-12 text-green-500" />
+                                    <p className="text-xs font-black uppercase tracking-widest text-primary">Suministro Óptimo</p>
                                 </div>
                             )}
                         </div>
@@ -80,8 +86,12 @@ export default function AlertsPage() {
                 </CardContent>
             </Card>
 
-            <Card className="border-none shadow-md rounded-2xl bg-white h-fit">
-                <CardContent className="pt-6">
+            {/* Columna de Configuración - Más estrecha */}
+            <Card className="lg:col-span-2 border-none shadow-md rounded-2xl bg-white h-fit overflow-hidden">
+                <CardHeader className="py-3 px-5 border-b bg-muted/30">
+                    <CardTitle className="text-xs font-black text-primary uppercase tracking-widest">Configuración de Umbral</CardTitle>
+                </CardHeader>
+                <CardContent className="p-5">
                     <AlertConfigForm products={products || []} />
                 </CardContent>
             </Card>
