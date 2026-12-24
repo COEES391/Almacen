@@ -13,7 +13,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { PieChart, Pie, Cell, ResponsiveContainer } from 'recharts';
 import { useToast } from '@/hooks/use-toast';
-import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
+import { ScrollArea } from '@/components/ui/scroll-area';
 import {
   Select,
   SelectContent,
@@ -30,7 +30,8 @@ import {
     DialogHeader,
     DialogTitle,
     DialogFooter,
-} from "@/components/ui/dialog";
+} from "@/dialog";
+import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 export default function DashboardPage() {
     const db = useFirestore();
@@ -40,6 +41,8 @@ export default function DashboardPage() {
     const [alertFilter, setAlertFilter] = useState<'all' | 'low' | 'none'>('all');
     const [selectedWarehouse, setSelectedWarehouse] = useState<string>('all');
     const [isMounted, setIsMounted] = useState(false);
+
+    const oilPlaceholder = PlaceHolderImages.find(p => p.id === 'oil-product-placeholder')?.imageUrl;
 
     useEffect(() => {
         setIsMounted(true);
@@ -154,7 +157,7 @@ export default function DashboardPage() {
 
     return (
         <div className="flex flex-col h-[calc(100vh-2rem)] space-y-4 overflow-hidden">
-            {/* Header - Fixed size */}
+            {/* Header */}
             <div className="flex-none flex items-center justify-between">
                 <h1 className="text-xl font-black text-white uppercase tracking-tighter italic">
                     <span className="border-l-4 border-accent pl-3">TABLERO DE ALMACÉN</span>
@@ -165,7 +168,7 @@ export default function DashboardPage() {
                 </div>
             </div>
 
-            {/* Top Grid - Fixed size */}
+            {/* Top Grid */}
             <div className="flex-none grid grid-cols-1 lg:grid-cols-5 gap-4">
                 <Card className="lg:col-span-3 border-none shadow-md rounded-2xl bg-white overflow-hidden">
                     <CardHeader className="py-2 px-4 border-b bg-primary/5">
@@ -248,7 +251,7 @@ export default function DashboardPage() {
                 </Card>
             </div>
 
-            {/* Catalog Section - Flexible space */}
+            {/* Catalog Section */}
             <Card className="flex-1 min-h-0 flex flex-col border-none shadow-md rounded-2xl bg-white overflow-hidden">
                 <CardHeader className="flex-none py-2 px-4 border-b bg-primary/5">
                     <CardTitle className="text-[10px] font-black text-primary uppercase tracking-widest flex items-center justify-between">
@@ -314,11 +317,12 @@ export default function DashboardPage() {
                                 return (
                                     <div key={product.id} className="flex items-center bg-white border border-[#f1f5f9] hover:border-primary/20 hover:shadow-sm transition-all rounded-xl p-2.5 gap-4 group">
                                         <div className="w-12 h-12 bg-[#f8fafc] rounded-lg flex items-center justify-center p-1 shrink-0 overflow-hidden shadow-sm border border-muted/20">
-                                            {product.imageUrl ? (
-                                                <img src={product.imageUrl} alt={product.name} className="h-full w-full object-contain" />
-                                            ) : (
-                                                <Package className="h-6 w-6 text-muted-foreground/20" />
-                                            )}
+                                            <img 
+                                                src={product.imageUrl || oilPlaceholder} 
+                                                alt={product.name} 
+                                                className="h-full w-full object-contain" 
+                                                data-ai-hint="motor oil bottle"
+                                            />
                                         </div>
                                         
                                         <div className="flex-1 min-w-0">

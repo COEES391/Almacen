@@ -1,3 +1,4 @@
+
 'use client';
 import { useState, useEffect } from 'react';
 import { Badge } from "@/components/ui/badge";
@@ -24,6 +25,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useFirestore, updateDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase';
 import { doc } from 'firebase/firestore';
 import { cn } from '@/lib/utils';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 type ProductsTableProps = {
     products: Product[];
@@ -36,6 +38,8 @@ export function ProductsTable({ products, onEdit, role = 'Admin' }: ProductsTabl
     const [mounted, setMounted] = useState(false);
     const db = useFirestore();
     const [productToDelete, setProductToDelete] = useState<string | null>(null);
+
+    const oilPlaceholder = PlaceHolderImages.find(p => p.id === 'oil-product-placeholder')?.imageUrl;
 
     useEffect(() => {
         setMounted(true);
@@ -105,11 +109,12 @@ export function ProductsTable({ products, onEdit, role = 'Admin' }: ProductsTabl
                             )}
                             onClick={() => role === 'Admin' && document.getElementById(`file-upload-${product.id}`)?.click()}
                         >
-                            {product.imageUrl ? (
-                                <img src={product.imageUrl} alt={product.name} className="h-full w-full object-contain" />
-                            ) : (
-                                <Package className="h-7 w-7 text-muted-foreground/20" />
-                            )}
+                            <img 
+                                src={product.imageUrl || oilPlaceholder} 
+                                alt={product.name} 
+                                className="h-full w-full object-contain" 
+                                data-ai-hint="motor oil bottle"
+                            />
                             
                             {role === 'Admin' && (
                                 <>
@@ -137,7 +142,7 @@ export function ProductsTable({ products, onEdit, role = 'Admin' }: ProductsTabl
                             </p>
                         </div>
 
-                        {/* Sección Bodega Principal - Visible solo en pantallas grandes para ahorrar espacio */}
+                        {/* Sección Bodega Principal */}
                         <div className="hidden lg:flex px-4 border-x border-[#f1f5f9] flex-col justify-center h-14 min-w-[140px]">
                             <span className="text-[8px] font-black text-muted-foreground uppercase tracking-[0.2em] leading-none flex items-center gap-1">
                                 <Warehouse className="h-3 w-3" />

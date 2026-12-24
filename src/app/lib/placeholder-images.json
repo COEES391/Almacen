@@ -18,6 +18,12 @@
       "description": "Avatar para el rol de Empleado técnico de LUBATOL",
       "imageUrl": "https://images.unsplash.com/photo-1530046339160-ce3e5b0c7a2f?auto=format&fit=crop&q=80&w=200&h=200",
       "imageHint": "mechanic portrait"
+    },
+    {
+      "id": "oil-product-placeholder",
+      "description": "Envase de aceite lubricante premium",
+      "imageUrl": "https://images.unsplash.com/photo-1635843104320-94e43ba6da68?auto=format&fit=crop&q=80&w=200&h=200",
+      "imageHint": "motor oil bottle"
     }
   ]
 }
