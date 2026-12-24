@@ -294,11 +294,7 @@ export default function WarehousesPage() {
 
     return (
         <div className="flex flex-col gap-4 max-w-[1400px] mx-auto">
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-2">
-                <div>
-                    <h1 className="text-xl font-headline tracking-tight text-primary uppercase leading-tight">Control e Intercambio de Bodegas</h1>
-                    <p className="text-[11px] text-muted-foreground font-bold">Resumen global de existencias y sistema de intercambio de insumos en tiempo real.</p>
-                </div>
+            <div className="flex flex-col md:flex-row justify-end items-start md:items-center gap-2">
                 <div className="w-full md:w-auto flex justify-end">
                     <Button 
                         variant="outline" 
