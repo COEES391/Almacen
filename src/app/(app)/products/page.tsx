@@ -218,7 +218,7 @@ export default function ProductsPage() {
             {/* Listado de Resultados */}
             <Card className="border-none shadow-sm rounded-xl overflow-hidden bg-white/50">
                 <CardContent className="p-0">
-                    <ScrollArea type="always" className="h-[750px] w-full">
+                    <ScrollArea type="always" className="h-[550px] w-full">
                         <ProductsTable products={filteredProducts} onEdit={handleEditProduct} role={role} />
                         <ScrollBar orientation="vertical" className="bg-muted/10 w-3" />
                     </ScrollArea>
@@ -245,4 +245,3 @@ export default function ProductsPage() {
         </div>
     );
 }
-

@@ -87,7 +87,7 @@ export function ProductsTable({ products, onEdit, role = 'Admin' }: ProductsTabl
     if (!mounted) return null;
 
     return (
-        <div className="p-4 space-y-3">
+        <div className="p-4 space-y-3 pb-48">
             {products.map((product) => {
                 const totalStock = product.locations.reduce((sum, l) => sum + l.quantity, 0);
                 const isLowStock = totalStock <= (product.minStockThreshold || 10);
@@ -219,4 +219,3 @@ export function ProductsTable({ products, onEdit, role = 'Admin' }: ProductsTabl
         </div>
     );
 }
-
