@@ -224,8 +224,8 @@ export default function DashboardPage() {
                     </Button>
                 </div>
                 <CardContent className="p-0">
-                    <ScrollArea type="always" className="h-[400px] w-full bg-white pr-4">
-                        <div className="p-4 space-y-3 pb-32">
+                    <ScrollArea type="always" className="h-[350px] w-full bg-white pr-4">
+                        <div className="p-4 space-y-3 pb-48">
                             {filteredProducts.map((product) => {
                                 const total = product.locations.reduce((s, l) => s + l.quantity, 0);
                                 const isOutOfStock = total === 0;
