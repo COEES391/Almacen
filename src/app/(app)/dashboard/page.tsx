@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useMemo, useEffect } from 'react';
@@ -30,7 +29,7 @@ import {
     DialogHeader,
     DialogTitle,
     DialogFooter,
-} from "@/dialog";
+} from "@/components/ui/dialog";
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 export default function DashboardPage() {
@@ -281,7 +280,7 @@ export default function DashboardPage() {
                                 <Select value={selectedWarehouse} onValueChange={setSelectedWarehouse}>
                                     <SelectTrigger className="h-8 bg-[#f8fafc] border-primary/10 rounded-full text-[10px] px-4 font-bold text-primary">
                                         <div className="flex items-center gap-2">
-                                            <Warehouse className="h-3 w-3 text-muted-foreground" />
+                                            <Warehouse className="h-3.5 w-3.5 text-muted-foreground" />
                                             <SelectValue placeholder="Bodega" />
                                         </div>
                                     </SelectTrigger>
