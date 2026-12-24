@@ -24,6 +24,12 @@
       "description": "Envase de aceite lubricante premium",
       "imageUrl": "https://images.unsplash.com/photo-1635843104320-94e43ba6da68?auto=format&fit=crop&q=80&w=200&h=200",
       "imageHint": "motor oil bottle"
+    },
+    {
+      "id": "oil-jug-premium",
+      "description": "Garrafa de aceite lubricante de alta gama",
+      "imageUrl": "https://images.unsplash.com/photo-1585832770484-2a69d6cca58c?q=80&w=1000&auto=format&fit=crop",
+      "imageHint": "motor oil jug"
     }
   ]
 }

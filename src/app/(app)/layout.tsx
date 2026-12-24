@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Logo } from "@/components/icons"
@@ -6,29 +7,46 @@ import Image from 'next/image'
 import { SidebarProvider, Sidebar, SidebarContent, SidebarHeader, SidebarFooter, SidebarInset } from "@/components/ui/sidebar"
 import { SideNav } from "@/components/nav/side-nav"
 import { useRole } from "@/lib/role-context"
+import { PlaceHolderImages } from "@/lib/placeholder-images"
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const { role } = useRole();
+  const oilJug = PlaceHolderImages.find(p => p.id === 'oil-jug-premium')?.imageUrl;
 
   return (
     <SidebarProvider defaultOpen={true}>
-      <div className="flex w-full min-h-screen bg-transparent">
-        {/* Background Image Layer - Amber Fluid Wave */}
+      <div className="flex w-full min-h-screen bg-transparent overflow-hidden">
+        {/* Background Image Layer - Premium Oil Visual */}
         <div className="fixed inset-0 z-[-1] pointer-events-none overflow-hidden bg-[#f5f5f5]">
-          <div className="absolute bottom-0 right-0 w-full h-[60%] opacity-30 select-none">
-            <Image 
-              src="https://images.unsplash.com/photo-1615485290382-441e4d019cb5?q=80&w=2000" 
-              alt="Lubatol Brand Background" 
-              fill 
-              className="object-cover object-bottom"
-              priority
-              data-ai-hint="golden oil wave white background"
-            />
+          <div className="absolute bottom-[-10%] right-[-5%] w-full h-[70%] opacity-20 select-none">
+            {oilJug && (
+              <Image 
+                src={oilJug} 
+                alt="Lubatol Brand Background" 
+                fill 
+                className="object-contain object-right-bottom"
+                priority
+                data-ai-hint="motor oil jug"
+              />
+            )}
           </div>
         </div>
 
-        <Sidebar className="border-r sidebar-container bg-white/95 backdrop-blur-md">
-          <SidebarHeader className="p-4 pt-6 pb-2">
+        <Sidebar className="border-r sidebar-container bg-white/95 backdrop-blur-md relative overflow-hidden">
+          {/* Subtle Jug Image in Sidebar Column */}
+          <div className="absolute bottom-0 left-0 w-full h-48 opacity-10 pointer-events-none select-none z-0">
+             {oilJug && (
+               <Image 
+                 src={oilJug} 
+                 alt="Sidebar Accent" 
+                 fill 
+                 className="object-contain object-bottom scale-110"
+                 data-ai-hint="oil jug silhouette"
+               />
+             )}
+          </div>
+
+          <SidebarHeader className="p-4 pt-6 pb-2 relative z-10">
             <Link href="/dashboard" className="flex items-center gap-2.5">
               <div className="bg-primary/10 p-1.5 rounded-lg">
                 <Logo className="h-6 w-6 text-primary" />
@@ -36,10 +54,12 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
               <span className="text-xl font-black tracking-tighter text-[#1a1f36]">LUBATOL PRO</span>
             </Link>
           </SidebarHeader>
-          <SidebarContent className="px-2 pt-4">
+          
+          <SidebarContent className="px-2 pt-4 relative z-10">
             <SideNav role={role} />
           </SidebarContent>
-          <SidebarFooter className="p-4 border-t flex flex-row items-center gap-2">
+
+          <SidebarFooter className="p-4 border-t flex flex-row items-center gap-2 relative z-10 bg-white/50 backdrop-blur-sm">
              <div className="h-8 w-8 rounded-full bg-[#1a1f36] flex items-center justify-center">
                 <span className="text-white text-[10px] font-black">L</span>
              </div>
@@ -51,8 +71,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
              </div>
           </SidebarFooter>
         </Sidebar>
-        <SidebarInset className="flex-1 flex flex-col min-h-screen bg-transparent">
-            <div className="p-4 w-full">
+
+        <SidebarInset className="flex-1 flex flex-col min-h-screen bg-transparent overflow-hidden">
+            <div className="p-4 w-full h-full">
               {children}
             </div>
         </SidebarInset>
